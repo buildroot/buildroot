@@ -270,3 +270,10 @@ changed, therefore the suffix of such tarballs has been changed from
 
 Due to the update of Dovecot to version 2.4.x the runtime configuration
 files need to be updated.
+
+[[migrating-to-2027-02]]
+=== Migration to 2027.02
+
+In 2027.02 rpm version 4.20.1 now unconditionally requires libarchive,
+which means it is no longer available on non-wchar toolchains.
+The +BR2_PACKAGE_RPM_RPM2ARCHIVE+ config symbol has been removed.
