@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-TK_VERSION_MAJOR = 8.6
-TK_VERSION = $(TK_VERSION_MAJOR).15
+TK_VERSION_MAJOR = 9.0
+TK_VERSION = $(TK_VERSION_MAJOR).3
 TK_SOURCE = tk$(TK_VERSION)-src.tar.gz
 TK_SITE = http://downloads.sourceforge.net/project/tcl/Tcl/$(TK_VERSION)
 TK_LICENSE = TCL
