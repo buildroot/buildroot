@@ -1,0 +1,57 @@
+From 8ddafe0c76c5cdaef18a3119067033ca1a53d950 Mon Sep 17 00:00:00 2001
+From: Rhidian De Wit <rhidian.dewit@openpixelsystems.org>
+Date: Fri, 21 Aug 2026 16:37:45 +0200
+Subject: [PATCH] src/bootloaders/efi: Duplicate efi slot bootname to avoid
+ double free
+
+Signed-off-by: Rhidian De Wit <rhidian.dewit@openpixelsystems.org>
+Upstream: https://github.com/rauc/rauc/commit/4daa893db447637b667d114a1d352f7ba6040029
+Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+---
+ include/bootchooser.h | 2 +-
+ src/bootloaders/efi.c | 2 +-
+ test/bootchooser.c    | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/include/bootchooser.h b/include/bootchooser.h
+index 3108057a..5f435e99 100644
+--- a/include/bootchooser.h
++++ b/include/bootchooser.h
+@@ -38,7 +38,7 @@ G_GNUC_WARN_UNUSED_RESULT;
+  * @param cmdline the kernel command line to (optionally) use as input
+  * @param error return location for a GError, or NULL
+  *
+- * @return bootname, NULL if detection failed
++ * @return newly allocated string holding the bootname, or NULL if detection failed
+  */
+ gchar *r_boot_get_current_bootname(RaucConfig *config, const gchar *cmdline, GError **error)
+ G_GNUC_WARN_UNUSED_RESULT;
+diff --git a/src/bootloaders/efi.c b/src/bootloaders/efi.c
+index 889ccca4..631ea39d 100644
+--- a/src/bootloaders/efi.c
++++ b/src/bootloaders/efi.c
+@@ -513,7 +513,7 @@ gchar *r_efi_get_current_bootname(RaucConfig *config, GError **error)
+ 	g_hash_table_iter_init(&iter, config->slots);
+ 	while (g_hash_table_iter_next(&iter, NULL, (gpointer*) &slot)) {
+ 		if (g_strcmp0(slot->bootname, bootcurrent->name) == 0) {
+-			return slot->bootname;
++			return g_strdup(slot->bootname);
+ 		}
+ 	}
+ 
+diff --git a/test/bootchooser.c b/test/bootchooser.c
+index 0ac3a503..3d8abbe4 100644
+--- a/test/bootchooser.c
++++ b/test/bootchooser.c
+@@ -917,7 +917,7 @@ static void bootchooser_efi(BootchooserFixture *fixture,
+ 	RaucSlot *slot;
+ 	gboolean good;
+ 	RaucSlot *primary = NULL;
+-	gchar *bootname;
++	g_autofree gchar *bootname;
+ 	GError *error = NULL;
+ 
+ 	const gchar *cfg_file = "\
+-- 
+2.56.1
+
