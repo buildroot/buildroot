@@ -12,8 +12,8 @@ QT5OPCUA_LICENSE = GPL-2.0+ or LGPL-3.0, GPL-3.0 with exception(tools), GFDL-1.3
 QT5OPCUA_LICENSE_FILES = LICENSE.GPLv2 LICENSE.GPL3 LICENSE.GPL3-EXCEPT LICENSE.LGPLv3 LICENSE.FDL LICENSE-CC0
 QT5OPCUA_SYNC_QT_HEADERS = YES
 
-ifeq ($(BR2_PACKAGE_MBEDTLS),y)
-QT5OPCUA_DEPENDENCIES += mbedtls
-endif
+# The bundled open62541 1.0.0 only supports mbedtls 2.x, so never let
+# it detect mbedtls
+QT5OPCUA_CONF_OPTS = -- -no-feature-mbedtls
 
 $(eval $(qmake-package))
