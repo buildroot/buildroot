@@ -6,7 +6,7 @@
 
 CRYPTOPP_VERSION = 8.9.0
 CRYPTOPP_SOURCE = cryptopp$(subst .,,$(CRYPTOPP_VERSION)).zip
-CRYPTOPP_SITE = https://cryptopp.com
+CRYPTOPP_SITE = https://github.com/weidai11/cryptopp/releases/download/CRYPTOPP_$(subst .,_,$(CRYPTOPP_VERSION))
 CRYPTOPP_LICENSE = BSL-1.0, BSD-3-Clause (CRYPTOGAMS), Public domain (ChaCha SSE2 and AVX)
 CRYPTOPP_LICENSE_FILES = License.txt
 CRYPTOPP_CPE_ID_VENDOR = cryptopp
