@@ -1,0 +1,57 @@
+From 170ac7684d52f44ddbb40e38c1887e870319526d Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Wed, 28 Oct 2026 12:45:25 +0100
+Subject: [PATCH] configure.ac: don't override -march on mips64 n32
+
+When building for the MIPS64 n32 ABI, configure unconditionally sets
+FLAG_M64 to "-march=mips64r2 -mabi=n32", even if the user already
+selected an ISA through CFLAGS. For o32 and n64 the -march/-mips probe
+is skipped in that case, but not for n32.
+
+As FLAG_M64 comes first on the compiler command line and the user's
+CFLAGS come later, a build with e.g. CFLAGS="-march=mips64" ends up
+with two different ISAs, which GCC rejects:
+
+  cc1: error: '-mips64r2' conflicts with the other architecture
+  options, which specify a mips64 processor
+
+Only add -march=mips64r2 to FLAG_M64 for n32 when no -march/-mips
+option was found in CFLAGS, as is already done for o32 and n64 since
+commit e61d13087 ("mips: if revision is specified, use it for
+compilation"), which fixed the same issue for n64 (bug 400975).
+
+Upstream: https://bugs.kde.org/show_bug.cgi?id=527958
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ configure.ac | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/configure.ac b/configure.ac
+index 54f9d31..ca777fb 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -2661,7 +2661,11 @@ AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+ #endif
+ ]])], [
+ VGCONF_ABI=N32
+-FLAG_M64="-march=mips64r2 -mabi=n32"
++# Don't override the ISA if the user already set one in CFLAGS.
++FLAG_M64="-mabi=n32"
++if test -z "$ARCH"; then
++  FLAG_M64="-march=mips64r2 $FLAG_M64"
++fi
+ AC_MSG_RESULT([yes])
+ ], [
+ AC_MSG_RESULT([no])
+@@ -2708,7 +2712,10 @@ if test "$ARCH_MAX" = "mips64" -a "x$VGCONF_ABI" = "x"; then
+         return 0;
+     ]])], [
+     VGCONF_ABI=N32
+-    FLAG_M64="-march=mips64r2 -mabi=n32"
++    FLAG_M64="-mabi=n32"
++    if test -z "$ARCH"; then
++      FLAG_M64="-march=mips64r2 $FLAG_M64"
++    fi
+     AC_MSG_RESULT([yes])
+     ], [
+     AC_MSG_RESULT([no])
