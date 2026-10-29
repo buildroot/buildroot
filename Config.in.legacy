@@ -146,6 +146,14 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_MADPLAY
+	bool "madplay has been removed"
+	select BR2_LEGACY
+	help
+	  madplay has been removed, as it is no longer maintained
+	  upstream (last release in 2004) and fails to build with
+	  recent compilers. Consider using mpg123 instead.
+
 config BR2_PACKAGE_LBREAKOUT2
 	bool "lbreakout2 has been removed"
 	select BR2_LEGACY
