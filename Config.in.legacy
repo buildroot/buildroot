@@ -146,6 +146,14 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_PDMENU
+	bool "pdmenu has been removed"
+	select BR2_LEGACY
+	help
+	  pdmenu has been removed, as it is no longer maintained
+	  (last release in 2020) and its tarball can no longer be
+	  downloaded from upstream.
+
 config BR2_PACKAGE_MRAA
 	bool "mraa has been removed"
 	select BR2_LEGACY
