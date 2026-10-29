@@ -146,6 +146,14 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_MRAA
+	bool "mraa has been removed"
+	select BR2_LEGACY
+	help
+	  mraa has been removed, as the Intel Galileo/Edison boards it
+	  was mainly used for are long discontinued, and it has not
+	  seen a release since 2020.
+
 config BR2_PACKAGE_MADPLAY
 	bool "madplay has been removed"
 	select BR2_LEGACY
