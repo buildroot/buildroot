@@ -1,0 +1,22 @@
+config BR2_PACKAGE_CUPS_BROWSED
+	bool "cups-browsed"
+	depends on BR2_USE_MMU # libcupsfilters, libppd, libglib2
+	depends on BR2_INSTALL_LIBSTDCPP # libcupsfilters, libppd
+	depends on BR2_TOOLCHAIN_HAS_THREADS # libcupsfilters, libppd, libglib2
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_7 # libppd
+	depends on BR2_USE_WCHAR # libglib2
+	select BR2_PACKAGE_CUPS
+	select BR2_PACKAGE_LIBCUPSFILTERS
+	select BR2_PACKAGE_LIBPPD
+	select BR2_PACKAGE_LIBGLIB2
+	help
+	  cups-browsed is a helper daemon to browse the network for
+	  remote CUPS queues and IPP network printers and
+	  automatically create local queues pointing to them.
+
+	  https://github.com/OpenPrinting/cups-browsed
+
+comment "cups-browsed needs a toolchain w/ C++, wchar, threads, gcc >= 7"
+	depends on BR2_USE_MMU
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_HAS_THREADS || \
+		!BR2_USE_WCHAR || !BR2_TOOLCHAIN_GCC_AT_LEAST_7
