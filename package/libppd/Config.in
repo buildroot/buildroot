@@ -1,0 +1,19 @@
+config BR2_PACKAGE_LIBPPD
+	bool "libppd"
+	depends on BR2_USE_MMU # cups, libcupsfilters
+	depends on BR2_INSTALL_LIBSTDCPP # cups, libcupsfilters
+	depends on BR2_TOOLCHAIN_HAS_THREADS # cups, libcupsfilters
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_7 # C++17
+	select BR2_PACKAGE_CUPS
+	select BR2_PACKAGE_LIBCUPSFILTERS
+	select BR2_PACKAGE_ZLIB
+	help
+	  libppd contains the legacy PPD file support of CUPS and
+	  cups-filters, needed by the classic CUPS printer drivers.
+
+	  https://github.com/OpenPrinting/libppd
+
+comment "libppd needs a toolchain w/ C++, threads, gcc >= 7"
+	depends on BR2_USE_MMU
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_HAS_THREADS || \
+		!BR2_TOOLCHAIN_GCC_AT_LEAST_7
