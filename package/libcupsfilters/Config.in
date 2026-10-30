@@ -1,0 +1,19 @@
+config BR2_PACKAGE_LIBCUPSFILTERS
+	bool "libcupsfilters"
+	depends on BR2_USE_MMU # cups, fork()
+	depends on BR2_INSTALL_LIBSTDCPP # cups
+	depends on BR2_TOOLCHAIN_HAS_THREADS # cups
+	select BR2_PACKAGE_CUPS
+	select BR2_PACKAGE_LCMS2
+	select BR2_PACKAGE_PDFIO
+	help
+	  libcupsfilters contains the code of the filters of the former
+	  cups-filters package as library functions, the so-called
+	  filter functions, as well as other printing related
+	  functions.
+
+	  https://github.com/OpenPrinting/libcupsfilters
+
+comment "libcupsfilters needs a toolchain w/ C++, threads"
+	depends on BR2_USE_MMU
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_HAS_THREADS
