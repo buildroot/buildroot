@@ -146,6 +146,15 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_PYTHON_NETIFACES
+	bool "python-netifaces has been removed"
+	select BR2_LEGACY
+	help
+	  python-netifaces has been removed, as it is no longer
+	  maintained upstream (repository archived in 2021) and fails
+	  to build with recent compilers. Consider using python-ifaddr
+	  or python-psutil instead.
+
 config BR2_PACKAGE_PDMENU
 	bool "pdmenu has been removed"
 	select BR2_LEGACY
