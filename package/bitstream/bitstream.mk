@@ -6,7 +6,7 @@
 
 BITSTREAM_VERSION = 1.6
 BITSTREAM_SOURCE = bitstream-$(BITSTREAM_VERSION).tar.bz2
-BITSTREAM_SITE = https://get.videolan.org/bitstream/$(BITSTREAM_VERSION)
+BITSTREAM_SITE = https://download.videolan.org/pub/videolan/bitstream/$(BITSTREAM_VERSION)
 BITSTREAM_LICENSE = MIT
 BITSTREAM_LICENSE_FILES = COPYING
 
