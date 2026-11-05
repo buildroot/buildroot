@@ -5,7 +5,7 @@
 ################################################################################
 
 VLC_VERSION = 3.0.24
-VLC_SITE = https://get.videolan.org/vlc/$(VLC_VERSION)
+VLC_SITE = https://download.videolan.org/pub/videolan/vlc/$(VLC_VERSION)
 VLC_SOURCE = vlc-$(VLC_VERSION).tar.xz
 VLC_LICENSE = GPL-2.0+, LGPL-2.1+
 VLC_LICENSE_FILES = COPYING COPYING.LIB
