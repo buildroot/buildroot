@@ -6,7 +6,7 @@
 
 DVBLAST_VERSION = 3.5
 DVBLAST_SOURCE = dvblast-$(DVBLAST_VERSION).tar.bz2
-DVBLAST_SITE = https://get.videolan.org/dvblast/$(DVBLAST_VERSION)
+DVBLAST_SITE = https://download.videolan.org/pub/videolan/dvblast/$(DVBLAST_VERSION)
 DVBLAST_LICENSE = GPL-2.0+, WTFPL
 DVBLAST_LICENSE_FILES = COPYING COPYING.WTFPL
 DVBLAST_DEPENDENCIES = bitstream libev
