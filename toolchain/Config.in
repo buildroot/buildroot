@@ -258,6 +258,15 @@ config BR2_TOOLCHAIN_HAS_GCC_BUG_125410
 	default y if BR2_hppa
 	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_16
 
+# https://gcc.gnu.org/bugzilla/show_bug.cgi?id=127142
+# ICE: on hppa: unable to find a register to spill, since LRA is
+# the default register allocator on hppa (gcc >= 16).
+# This bug still exists in gcc = 16.2.0
+config BR2_TOOLCHAIN_HAS_GCC_BUG_127142
+	bool
+	default y if BR2_hppa
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_16
+
 config BR2_TOOLCHAIN_HAS_NATIVE_RPC
 	bool
 
