@@ -18,6 +18,10 @@ XZ_AUTORECONF = YES
 # The package is a dependency to ccache so ccache cannot be a dependency
 HOST_XZ_ADD_CCACHE_DEPENDENCY = NO
 
+ifeq ($(BR2_TOOLCHAIN_HAS_GCC_BUG_127142),y)
+XZ_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -O0"
+endif
+
 XZ_CONF_OPTS = \
 	--enable-encoders=lzma1,lzma2,delta,x86,powerpc,ia64,arm,armthumb,arm64,sparc,riscv \
 	--enable-decoders=lzma1,lzma2,delta,x86,powerpc,ia64,arm,armthumb,arm64,sparc,riscv \
