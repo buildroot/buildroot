@@ -146,6 +146,13 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_PYTHON_IWLIB
+	bool "python-iwlib has been removed"
+	select BR2_LEGACY
+	help
+	  python-iwlib is unmaintained upstream (no commit since 2019)
+	  and was not cross-compilation friendly.
+
 config BR2_PACKAGE_SYNERGY
 	bool "synergy has been removed"
 	select BR2_LEGACY
