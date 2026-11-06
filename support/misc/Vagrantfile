@@ -12,9 +12,13 @@ VM_MEMORY=2048
 VM_CORES=1
 
 Vagrant.configure('2') do |config|
-	config.vm.box = 'debian/bullseye64'
+	# Ubuntu is used because the same Bento box is available for all the
+	# providers below: VirtualBox, VMware and libvirt. There is no such box
+	# for Debian trixie: the official one is only built for libvirt, and
+	# the Bento one has no libvirt image.
+	config.vm.box = 'bento/ubuntu-26.04'
 
-	config.vm.provider :vmware_fusion do |v, override|
+	config.vm.provider :vmware_desktop do |v, override|
 		v.vmx['memsize'] = VM_MEMORY
 		v.vmx['numvcpus'] = VM_CORES
 	end
@@ -23,10 +27,13 @@ Vagrant.configure('2') do |config|
 		v.memory = VM_MEMORY
 		v.cpus = VM_CORES
 
-		required_plugins = %w( vagrant-vbguest )
-		required_plugins.each do |plugin|
-		  system "vagrant plugin install #{plugin}" unless Vagrant.has_plugin? plugin
-		end
+		# Replace the Guest Additions built in the box with the Ubuntu
+		# ones, which use the drivers of the kernel: nothing to compile,
+		# and they keep working across kernel updates
+		override.vm.provision 'shell', privileged: true, inline:
+			"/opt/VBoxGuestAdditions-*/uninstall.sh || true
+			apt-get -q update
+			apt-get -q -y install virtualbox-guest-utils"
 	end
 
 	config.vm.provider :libvirt do |v, override|
@@ -37,7 +44,7 @@ Vagrant.configure('2') do |config|
 	config.vm.provision 'shell' do |s|
 		s.inline = 'echo Setting up machine name'
 
-		config.vm.provider :vmware_fusion do |v, override|
+		config.vm.provider :vmware_desktop do |v, override|
 			v.vmx['displayname'] = "Buildroot #{RELEASE}"
 		end
 
@@ -49,15 +56,27 @@ Vagrant.configure('2') do |config|
 	config.vm.provision 'shell', privileged: true, inline:
 		"dpkg --add-architecture i386
 		apt-get -q update
-		apt-get -q -y install build-essential libncurses5-dev \
-			git bzr cvs mercurial rsync subversion libc6:i386 unzip bc
+		# Keep the VM minimal: drop snapd and the Ubuntu specific management
+		# tools, the services and the storage tools a build VM does not need
+		apt-get -q -y purge --auto-remove snapd lxd-installer lxd-agent-loader \
+			ubuntu-pro-client landscape-common apport pollinate unminimize \
+			cloud-init cloud-initramfs-copymods cloud-initramfs-dyn-netconf \
+			software-properties-common ufw needrestart fwupd packagekit \
+			modemmanager plymouth kdump-tools sos overlayroot multipath-tools \
+			open-iscsi bcache-tools btrfs-progs xfsprogs ntfs-3g mdadm
+		apt-get -q -y install build-essential libncurses-dev \
+			git bzr cvs mercurial rsync subversion libc6:i386 unzip bc \
+			cpio file wget gnu-coreutils
+		# Buildroot does not work with the uutils install of Ubuntu
+		update-alternatives --install /usr/bin/install install \
+			/usr/bin/gnuinstall 100
 		apt-get -q -y autoremove
 		apt-get -q -y clean
 		update-locale LC_ALL=C"
 
 	config.vm.provision 'shell', privileged: false, inline:
 		"echo 'Downloading and extracting buildroot #{RELEASE}'
-		wget -q -c http://buildroot.org/downloads/buildroot-#{RELEASE}.tar.gz
+		wget -q -c https://buildroot.org/downloads/buildroot-#{RELEASE}.tar.gz
 		tar axf buildroot-#{RELEASE}.tar.gz"
 
 end
