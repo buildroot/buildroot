@@ -4,44 +4,23 @@
 #
 ################################################################################
 
-LIBMAD_VERSION = 0.15.1b
-LIBMAD_SOURCE = libmad_$(LIBMAD_VERSION).orig.tar.gz
-LIBMAD_SITE = \
-	http://snapshot.debian.org/archive/debian/20190310T213528Z/pool/main/libm/libmad
+LIBMAD_VERSION = 0.16.5
+LIBMAD_SITE = https://codeberg.org/tenacityteam/libmad/releases/download/$(LIBMAD_VERSION)
 LIBMAD_INSTALL_STAGING = YES
 LIBMAD_LICENSE = GPL-2.0+
 LIBMAD_LICENSE_FILES = COPYING
 
-# 0004-md_size.patch
-LIBMAD_IGNORE_CVES += CVE-2017-8372 CVE-2017-8373
+LIBMAD_CONF_OPTS = \
+	-DEXAMPLE=OFF \
+	-DOPTIMIZE=$(if $(BR2_PACKAGE_LIBMAD_OPTIMIZATION_ACCURACY),ACCURACY,SPEED) \
+	-DASO=$(if $(BR2_PACKAGE_LIBMAD_ASO),ON,OFF)
 
-# 0005-length-check.patch
-LIBMAD_IGNORE_CVES += CVE-2017-8374
-
-# Force autoreconf to be able to use a more recent libtool script, that
-# is able to properly behave in the face of a missing C++ compiler.
-LIBMAD_AUTORECONF = YES
-
-# libmad has some assembly function that is not present in Thumb mode:
+# The ARM fixed-point math uses inline assembly instructions that are
+# not available in Thumb mode:
 # Error: selected processor does not support `smull r6,r7,r3,r1' in Thumb mode
 # so, we deactivate Thumb mode
 ifeq ($(BR2_ARM_INSTRUCTIONS_THUMB),y)
-LIBMAD_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -marm"
+LIBMAD_CONF_OPTS += -DCMAKE_C_FLAGS="$(TARGET_CFLAGS) -marm"
 endif
 
-define LIBMAD_INSTALL_STAGING_PC
-	$(INSTALL) -D package/libmad/mad.pc \
-		$(STAGING_DIR)/usr/lib/pkgconfig/mad.pc
-endef
-
-LIBMAD_POST_INSTALL_STAGING_HOOKS += LIBMAD_INSTALL_STAGING_PC
-
-LIBMAD_CONF_OPTS = \
-	--disable-debugging \
-	$(if $(BR2_PACKAGE_LIBMAD_OPTIMIZATION_SPEED),--enable-speed) \
-	$(if $(BR2_PACKAGE_LIBMAD_OPTIMIZATION_ACCURACY),--enable-accuracy) \
-	--$(if $(BR2_PACKAGE_LIBMAD_SSO),enable,disable)-sso \
-	--$(if $(BR2_PACKAGE_LIBMAD_ASO),enable,disable)-aso \
-	--$(if $(BR2_PACKAGE_LIBMAD_STRICT_ISO),enable,disable)-strict-iso
-
-$(eval $(autotools-package))
+$(eval $(cmake-package))
