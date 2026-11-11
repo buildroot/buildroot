@@ -17,9 +17,12 @@ Updated for 1.76.0:
 Signed-off-by: Michael Nosthoff <buildroot@heine.tech>
 [Bernd: rebased for 1.83.1]
 Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
+[Yegor: install utf8_range_lib in plugin support only mode, as the
+ installed grpc_plugin_support library links with it]
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
 ---
- CMakeLists.txt | 39 +++++++++++++++++++++++++++++++++------
- 1 file changed, 33 insertions(+), 6 deletions(-)
+ CMakeLists.txt | 37 +++++++++++++++++++++++++++++++------
+ 1 file changed, 31 insertions(+), 6 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index bc86c00463..08441ddbd2 100644
@@ -113,24 +116,15 @@ index bc86c00463..08441ddbd2 100644
  
  add_library(utf8_range_lib
    third_party/utf8_range/utf8_range.c
-@@ -4681,7 +4698,7 @@ target_link_libraries(utf8_range_lib
-   ${_gRPC_ALLTARGETS_LIBRARIES}
- )
+@@ -4683,7 +4700,7 @@ target_link_libraries(utf8_range_lib
  
--
-+if (NOT gRPC_BUILD_PLUGIN_SUPPORT_ONLY)
  
- if(gRPC_INSTALL)
+ 
+-if(gRPC_INSTALL)
++if(gRPC_INSTALL OR gRPC_BUILD_PLUGIN_SUPPORT_ONLY)
    install(TARGETS utf8_range_lib EXPORT gRPCTargets
-@@ -4692,6 +4709,8 @@ if(gRPC_INSTALL)
-   )
- endif()
- 
-+endif() # gRPC_BUILD_PLUGIN_SUPPORT_ONLY
-+
- if(gRPC_BUILD_TESTS)
- 
- if(gRPC_BUILD_CODEGEN)
+     RUNTIME DESTINATION ${gRPC_INSTALL_BINDIR}
+     BUNDLE DESTINATION  ${gRPC_INSTALL_BINDIR}
 @@ -4784,6 +4803,8 @@ endif()
  
  endif()
