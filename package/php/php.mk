@@ -71,6 +71,7 @@ PHP_CONFIG_SCRIPTS = php-config
 
 PHP_CFLAGS = $(TARGET_CFLAGS)
 PHP_CXXFLAGS = $(TARGET_CXXFLAGS)
+PHP_LDFLAGS = $(TARGET_LDFLAGS)
 
 # The OPcache extension isn't cross-compile friendly
 # Throw some defines here to avoid patching heavily
@@ -98,6 +99,10 @@ endif
 # so, we deactivate Thumb mode
 ifeq ($(BR2_ARM_INSTRUCTIONS_THUMB),y)
 PHP_CFLAGS += -marm
+endif
+
+ifeq ($(BR2_i386),y)
+PHP_LDFLAGS += -Wl,-z,notext
 endif
 
 PHP_CONF_OPTS += $(if $(BR2_PACKAGE_PHP_SAPI_CLI),--enable-cli,--disable-cli)
@@ -361,7 +366,10 @@ endef
 
 PHP_POST_INSTALL_TARGET_HOOKS += PHP_INSTALL_FIXUP
 
-PHP_CONF_ENV += CFLAGS="$(PHP_CFLAGS)" CXXFLAGS="$(PHP_CXXFLAGS)"
+PHP_CONF_ENV += \
+	CFLAGS="$(PHP_CFLAGS)" \
+	CXXFLAGS="$(PHP_CXXFLAGS)" \
+	LDFLAGS="$(PHP_LDFLAGS)"
 
 HOST_PHP_CONF_OPTS = \
 	--disable-all \
