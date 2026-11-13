@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-UNIONFS_VERSION = 3.7
+UNIONFS_VERSION = 3.8
 UNIONFS_SITE = $(call github,rpodgorny,unionfs-fuse,v$(UNIONFS_VERSION))
 UNIONFS_DEPENDENCIES = host-pkgconf
 UNIONFS_LICENSE = BSD-3-Clause
