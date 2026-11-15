@@ -19,7 +19,9 @@ OPENCONNECT_CONF_OPTS = \
 	--with-vpnc-script=/etc/vpnc/vpnc-script \
 	--without-java
 
-ifeq ($(BR2_PACKAGE_OPENSSL),y)
+# LibreSSL does not support Cisco DTLS, so test BR2_PACKAGE_LIBOPENSSL
+# rather than BR2_PACKAGE_OPENSSL, which can also be libressl.
+ifeq ($(BR2_PACKAGE_LIBOPENSSL),y)
 OPENCONNECT_DEPENDENCIES += openssl
 OPENCONNECT_CONF_OPTS += --without-gnutls --with-openssl
 else ifeq ($(BR2_PACKAGE_GNUTLS),y)
