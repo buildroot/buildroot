@@ -19,6 +19,12 @@ else
 STRACE_CONF_OPTS += --without-libunwind
 endif
 
+ifeq ($(BR2_PACKAGE_NCURSES),y)
+STRACE_DEPENDENCIES += ncurses
+else
+STRACE_CONF_OPTS += ac_cv_search_tgetnum=no
+endif
+
 # Demangling symbols in stack trace needs libunwind and libiberty.
 ifeq ($(BR2_PACKAGE_BINUTILS)$(BR2_PACKAGE_LIBUNWIND),yy)
 STRACE_DEPENDENCIES += binutils
