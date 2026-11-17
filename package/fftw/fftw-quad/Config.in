@@ -1,5 +1,7 @@
 config BR2_PACKAGE_FFTW_QUAD
 	bool "fftw-quad"
+	# fftw3.h only declares the quad-precision API on x86
+	depends on BR2_i386 || BR2_x86_64
 	# quad-precision needs to have a gcc with libquadmath
 	depends on BR2_TOOLCHAIN_HAS_LIBQUADMATH && BR2_USE_WCHAR
 	help
