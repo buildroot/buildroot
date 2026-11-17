@@ -31,6 +31,9 @@ config BR2_PACKAGE_HOST_GO_TARGET_CGO_LINKING_SUPPORTS
 	# Go doesn't support CGO linking on MIPS64x platforms
 	# See: https://github.com/karalabe/xgo/issues/46
 	depends on !BR2_mips64 && !BR2_mips64el
+	# Go objects for riscv64 always use the lp64d ABI, which can't
+	# be linked with objects using another floating-point ABI
+	depends on !BR2_riscv || BR2_RISCV_ABI_LP64D
 	# go uses dlfcn.h + cgo for its plugin module
 	depends on !BR2_STATIC_LIBS
 	# cgo supports uses threads
