@@ -30,8 +30,15 @@ PERF_MAKE_FLAGS = \
 	NO_LIBPYTHON=1 \
 	NO_LIBBIONIC=1 \
 	NO_RUST=1 \
-	NO_SHELLCHECK=1 \
-	BUILD_BPF_SKEL=0
+	NO_SHELLCHECK=1
+
+# Never build the BPF skeletons, as that would use the host's clang
+# and system headers. Since 6.7, they are built by default unless
+# BUILD_BPF_SKEL=0; until 6.6, they are built whenever BUILD_BPF_SKEL
+# is defined, whatever its value, so it must be empty there.
+PERF_MAKE_FLAGS += \
+	BUILD_BPF_SKEL=$$(grep -qs '^ifndef BUILD_BPF_SKEL' \
+		$(LINUX_DIR)/tools/perf/Makefile.config && echo 0)
 
 # We need to pass an argument to ld for setting the emulation when
 # building for MIPS architecture, otherwise the default one will always
