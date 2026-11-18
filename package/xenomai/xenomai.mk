@@ -14,7 +14,7 @@ XENOMAI_SITE = $(call qstrip,$(BR2_PACKAGE_XENOMAI_REPOSITORY))
 XENOMAI_SITE_METHOD = git
 else
 XENOMAI_SOURCE = xenomai-$(XENOMAI_VERSION).tar.bz2
-XENOMAI_SITE = https://source.denx.de/Xenomai/xenomai/-/archive/v$(XENOMAI_VERSION)
+XENOMAI_SITE = https://gitlab.com/xenomai/xenomai3/xenomai/-/archive/v$(XENOMAI_VERSION)
 endif
 # The source archive does not have the autoconf/automake material generated.
 XENOMAI_AUTORECONF = YES
