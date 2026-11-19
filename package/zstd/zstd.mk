@@ -100,10 +100,13 @@ define ZSTD_BUILD_CMDS
 	$(ZSTD_BUILD_PZSTD)
 endef
 
+# install-pc regenerates libzstd.pc, so it needs the same thread suffix
+# as the build, otherwise -pthread ends up in it even without threads.
 define ZSTD_INSTALL_STAGING_CMDS
 	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) $(MAKE) $(ZSTD_OPTS) \
 		DESTDIR=$(STAGING_DIR) PREFIX=/usr -C $(@D)/lib \
-		install-pc install-includes $(ZSTD_INSTALL_LIBS)
+		install-pc$(ZSTD_BUILD_LIBS_THREAD_SUFFIX) install-includes \
+		$(ZSTD_INSTALL_LIBS)
 endef
 
 define ZSTD_INSTALL_TARGET_CMDS
