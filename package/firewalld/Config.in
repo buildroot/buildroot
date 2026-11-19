@@ -2,7 +2,7 @@ config BR2_PACKAGE_FIREWALLD
 	bool "firewalld"
 	depends on BR2_USE_MMU # gobject-introspection, python3, python-gobject
 	depends on BR2_PACKAGE_GOBJECT_INTROSPECTION_ARCH_SUPPORTS
-	depends on BR2_USE_WCHAR # glib2, dbus-python, nftables, python3
+	depends on BR2_USE_WCHAR # glib2, dbus-python, python3
 	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_4_9 # gobject-introspection
 	depends on BR2_TOOLCHAIN_HAS_THREADS # dbus-python, python3
 	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_12
