@@ -1052,6 +1052,22 @@ defconfig: $(BUILD_DIR)/buildroot-config/conf outputmakefile
 	$(COMMON_CONFIG_ENV) BR2_DEFCONFIG=$${defconfig} \
 		$< --defconfig=$${defconfig} $(CONFIG_CONFIG_IN)
 
+# needed to ensure below rule isn't triggered by the BR2_CONFIG include above
+$(BR2_CONFIG): ;
+
+%.config: $(BUILD_DIR)/buildroot-config/conf outputmakefile
+	@config=$(or \
+		$(firstword \
+			$(foreach d, \
+				$(call reverse,$(TOPDIR) $(BR2_EXTERNAL_DIRS)), \
+				$(wildcard $(d)/configs/$@) \
+			) \
+		), \
+		$(error "Can't find $@") \
+	); \
+	CONFIG_="" $(TOPDIR)/support/kconfig/merge_config.sh -m \
+		-O $(dir $(BR2_CONFIG)) $(BR2_CONFIG) $${config}
+
 update-defconfig: savedefconfig
 
 savedefconfig: $(BUILD_DIR)/buildroot-config/conf outputmakefile
@@ -1214,6 +1230,7 @@ help:
 	@echo '  graph-depends          - generate graph of the dependency tree'
 	@echo '  graph-size             - generate stats of the filesystem size'
 	@echo '  list-defconfigs        - list all defconfigs (pre-configured minimal systems)'
+	@echo '  list-fragments         - list all config fragments'
 	@echo
 	@echo 'Miscellaneous:'
 	@echo '  source                 - download all sources needed for offline-build'
@@ -1262,6 +1279,36 @@ list-defconfigs:
 	$(call list-defconfigs,$(TOPDIR))
 	$(foreach name,$(BR2_EXTERNAL_NAMES),\
 		$(call list-defconfigs,$(BR2_EXTERNAL_$(name)_PATH),\
+			$(BR2_EXTERNAL_$(name)_DESC))$(sep))
+
+# List the config fragment files
+# $(1): base directory
+# $(2): br2-external name, empty for bundled
+define list-fragments
+	@first=true; \
+	for config in $$([ -d $(1)/configs ] && find $(1)/configs -name '*.config' |sort); do \
+		[ -f "$${config}" ] || continue; \
+		if $${first}; then \
+			if [ "$(2)" ]; then \
+				printf 'External config fragments in "%s":\n' "$(call qstrip,$(2))"; \
+			else \
+				printf "Built-in config fragments:\n"; \
+			fi; \
+			first=false; \
+		fi; \
+		config="$${config#$(1)/configs/}"; \
+		printf "  %-35s - Configure for %s\n" "$${config}" "$${config%.config}"; \
+	done; \
+	$${first} || printf "\n"
+endef
+
+# We iterate over BR2_EXTERNAL_NAMES rather than BR2_EXTERNAL_DIRS,
+# because we want to display the name of the br2-external tree.
+.PHONY: list-fragments
+list-fragments:
+	$(call list-fragments,$(TOPDIR))
+	$(foreach name,$(BR2_EXTERNAL_NAMES),\
+		$(call list-fragments,$(BR2_EXTERNAL_$(name)_PATH),\
 			$(BR2_EXTERNAL_$(name)_DESC))$(sep))
 
 release: OUT = buildroot-$(BR2_VERSION)

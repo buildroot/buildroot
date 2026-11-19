@@ -182,6 +182,14 @@ normal +make <name>_defconfig+ command. They will be visible in the
 'make list-defconfigs' output, below an +External configs+ label that
 contains the name of the br2-external tree they are defined in.
 
+Likewise, config fragments can also be stored in the +configs+
+subdirectory of the br2-external tree. Buildroot will automatically
+show them in the output of +make list-fragments+ and allow them to be
+loaded with the normal +make <name>.config+ command. They will be
+visible in the 'make list-fragments' output, below an +External
+configs+ label that contains the name of the br2-external tree they
+are defined in.
+
 .Note:
 If a defconfig file is present in more than one br2-external tree, then
 the one from the last br2-external tree is used. It is thus possible
