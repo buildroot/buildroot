@@ -38,6 +38,13 @@ endif
 MXS_BOOTLETS_DEPENDENCIES = host-elftosb
 MXS_BOOTLETS_LICENSE = GPL-2.0+
 
+# The bootlets need C89 to build with GCC >= 14, and have no stack
+# protector runtime.
+MXS_BOOTLETS_MAKE_OPTS = \
+	BOARD=$(MXS_BOOTLETS_BOARD) \
+	CROSS_COMPILE="$(TARGET_CROSS)" \
+	CC="$(TARGET_CC) -std=gnu89 -fno-stack-protector"
+
 ifeq ($(BR2_TARGET_MXS_BOOTLETS_BAREBOX),y)
 MXS_BOOTLETS_DEPENDENCIES += barebox
 MXS_BOOTLETS_BOOTDESC = barebox$(MXS_BOOTLETS_IVT_SUFFIX).bd
@@ -62,8 +69,7 @@ endif
 
 ifeq ($(BR2_TARGET_MXS_BOOTLETS_LINUX),y)
 define MXS_BOOTLETS_BUILD_LINUX_PREP
-	BOARD=$(MXS_BOOTLETS_BOARD) CROSS_COMPILE="$(TARGET_CROSS)" \
-		$(MAKE1) -C $(@D) linux_prep
+	$(MAKE1) $(MXS_BOOTLETS_MAKE_OPTS) -C $(@D) linux_prep
 endef
 define MXS_BOOTLETS_SED_LINUX
 	sed -i 's,[^ *]linux_prep.*;,\tlinux_prep="$(@D)/linux_prep/output-target/linux_prep";,' $(@D)/$(MXS_BOOTLETS_BOOTDESC)
@@ -84,10 +90,8 @@ endef
 MXS_BOOTLETS_POST_EXTRACT_HOOKS += MXS_BOOTLETS_INSTALL_BAREBOX_BOOTDESC
 
 define MXS_BOOTLETS_BUILD_CMDS
-	BOARD=$(MXS_BOOTLETS_BOARD) CROSS_COMPILE="$(TARGET_CROSS)" \
-		$(MAKE1) -C $(@D) power_prep
-	BOARD=$(MXS_BOOTLETS_BOARD) CROSS_COMPILE="$(TARGET_CROSS)" \
-		$(MAKE1) -C $(@D) boot_prep
+	$(MAKE1) $(MXS_BOOTLETS_MAKE_OPTS) -C $(@D) power_prep
+	$(MAKE1) $(MXS_BOOTLETS_MAKE_OPTS) -C $(@D) boot_prep
 	$(MXS_BOOTLETS_BUILD_LINUX_PREP)
 	sed -i 's,[^ *]power_prep.*;,\tpower_prep="$(@D)/power_prep/power_prep";,' $(@D)/$(MXS_BOOTLETS_BOOTDESC)
 	sed -i 's,[^ *]sdram_prep.*;,\tsdram_prep="$(@D)/boot_prep/boot_prep";,' $(@D)/$(MXS_BOOTLETS_BOOTDESC)

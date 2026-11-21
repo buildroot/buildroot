@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+Date: Sat, 21 Nov 2026 23:10:57 +0100
+Subject: [PATCH] linux_prep: use the GNU section flags syntax
+
+The ARM assembler of current binutils rejects the "#alloc" section flag:
+
+  core/cmdlines.S:17: Error: junk at end of line, first unrecognized character is `#'
+
+Use the "a" flag string instead, which means the same.
+
+Upstream: dead
+Signed-off-by: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+---
+ linux_prep/core/cmdlines.S | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/linux_prep/core/cmdlines.S b/linux_prep/core/cmdlines.S
+index a760fbf..f36960d 100644
+--- a/linux_prep/core/cmdlines.S
++++ b/linux_prep/core/cmdlines.S
+@@ -14,7 +14,7 @@
+ #define CMDLINES_FILE "output-target/command_lines_stripped.txt"
+ #endif
+ 
+-	.section .cmdlines, #alloc
++	.section .cmdlines, "a"
+ 	.globl	cmdlines_start
+ cmdlines_start:
+ 	.incbin	CMDLINES_FILE
+-- 
+2.53.0
+
