@@ -17,6 +17,14 @@ config BR2_PACKAGE_APACHE
 
 if BR2_PACKAGE_APACHE
 
+config BR2_PACKAGE_APACHE_DAEMON
+	bool "apache-daemon"
+	default y
+	help
+	  Provide entire Apache daemon, otherwise only htdigest and
+	  htpasswd will be built and installed.
+
+if BR2_PACKAGE_APACHE_DAEMON
 choice
 	prompt "Multi-Processing Module (MPM)"
 	default BR2_PACKAGE_APACHE_MPM_WORKER
@@ -52,6 +60,8 @@ config BR2_PACKAGE_APACHE_MOD_MD
 	  via the ACME protocol, and OCSP stapling.
 
 	  https://httpd.apache.org/docs/current/mod/mod_md.html
+
+endif
 
 endif
 
