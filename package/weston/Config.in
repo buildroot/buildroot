@@ -1,7 +1,8 @@
-comment "weston needs udev and a toolchain w/ C++, locale, threads, dynamic library, headers >= 3.0"
+comment "weston needs udev and a toolchain w/ C++, locale, threads, dynamic library, headers >= 3.0, wchar"
 	depends on !BR2_PACKAGE_HAS_UDEV || !BR2_TOOLCHAIN_HAS_THREADS || \
 		!BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_0 || BR2_STATIC_LIBS || \
-		!BR2_ENABLE_LOCALE || !BR2_INSTALL_LIBSTDCPP
+		!BR2_ENABLE_LOCALE || !BR2_INSTALL_LIBSTDCPP || \
+		!BR2_USE_WCHAR
 
 config BR2_PACKAGE_WESTON
 	bool "weston"
@@ -10,6 +11,8 @@ config BR2_PACKAGE_WESTON
 	depends on !BR2_STATIC_LIBS # wayland
 	depends on BR2_TOOLCHAIN_HAS_THREADS # wayland
 	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_0
+	depends on BR2_ENABLE_LOCALE # cairo -> fontconfig
+	depends on BR2_USE_WCHAR # cairo -> fontconfig
 	select BR2_PACKAGE_WAYLAND
 	select BR2_PACKAGE_WAYLAND_PROTOCOLS
 	select BR2_PACKAGE_LIBXKBCOMMON

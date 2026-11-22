@@ -1,6 +1,8 @@
 config BR2_PACKAGE_FCFT
 	bool "fcft"
 	depends on BR2_TOOLCHAIN_USES_GLIBC || BR2_TOOLCHAIN_USES_MUSL # C11 threads
+	depends on BR2_ENABLE_LOCALE # fontconfig
+	depends on BR2_USE_WCHAR # fontconfig
 	select BR2_PACKAGE_FONTCONFIG
 	select BR2_PACKAGE_FREETYPE
 	select BR2_PACKAGE_PIXMAN
@@ -48,5 +50,6 @@ config BR2_PACKAGE_FCFT_SVG_SUPPORT
 
 endif # BR2_PACKAGE_FCFT
 
-comment "fcft needs a glibc or musl toolchain"
-	depends on !(BR2_TOOLCHAIN_USES_GLIBC || BR2_TOOLCHAIN_USES_MUSL)
+comment "fcft needs a glibc or musl toolchain w/ locale, wchar"
+	depends on !(BR2_TOOLCHAIN_USES_GLIBC || BR2_TOOLCHAIN_USES_MUSL) || \
+		!BR2_ENABLE_LOCALE || !BR2_USE_WCHAR

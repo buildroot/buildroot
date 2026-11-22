@@ -26,6 +26,7 @@ config BR2_PACKAGE_WIRESHARK_GUI
 	bool "Qt6 GUI"
 	default y
 	depends on BR2_PACKAGE_QT6
+	depends on BR2_ENABLE_LOCALE
 	select BR2_PACKAGE_HOST_QT6TOOLS
 	select BR2_PACKAGE_HOST_QT6TOOLS_LINGUIST_TOOLS
 	select BR2_PACKAGE_QT6BASE
@@ -41,8 +42,8 @@ config BR2_PACKAGE_WIRESHARK_GUI
 	help
 	  Enable Qt6 GUI
 
-comment "Qt6 GUI needs Qt6"
-	depends on !BR2_PACKAGE_QT6
+comment "Qt6 GUI needs Qt6 and a toolchain w/ local"
+	depends on !BR2_PACKAGE_QT6 || !BR2_ENABLE_LOCALE
 
 endif # BR2_PACKAGE_WIRESHARK
 

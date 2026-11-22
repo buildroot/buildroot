@@ -37,11 +37,17 @@ if BR2_PACKAGE_PYTHON_MATPLOTLIB
 
 config BR2_PACKAGE_PYTHON_MATPLOTLIB_QT
 	bool "qt display"
+	depends on BR2_ENABLE_LOCALE # qt5base-fontconfig
+	depends on BR2_USE_WCHAR # qt5base-fontconfig
 	depends on BR2_PACKAGE_QT5 # python-pyqt5
 	select BR2_PACKAGE_PYTHON_PYQT5
 	select BR2_PACKAGE_QT5BASE_FONTCONFIG
 	select BR2_PACKAGE_QT5BASE_WIDGETS
 	select BR2_PACKAGE_QT5SVG
+
+comment "Qt support needs a toolchain w/ locale, wchar"
+	depends on BR2_PACKAGE_QT5
+	depends on !BR2_ENABLE_LOCALE || !BR2_USE_WCHAR
 
 endif
 

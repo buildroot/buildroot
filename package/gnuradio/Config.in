@@ -162,6 +162,8 @@ config BR2_PACKAGE_GNURADIO_QTGUI
 	bool "gr-qtgui"
 	depends on BR2_PACKAGE_GNURADIO_PYTHON
 	depends on BR2_PACKAGE_QT5
+	depends on BR2_ENABLE_LOCALE # qt5-fontconfig
+	depends on BR2_USE_WCHAR # qt5-fontconfig
 	select BR2_PACKAGE_GNURADIO_FFT
 	select BR2_PACKAGE_GNURADIO_FILTER
 	select BR2_PACKAGE_PYTHON_PYQT5
@@ -171,6 +173,11 @@ config BR2_PACKAGE_GNURADIO_QTGUI
 	select BR2_PACKAGE_QWT
 	help
 	  GNU Radio Qt scopes
+
+comment "qr-qtgui needs a toolchain w/ locale, wchar"
+	depends on BR2_PACKAGE_GNURADIO_PYTHON
+	depends on BR2_PACKAGE_QT5
+	depends on !BR2_ENABLE_LOCALE || BR2_USE_WCHAR
 
 config BR2_PACKAGE_GNURADIO_TRELLIS
 	bool "gr-trellis support"
