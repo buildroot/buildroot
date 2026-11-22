@@ -14,6 +14,12 @@ config BR2_PACKAGE_QT6DECLARATIVE
 
 if BR2_PACKAGE_QT6DECLARATIVE
 
+config BR2_PACKAGE_QT6DECLARATIVE_QML_TOOL
+	bool "qml tool"
+	help
+	  Install the qml tool, which runs QML files from the command
+	  line.
+
 config BR2_PACKAGE_QT6DECLARATIVE_QUICK
 	bool "quick module"
 	# Enable host test module to ensure that qmltestrunner is built

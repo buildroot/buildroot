@@ -59,5 +59,13 @@ endif
 
 endif
 
+# The qml tool is always built: remove it when not wanted
+ifeq ($(BR2_PACKAGE_QT6DECLARATIVE_QML_TOOL),)
+define QT6DECLARATIVE_REMOVE_QML_TOOL
+	rm -f $(TARGET_DIR)/usr/bin/qml
+endef
+QT6DECLARATIVE_POST_INSTALL_TARGET_HOOKS += QT6DECLARATIVE_REMOVE_QML_TOOL
+endif
+
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))
