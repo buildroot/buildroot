@@ -146,6 +146,24 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_GST1_VAAPI
+	bool "gst1-vaapi has been removed"
+	select BR2_LEGACY
+	select BR2_PACKAGE_GST1_PLUGINS_BAD
+	select BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_VA
+	help
+	  GStreamer removed gstreamer-vaapi in version 1.28. Use the
+	  va plugin in gst1-plugins-bad instead. Applications must
+	  update their pipelines to use the replacement elements.
+
+config BR2_PACKAGE_GST1_VAAPI_ENCODERS
+	bool "gst1-vaapi encoders have been removed"
+	select BR2_LEGACY
+	help
+	  GStreamer removed gstreamer-vaapi in version 1.28. VA-API
+	  encoders are provided by the va plugin in gst1-plugins-bad
+	  instead.
+
 config BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_Y4M
 	bool "gst1-plugins-bad y4mdec moved to gst1-plugins-good"
 	select BR2_LEGACY
