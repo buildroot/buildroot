@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-DEPOT_TOOLS_VERSION = 097e20723774957f21ac6d1808fcd0a91e8c7630
+DEPOT_TOOLS_VERSION = 25e7767e91a5e7f3209c947b07c52e7a45dda6b5
 DEPOT_TOOLS_SITE = https://chromium.googlesource.com/chromium/tools/depot_tools
 DEPOT_TOOLS_SITE_METHOD = git
 DEPOT_TOOLS_LICENSE = BSD-3-Clause
