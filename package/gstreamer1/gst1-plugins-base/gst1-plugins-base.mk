@@ -4,21 +4,19 @@
 #
 ################################################################################
 
-GST1_PLUGINS_BASE_VERSION = 1.24.13
+GST1_PLUGINS_BASE_VERSION = 1.28.9
 GST1_PLUGINS_BASE_SOURCE = gst-plugins-base-$(GST1_PLUGINS_BASE_VERSION).tar.xz
 GST1_PLUGINS_BASE_SITE = https://gstreamer.freedesktop.org/src/gst-plugins-base
 GST1_PLUGINS_BASE_INSTALL_STAGING = YES
 GST1_PLUGINS_BASE_LICENSE_FILES = COPYING
 GST1_PLUGINS_BASE_LICENSE = LGPL-2.1+
 
-GST1_PLUGINS_BASE_CFLAGS = $(TARGET_CFLAGS) -std=gnu99
-
 GST1_PLUGINS_BASE_CONF_OPTS = \
 	-Dexamples=disabled \
 	-Dtests=disabled \
-	-Dgobject-cast-checks=disabled \
-	-Dglib-asserts=disabled \
-	-Dglib-checks=disabled \
+	-Dglib_debug=disabled \
+	-Dglib_assert=false \
+	-Dglib_checks=false \
 	-Dqt5=disabled \
 	-Ddoc=disabled
 
@@ -37,8 +35,6 @@ endif
 GST1_PLUGINS_BASE_DEPENDENCIES = gstreamer1 $(TARGET_NLS_DEPENDENCIES)
 
 GST1_PLUGINS_BASE_LDFLAGS = $(TARGET_LDFLAGS) $(TARGET_NLS_LIBS)
-
-# These plugins are listed in the order from ./configure --help
 
 ifeq ($(BR2_PACKAGE_GOBJECT_INTROSPECTION),y)
 GST1_PLUGINS_BASE_CONF_OPTS += -Dintrospection=enabled
