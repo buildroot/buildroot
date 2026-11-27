@@ -22,7 +22,7 @@
 # There is no hash provided for the source tarball, as the gn binary
 # (used for configuration) relies on the .git directories. As such, a
 # reproducible tarball is not possible.
-FLUTTER_ENGINE_VERSION = 3.29.2
+FLUTTER_ENGINE_VERSION = 3.50.1
 
 # There is nothing for Buildroot to download. This is handled by gclient.
 FLUTTER_ENGINE_SITE =
@@ -73,13 +73,16 @@ FLUTTER_ENGINE_CLANG_PATH = $(@D)/engine/src/flutter/buildtools/linux-x64/clang
 FLUTTER_ENGINE_CONF_OPTS = \
 	--clang \
 	--embedder-for-target \
+	--gn-args=dart_include_wasm_opt=false \
 	--linux-cpu $(FLUTTER_ENGINE_TARGET_ARCH) \
 	--no-build-embedder-examples \
 	--no-build-glfw-shell \
 	--no-clang-static-analyzer \
+	--no-default-linux-sysroot \
 	--no-enable-unittests \
 	--no-goma \
 	--no-prebuilt-dart-sdk \
+	--no-rbe \
 	--no-stripped \
 	--runtime-mode $(FLUTTER_ENGINE_RUNTIME_MODE) \
 	--target-os linux \
@@ -128,7 +131,6 @@ endif
 
 ifeq ($(BR2_PACKAGE_HAS_LIBGLES),y)
 FLUTTER_ENGINE_DEPENDENCIES += libgles
-FLUTTER_ENGINE_CONF_OPTS += --enable-impeller-3d
 endif
 
 ifeq ($(BR2_PACKAGE_LIBGTK3),y)
@@ -148,7 +150,7 @@ FLUTTER_ENGINE_DEPENDENCIES += libxcb
 else
 define FLUTTER_ENGINE_VULKAN_X11_SUPPORT_FIXUP
 	$(SED) "s%vulkan_use_x11.*%vulkan_use_x11 = false%g" -i \
-		$(@D)/engine/src/flutter/build_overrides/vulkan_headers.gni
+		$(@D)/engine/src/build_overrides/vulkan_headers.gni
 
 	$(SED) "s%ozone_platform_x11.*%ozone_platform_x11 = false%g" \
 		$(@D)/engine/src/build/config/BUILDCONFIG.gn
@@ -161,7 +163,7 @@ FLUTTER_ENGINE_DEPENDENCIES += wayland
 else
 define FLUTTER_ENGINE_VULKAN_WAYLAND_SUPPORT_FIXUP
 	$(SED) "s%vulkan_use_wayland.*%vulkan_use_wayland = false%g" \
-		$(@D)/engine/src/flutter/build_overrides/vulkan_headers.gni
+		$(@D)/engine/src/build_overrides/vulkan_headers.gni
 
 	$(SED) "s%ozone_platform_wayland.*%ozone_platform_wayland = false%g" \
 		$(@D)/engine/src/build/config/BUILDCONFIG.gn

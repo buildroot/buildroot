@@ -13,17 +13,17 @@ Upstream: https://github.com/flutter/flutter/issues/123073
 Signed-off-by: Joel Winarske <joel.winarsk@gmail.com>
 Signed-off-by: Adam Duskett <adam.duskett@amarulasolutions.com>
 ---
- engine/src/build/toolchain/custom/BUILD.gn | 4 +++++------
- 1 file changed, 5 insertions(+), 6 deletions(-)
+ engine/src/build/toolchain/custom/BUILD.gn | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/engine/src/build/toolchain/custom/BUILD.gn b/engine/src/build/toolchain/custom/BUILD.gn
-index 65b1623..8b3f6f8 100644
+index c5d2a60..a6fe1ad 100644
 --- a/engine/src/build/toolchain/custom/BUILD.gn
 +++ b/engine/src/build/toolchain/custom/BUILD.gn
-@@ -12,11 +12,11 @@ toolchain("custom") {
+@@ -17,11 +17,11 @@ toolchain("custom") {
    # these values in our scope.
-   cc = "${toolchain_bin}/clang"
-   cxx = "${toolchain_bin}/clang++"
+   cc = "${compiler_prefix}${toolchain_bin}/clang"
+   cxx = "${compiler_prefix}${toolchain_bin}/clang++"
 -  ar = "${toolchain_bin}/${custom_target_triple}-ar"
 +  ar = "${toolchain_bin}/llvm-ar"
    ld = "${toolchain_bin}/clang++"
@@ -37,4 +37,5 @@ index 65b1623..8b3f6f8 100644
    target_triple_flags = "--target=${custom_target_triple}"
    sysroot_flags = "--sysroot ${custom_sysroot}"
 -- 
-2.39.2
+2.54.0
+
