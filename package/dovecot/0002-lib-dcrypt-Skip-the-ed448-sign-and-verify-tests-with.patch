@@ -1,0 +1,60 @@
+From 8ff550f8133205be1cb94546888d845788c97e43 Mon Sep 17 00:00:00 2001
+From: Aki Tuomi <aki.tuomi@open-xchange.com>
+Date: Tue, 24 Nov 2026 09:30:29 +0000
+Subject: [PATCH] lib-dcrypt: Skip the ed448 sign and verify tests without
+ SN_ED448
+
+test_sign_verify_ed448() uses SN_ED448, which LibreSSL does not define,
+so test-crypto.c did not build there. Build and list it only when
+SN_ED448 is defined.
+
+test_static_verify_ed448() builds without SN_ED448, but it loads a
+static Ed448 key and would fail at run time where Ed448 is not
+supported, so skip it under the same condition.
+
+Upstream: https://github.com/dovecot/core/commit/8ff550f8133205be1cb94546888d845788c97e43
+
+Based-on-patch-by: Charlie Li <git@vishwin.info>
+[Bernd: rebased for 2.4.5]
+Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
+---
+ src/lib-dcrypt/test-crypto.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/lib-dcrypt/test-crypto.c b/src/lib-dcrypt/test-crypto.c
+index 9e5f53364f..892ac8409b 100644
+--- a/src/lib-dcrypt/test-crypto.c
++++ b/src/lib-dcrypt/test-crypto.c
+@@ -1969,6 +1969,7 @@ static void test_static_verify_ed25519(void)
+ 	test_end();
+ }
+ 
++#ifdef SN_ED448
+ static void test_static_verify_ed448(void)
+ {
+ 	const char *error = NULL;
+@@ -2033,6 +2034,7 @@ static void test_sign_verify_ed448(void)
+ 
+ 	test_end();
+ }
++#endif
+ 
+ static void test_xd_keypair(struct dcrypt_keypair *pair)
+ {
+@@ -2339,9 +2339,13 @@
+ 		test_static_verify_ecdsa_x962,
+ #ifdef HAVE_X25519
+ 		test_sign_verify_ed25519,
++#ifdef SN_ED448
+ 		test_sign_verify_ed448,
++#endif
+ 		test_static_verify_ed25519,
++#ifdef SN_ED448
+ 		test_static_verify_ed448,
++#endif
+ 		test_xd25519_keypair,
+ 		test_xd448_keypair,
+ #endif
+-- 
+2.47.3
+
