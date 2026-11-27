@@ -146,6 +146,27 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_FLUTTER_ADAPTIVE_SCAFFOLD_EXAMPLE
+	bool "flutter adaptive scaffold example has been removed"
+	select BR2_LEGACY
+	help
+	  The flutter adaptive scaffold package was discontinued and
+	  removed from flutter-packages.
+
+config BR2_PACKAGE_FLUTTER_IMAGE_EXAMPLE
+	bool "flutter image example has been removed"
+	select BR2_LEGACY
+	help
+	  The flutter image package was discontinued and
+	  removed from flutter-packages.
+
+config BR2_PACKAGE_FLUTTER_MARKDOWN_EXAMPLE
+	bool "flutter markdown example has been removed"
+	select BR2_LEGACY
+	help
+	  The flutter markdown package was discontinued and
+	  removed from flutter-packages.
+
 config BR2_PACKAGE_PHP_LUA
 	bool "php-lua has been removed"
 	select BR2_LEGACY
