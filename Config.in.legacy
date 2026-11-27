@@ -146,6 +146,17 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_Y4M
+	bool "gst1-plugins-bad y4mdec moved to gst1-plugins-good"
+	select BR2_LEGACY
+	select BR2_PACKAGE_GST1_PLUGINS_GOOD
+	select BR2_PACKAGE_GST1_PLUGINS_GOOD_PLUGIN_Y4M
+	help
+	  The y4mdec plugin moved from gst-plugins-bad into
+	  gst-plugins-good with gst1-plugins-good 1.28 and was merged
+	  with the existing y4menc there into a single y4m plugin
+	  containing both a YUV4MPEG encoder and decoder.
+
 config BR2_PACKAGE_RTL8812AU_AIRCRACK_NG
 	bool "rtl8812au-aircrack-ng has been renamed to rtl8812au"
 	select BR2_LEGACY

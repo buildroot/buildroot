@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-GST1_PLUGINS_BAD_VERSION = 1.24.13
+GST1_PLUGINS_BAD_VERSION = 1.28.9
 GST1_PLUGINS_BAD_SOURCE = gst-plugins-bad-$(GST1_PLUGINS_BAD_VERSION).tar.xz
 GST1_PLUGINS_BAD_SITE = https://gstreamer.freedesktop.org/src/gst-plugins-bad
 GST1_PLUGINS_BAD_INSTALL_STAGING = YES
@@ -15,7 +15,7 @@ GST1_PLUGINS_BAD_LICENSE = LGPL-2.0+
 GST1_PLUGINS_BAD_CPE_ID_VENDOR = freedesktop
 GST1_PLUGINS_BAD_CPE_ID_PRODUCT = gst-plugins-bad
 
-GST1_PLUGINS_BAD_CFLAGS = $(TARGET_CFLAGS) -std=c99 -D_GNU_SOURCE
+GST1_PLUGINS_BAD_CFLAGS = $(TARGET_CFLAGS) -D_GNU_SOURCE
 GST1_PLUGINS_BAD_LDFLAGS = $(TARGET_LDFLAGS) $(TARGET_NLS_LIBS)
 
 GST1_PLUGINS_BAD_CONF_OPTS = \
@@ -26,9 +26,9 @@ GST1_PLUGINS_BAD_CONF_OPTS = \
 	-Dwinks=disabled \
 	-Dandroidmedia=disabled \
 	-Dapplemedia=disabled \
-	-Dgobject-cast-checks=disabled \
-	-Dglib-asserts=disabled \
-	-Dglib-checks=disabled \
+	-Dglib_debug=disabled \
+	-Dglib_assert=false \
+	-Dglib_checks=false \
 	-Dextra-checks=disabled \
 	-Ddoc=disabled
 
@@ -87,7 +87,21 @@ GST1_PLUGINS_BAD_CONF_OPTS += \
 	-Disac=disabled \
 	-Diqa=disabled \
 	-Dopencv=disabled \
-	-Ddirectfb=disabled
+	-Ddirectfb=disabled \
+	-Dcuda-nvmm=disabled \
+	-Dhip=disabled \
+	-Dlcevcdecoder=disabled \
+	-Dlcevcencoder=disabled \
+	-Dmpeghdec=disabled \
+	-Dnvcomp=disabled \
+	-Dnvdswrapper=disabled \
+	-Dsvtjpegxs=disabled \
+	-Dtflite=disabled \
+	-Dtflite-edgetpu=disabled \
+	-Dtflite-vsi=disabled \
+	-Dvmaf=disabled \
+	-Dwebview2=disabled \
+	-Dwpe2=disabled
 
 GST1_PLUGINS_BAD_DEPENDENCIES = gst1-plugins-base gstreamer1
 
@@ -476,6 +490,12 @@ else
 GST1_PLUGINS_BAD_CONF_OPTS += -Dswitchbin=disabled
 endif
 
+ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_TENSORDECODERS),y)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dtensordecoders=enabled
+else
+GST1_PLUGINS_BAD_CONF_OPTS += -Dtensordecoders=disabled
+endif
+
 ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_TIMECODE),y)
 GST1_PLUGINS_BAD_CONF_OPTS += -Dtimecode=enabled
 else
@@ -510,12 +530,6 @@ ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_VMNC),y)
 GST1_PLUGINS_BAD_CONF_OPTS += -Dvmnc=enabled
 else
 GST1_PLUGINS_BAD_CONF_OPTS += -Dvmnc=disabled
-endif
-
-ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_Y4M),y)
-GST1_PLUGINS_BAD_CONF_OPTS += -Dy4m=enabled
-else
-GST1_PLUGINS_BAD_CONF_OPTS += -Dy4m=disabled
 endif
 
 # Plugins with dependencies
