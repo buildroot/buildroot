@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-FLUTTER_PI_VERSION = af8c8d66c5f40a6aaf366882bb9ca525be9c600a
+FLUTTER_PI_VERSION = edda7f9a216a2fd60586ef350aac84ebaa847bb0
 FLUTTER_PI_SITE = https://github.com/ardera/flutter-pi.git
 FLUTTER_PI_SITE_METHOD = git
 FLUTTER_PI_LICENSE = MIT
