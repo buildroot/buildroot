@@ -57,7 +57,6 @@ SYSTEMD_DEPENDENCIES = \
 	host-gperf \
 	host-python-jinja2 \
 	kmod \
-	libxcrypt \
 	util-linux-libs \
 	$(TARGET_NLS_DEPENDENCIES)
 
@@ -90,7 +89,6 @@ SYSTEMD_CONF_OPTS = \
 	-Dkexec-path=/usr/sbin/kexec \
 	-Dkmod-path=/usr/bin/kmod \
 	-Dldconfig=false \
-	-Dlibc=glibc \
 	-Dlibcrypt=enabled \
 	-Dlibfido2=disabled \
 	-Dlibmount=enabled \
@@ -101,7 +99,6 @@ SYSTEMD_CONF_OPTS = \
 	-Dmode=release \
 	-Dmount-path=/usr/bin/mount \
 	-Dnspawn-locale='C.UTF-8' \
-	-Dnss-systemd=true \
 	-Dpasswdqc=disabled \
 	-Dquotacheck-path=/usr/sbin/quotacheck \
 	-Dquotaon-path=/usr/sbin/quotaon \
@@ -128,6 +125,22 @@ SYSTEMD_CONF_OPTS = \
 SYSTEMD_CFLAGS = $(TARGET_CFLAGS)
 ifeq ($(BR2_OPTIMIZE_FAST),y)
 SYSTEMD_CFLAGS += -O3 -fno-finite-math-only
+endif
+
+ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
+SYSTEMD_CONF_OPTS += \
+	-Dlibc=musl \
+	-Dgshadow=false \
+	-Didn=false \
+	-Dnss-systemd=false
+SYSTEMD_DEPENDENCIES += libucontext
+else
+SYSTEMD_CONF_OPTS += \
+	-Dlibc=glibc \
+	-Dgshadow=true \
+	-Didn=true \
+	-Dnss-systemd=true
+SYSTEMD_DEPENDENCIES += libxcrypt
 endif
 
 ifeq ($(BR2_TARGET_GENERIC_REMOUNT_ROOTFS_RW),y)
@@ -445,8 +458,13 @@ SYSTEMD_CONF_OPTS += -Dlogind=false
 endif
 
 ifeq ($(BR2_PACKAGE_SYSTEMD_MACHINED),y)
-SYSTEMD_CONF_OPTS += -Dmachined=true -Dnss-mymachines=enabled
+SYSTEMD_CONF_OPTS += -Dmachined=true
 SYSTEMD_MACHINED_PERMISSIONS = /var/lib/machines d 700 0 0 - - - - -
+ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
+SYSTEMD_CONF_OPTS += -Dnss-mymachines=disabled
+else
+SYSTEMD_CONF_OPTS += -Dnss-mymachines=enabled
+endif
 else
 SYSTEMD_CONF_OPTS += -Dmachined=false -Dnss-mymachines=disabled
 endif
@@ -594,8 +612,13 @@ define SYSTEMD_INSTALL_RESOLVCONF_HOOK
 	ln -sf ../run/systemd/resolve/resolv.conf \
 		$(TARGET_DIR)/etc/resolv.conf
 endef
-SYSTEMD_CONF_OPTS += -Dnss-resolve=enabled -Dresolve=true
+SYSTEMD_CONF_OPTS += -Dresolve=true
 SYSTEMD_RESOLVED_USER = systemd-resolve -1 systemd-resolve -1 * - - - systemd Resolver
+ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
+SYSTEMD_CONF_OPTS += -Dnss-resolve=disabled
+else
+SYSTEMD_CONF_OPTS += -Dnss-resolve=enabled
+endif
 else
 SYSTEMD_CONF_OPTS += -Dnss-resolve=disabled -Dresolve=false
 endif
@@ -721,6 +744,7 @@ define SYSTEMD_USERS
 	$(SYSTEMD_POLKIT_USER)
 endef
 
+ifeq ($(BR2_TOOLCHAIN_USES_GLIBC),y)
 define SYSTEMD_INSTALL_NSSCONFIG_HOOK
 	$(SED) '/^passwd:/ {/systemd/! s/$$/ systemd/}' \
 		-e '/^group:/ {/systemd/! s/$$/ [SUCCESS=merge] systemd/}' \
@@ -735,6 +759,7 @@ define SYSTEMD_INSTALL_NSSCONFIG_HOOK
 			-e '/^hosts:/ {/mymachines/! s/^\(hosts:[[:space:]]*\)/\1mymachines /}' ) \
 		$(TARGET_DIR)/etc/nsswitch.conf
 endef
+endif
 
 SYSTEMD_TARGET_FINALIZE_HOOKS += \
 	SYSTEMD_INSTALL_NSSCONFIG_HOOK \

@@ -19,7 +19,7 @@ menuconfig BR2_PACKAGE_SYSTEMD
 	depends on BR2_PACKAGE_SYSTEMD_ARCH_SUPPORTS
 	depends on BR2_USE_MMU
 	depends on !BR2_STATIC_LIBS # kmod
-	depends on BR2_TOOLCHAIN_USES_GLIBC
+	depends on BR2_TOOLCHAIN_USES_GLIBC || (BR2_TOOLCHAIN_USES_MUSL && BR2_PACKAGE_LIBUCONTEXT_ARCH_SUPPORTS)
 	depends on BR2_TOOLCHAIN_HAS_SSP
 	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_5_14
 	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_8
@@ -29,7 +29,8 @@ menuconfig BR2_PACKAGE_SYSTEMD
 	select BR2_PACKAGE_HAS_LIBUDEV
 	select BR2_PACKAGE_HAS_UDEV
 	select BR2_PACKAGE_DBUS if !BR2_PACKAGE_DBUS_BROKER # runtime
-	select BR2_PACKAGE_LIBXCRYPT
+	select BR2_PACKAGE_LIBUCONTEXT if BR2_TOOLCHAIN_USES_MUSL
+	select BR2_PACKAGE_LIBXCRYPT if BR2_TOOLCHAIN_USES_GLIBC
 	select BR2_PACKAGE_UTIL_LINUX
 	select BR2_PACKAGE_UTIL_LINUX_LIBS
 	select BR2_PACKAGE_UTIL_LINUX_LIBMOUNT
@@ -247,6 +248,7 @@ config BR2_PACKAGE_SYSTEMD_HOMED
 	depends on BR2_TOOLCHAIN_HAS_THREADS # cryptsetup -> lvm2
 	depends on BR2_USE_MMU # cryptsetup -> lvm2
 	depends on BR2_TOOLCHAIN_HAS_SYNC_4 # cryptsetup -> json-c
+	depends on BR2_TOOLCHAIN_USES_GLIBC # needs NSS
 	select BR2_PACKAGE_CRYPTSETUP
 	select BR2_PACKAGE_OPENSSL
 	select BR2_PACKAGE_OPENSSL_FORCE_LIBOPENSSL
@@ -257,10 +259,10 @@ config BR2_PACKAGE_SYSTEMD_HOMED
 
 	  https://www.freedesktop.org/software/systemd/man/systemd-homed.service.html
 
-comment "homed support needs a toolchain w/ threads"
+comment "homed support needs a glibc toolchain w/ threads"
 	depends on BR2_USE_MMU
 	depends on BR2_TOOLCHAIN_HAS_SYNC_4
-	depends on !BR2_TOOLCHAIN_HAS_THREADS
+	depends on !BR2_TOOLCHAIN_USES_GLIBC || !BR2_TOOLCHAIN_HAS_THREADS
 
 config BR2_PACKAGE_SYSTEMD_HOSTNAMED
 	bool "enable hostname daemon"
@@ -345,6 +347,7 @@ config BR2_PACKAGE_SYSTEMD_NSPAWN
 
 config BR2_PACKAGE_SYSTEMD_NSRESOURCED
 	bool "enable nsresourced"
+	depends on BR2_TOOLCHAIN_USES_GLIBC # needs NSS
 	help
 	  systemd-nsresourced is a system service that permits
 	  transient delegation of a a UID/GID range to a user
@@ -352,9 +355,13 @@ config BR2_PACKAGE_SYSTEMD_NSRESOURCED
 
 	  https://www.freedesktop.org/software/systemd/man/systemd-nsresourced.service.html
 
+comment "nsresourced needs a glibc toolchain"
+	depends on !BR2_TOOLCHAIN_USES_GLIBC
+
 config BR2_PACKAGE_SYSTEMD_MYHOSTNAME
 	bool "enable myhostname NSS plugin"
 	default y
+	depends on BR2_TOOLCHAIN_USES_GLIBC
 	help
 	  nss-myhostname is a plug-in module for the GNU Name Service
 	  Switch (NSS) functionality of the GNU C Library (glibc),
@@ -362,6 +369,9 @@ config BR2_PACKAGE_SYSTEMD_MYHOSTNAME
 	  configured system hostname as returned by gethostname(2).
 
 	  https://www.freedesktop.org/software/systemd/man/nss-myhostname.html
+
+comment "myhostname nss plugin needs a glibc toolchain"
+	depends on !BR2_TOOLCHAIN_USES_GLIBC
 
 config BR2_PACKAGE_SYSTEMD_NETWORKD
 	bool "enable network manager"
@@ -563,6 +573,7 @@ config BR2_PACKAGE_SYSTEMD_TIMESYNCD
 
 config BR2_PACKAGE_SYSTEMD_USERDB
 	bool "enable userdb daemon"
+	depends on BR2_TOOLCHAIN_USES_GLIBC # needs NSS
 	help
 	  systemd-userdbd is a system service that multiplexes
 	  user/group lookups to all local services that provide JSON
@@ -573,8 +584,12 @@ config BR2_PACKAGE_SYSTEMD_USERDB
 
 	  https://www.freedesktop.org/software/systemd/man/systemd-userdbd.service.html
 
+comment "userdb support needs a glibc toolchain"
+	depends on !BR2_TOOLCHAIN_USES_GLIBC
+
 config BR2_PACKAGE_SYSTEMD_UTMP
 	bool "enable utmp support"
+	depends on BR2_TOOLCHAIN_USES_GLIBC
 	help
 	  systemd-update-utmp-runlevel.service is a service that writes
 	  SysV runlevel changes to utmp and wtmp, as well as the audit
@@ -592,6 +607,9 @@ config BR2_PACKAGE_SYSTEMD_UTMP
 	  users who log in.
 
 	  https://man7.org/linux/man-pages/man5/utmp.5.html
+
+comment "utmp support needs a glibc toolchain"
+	depends on !BR2_TOOLCHAIN_USES_GLIBC
 
 config BR2_PACKAGE_SYSTEMD_VCONSOLE
 	bool "enable vconsole tool"
