@@ -1,0 +1,60 @@
+From 0aed19636e5924a8d4f15ab7e90fdf6e1c1cf608 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Mon, 30 Nov 2026 12:40:44 +0100
+Subject: [PATCH] ubihealthd: fall back to the getrandom syscall
+
+C libraries without a getrandom() wrapper, e.g. glibc < 2.25, don't
+have <sys/random.h>, so the build of ubihealthd fails:
+
+  ubi-utils/ubihealthd.c:15:24: fatal error: sys/random.h: No such file or directory
+
+Commit 1312aedbe0a3 ("ubihealthd: Build only if sys/random.h is
+present") made ubihealthd optional in that case, but since the
+rework of the configure switches, configure only warns about the
+missing header and builds ubihealthd anyway.
+
+As the kernel has provided the getrandom syscall since 3.17, call it
+directly if <sys/random.h> is missing, instead of dropping ubihealthd.
+
+Fixes: edc83b61745e ("Unify handling of configure switches")
+Upstream: https://lists.infradead.org/pipermail/linux-mtd/2026-November/117833.html
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ ubi-utils/ubihealthd.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/ubi-utils/ubihealthd.c b/ubi-utils/ubihealthd.c
+index 27799f7..f8dd894 100644
+--- a/ubi-utils/ubihealthd.c
++++ b/ubi-utils/ubihealthd.c
+@@ -12,7 +12,11 @@
+ #include <string.h>
+ #include <sys/ioctl.h>
+ #include <syslog.h>
++#ifdef HAVE_SYS_RANDOM_H
+ #include <sys/random.h>
++#else
++#include <sys/syscall.h>
++#endif
+ #include <sys/signalfd.h>
+ #include <sys/stat.h>
+ #include <sys/timerfd.h>
+@@ -206,6 +210,14 @@ static int get_peb_count(void)
+ 	return dev_info.total_lebs;
+ }
+ 
++#ifndef HAVE_SYS_RANDOM_H
++/* C libraries without getrandom(), e.g. glibc < 2.25 */
++static ssize_t getrandom(void *buf, size_t buflen, unsigned int flags)
++{
++	return syscall(__NR_getrandom, buf, buflen, flags);
++}
++#endif
++
+ static void init_prng(void)
+ {
+ 	int ret, seed;
+-- 
+2.34.1
+
