@@ -19,6 +19,7 @@ import sys
 import checkpackagelib.base
 import checkpackagelib.lib_config
 import checkpackagelib.lib_defconfig
+import checkpackagelib.lib_genimage
 import checkpackagelib.lib_hash
 import checkpackagelib.lib_ignore
 import checkpackagelib.lib_mk
@@ -159,6 +160,10 @@ SYSV_INIT_SCRIPT_FILENAME = re.compile(r"/S\d\d[^/]+$")
 # in a br2-external tree.
 BR_DEFCONFIG_FILENAME = re.compile(r"^(.+/)?configs/[^/]+_defconfig$")
 
+# Match any name containing genimage, so that the ones with a wrong prefix are
+# reported.
+GENIMAGE_CFG_FILENAME = re.compile(r"genimage[^/]*\.cfg$")
+
 
 def get_lib_from_filename(fname):
     if flags.intree_only:
@@ -176,6 +181,8 @@ def get_lib_from_filename(fname):
         return checkpackagelib.lib_config
     if BR_DEFCONFIG_FILENAME.search(fname):
         return checkpackagelib.lib_defconfig
+    if GENIMAGE_CFG_FILENAME.search(fname):
+        return checkpackagelib.lib_genimage
     if fname.endswith(".hash"):
         return checkpackagelib.lib_hash
     if fname.endswith(".mk") or fname.endswith(".mk.in"):
