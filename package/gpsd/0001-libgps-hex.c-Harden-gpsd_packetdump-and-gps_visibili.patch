@@ -1,0 +1,78 @@
+From 648cce26118a5200fea6169d3c9aeee4709928ee Mon Sep 17 00:00:00 2001
+Message-ID: <648cce26118a5200fea6169d3c9aeee4709928ee.1796024559.git.yann.morin@orange.com>
+From: "Gary E. Miller" <gem@rellim.com>
+Date: Tue, 24 Nov 2026 19:51:20 -0800
+Subject: [PATCH] libgps/hex.c: Harden gpsd_packetdump() and gps_visibilize()
+
+Check for zero output buffer. gpsd_packetdump() converts \r, \n, \t
+instead of passing unchanged.
+
+Upstream: https://gitlab.com/gpsd/gpsd/-/commit/648cce26118a5200fea6169d3c9aeee4709928ee
+Signed-off-by: Yann E. MORIN <yann.morin@orange.com>
+
+---
+ include/gps.h |  4 ++--
+ libgps/hex.c  | 18 +++++++++++-------
+ 2 files changed, 13 insertions(+), 9 deletions(-)
+
+diff --git a/include/gps.h b/include/gps.h
+index 6e57ebaeb..a6c4162fe 100644
+--- a/include/gps.h
++++ b/include/gps.h
+@@ -3049,8 +3049,8 @@ extern int gps_mainloop(struct gps_data_t *, int,
+                         void (*)(struct gps_data_t *));
+ extern const char *gps_data(const struct gps_data_t *);
+ extern const char *gps_errstr(const int);
+-extern char *gps_visibilize(char *outbuf, size_t outlen,
+-                            const char *inbuf, size_t inlen);
++extern const  char *gps_visibilize(char *outbuf, size_t outlen,
++                                   const char *inbuf, size_t inlen);
+ 
+ int json_toff_read(const char *buf, struct gps_data_t *,
+                   const char **);
+diff --git a/libgps/hex.c b/libgps/hex.c
+index 1f744a9bd..fc9bfbf21 100644
+--- a/libgps/hex.c
++++ b/libgps/hex.c
+@@ -30,13 +30,13 @@ const char *gpsd_packetdump(char *scbuf, size_t scbuflen,
+ {
+     const unsigned char *cp;
+ 
+-    if (NULL == binbuf) {
++    if (NULL == binbuf ||
++        0 == binbuflen ||
++        0 == scbuflen) {
+         return "";
+     }
+     for (cp = binbuf; cp < binbuf + binbuflen; cp++) {
+-        if (0x7f <= *cp ||
+-            (!ISPRINT(*cp) &&
+-             !ISSPACE(*cp))) {
++        if (!ISPRINT(*cp)) {
+             // some non-printable, do it the hard way.
+             return gps_hexdump(scbuf, scbuflen, binbuf, binbuflen);
+         }
+@@ -311,13 +311,17 @@ ssize_t hex_escapes(char *cooked, const char *raw)
+ 
+ // copy inbuf string to outbuf, replacingg non-printing characters
+ // slow, but only used for debug output
+-char *gps_visibilize(char *outbuf, size_t outlen,
+-                     const char *inbuf, size_t inlen)
++const char *gps_visibilize(char *outbuf, size_t outlen,
++                          const char *inbuf, size_t inlen)
+ {
+     const char *sp;
+     size_t next = 0;
+ 
+-    outbuf[0] = '\0';
++    if (NULL == outbuf ||
++        0 == outlen ||
++        0 == inlen) {
++        return "";
++    }
+     // FIXME!! snprintf() when strlcat() will do!
+     for (sp = inbuf; sp < inbuf + inlen && (next + 6) < outlen; sp++) {
+         int ret;
+-- 
+2.43.0
+
