@@ -12,6 +12,8 @@ MTD_LICENSE_FILES = COPYING
 MTD_CPE_ID_VENDOR = mtd-utils_project
 MTD_CPE_ID_PRODUCT = mtd-utils
 MTD_INSTALL_STAGING = YES
+# 0003-ubifs-utils-only-link-with-rdynamic-if-the-linker-su.patch
+MTD_AUTORECONF = YES
 MTD_DEPENDENCIES = host-pkgconf
 
 MTD_LDFLAGS = $(TARGET_LDFLAGS)

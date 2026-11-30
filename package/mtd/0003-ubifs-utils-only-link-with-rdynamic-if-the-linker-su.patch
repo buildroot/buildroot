@@ -1,0 +1,54 @@
+From b574b706fe04b877b9b943127c7b1dbba89955c2 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Mon, 30 Nov 2026 10:45:41 +0100
+Subject: [PATCH] ubifs-utils: only link with -rdynamic if the linker
+ supports it
+
+configure unconditionally sets DUMP_STACK_LD to -rdynamic when building
+the UBIFS utils. Not all toolchains support it, e.g. the ones for noMMU
+targets producing FLAT binaries, so the build of mkfs.ubifs and
+fsck.ubifs fails there:
+
+  arm-linux-gcc: error: unrecognized command-line option '-rdynamic'
+
+It also overrides a DUMP_STACK_LD value passed by the user, although it
+is declared as a precious variable.
+
+Keep a DUMP_STACK_LD value set by the user, and otherwise only use
+-rdynamic if a test program links with it. Without it, dump_stack()
+still prints the addresses, just without symbol names.
+
+Fixes: 24f4d8abd9fc ("ubifs-utils: Add implementations for linux kernel printing functions")
+Upstream: https://lists.infradead.org/pipermail/linux-mtd/2026-November/117812.html
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ configure.ac | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index 09f2191..ca70b8c 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -140,7 +140,17 @@ AC_ARG_VAR([DUMP_STACK_LD], [linker flags for rdynamic])
+ AS_IF([test "x$with_ubifs" = "xyes"], [
+ 	need_uuid="yes"
+ 	need_getrandom="yes"
+-	DUMP_STACK_LD="-rdynamic"
++	AS_IF([test "x${DUMP_STACK_LD+set}" != "xset"], [
++		AC_MSG_CHECKING([whether the linker accepts -rdynamic])
++		save_LDFLAGS="$LDFLAGS"
++		LDFLAGS="$LDFLAGS -rdynamic"
++		AC_LINK_IFELSE([AC_LANG_PROGRAM([], [])],
++			[DUMP_STACK_LD="-rdynamic"
++			 AC_MSG_RESULT([yes])],
++			[DUMP_STACK_LD=""
++			 AC_MSG_RESULT([no])])
++		LDFLAGS="$save_LDFLAGS"
++	])
+ ])
+ 
+ AS_IF([test "x$with_zlib" != "xno"], [
+-- 
+2.34.1
+
