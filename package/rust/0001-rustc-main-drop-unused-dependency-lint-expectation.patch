@@ -1,0 +1,50 @@
+From 67ae82bb57903f3ee1b7eff3a0523309dfd1c600 Mon Sep 17 00:00:00 2001
+From: Mark Rousskov <mark.simulacrum@gmail.com>
+Date: Tue, 29 Sep 2026 08:13:20 -0400
+Subject: [PATCH] fix unused dependency lints in rustc-main and sysroot
+
+Cargo 1.100 collects unused externs as JSON. This leaves rustc-main's
+expectation for unused_crate_dependencies unfulfilled because rustc
+emits no diagnostic for that lint.
+
+The sysroot crate is intentionally empty. It declares proc_macro and
+test to include them in the sysroot, so Cargo reports both as unused.
+Bootstrap sets Cargo's build.warnings to "deny", making either warning
+fatal.
+
+Backport the rustc-main and sysroot hunks from upstream. Drop the stale
+expectation in rustc-main and allow cargo::unused_dependencies in the
+sysroot manifest.
+
+Upstream: https://github.com/rust-lang/rust/commit/daa24324904fa6aa460a22de733068c8dcb0323d
+Signed-off-by: Sebastien Laveze <slaveze@smartandconnective.com>
+---
+ compiler/rustc/src/main.rs | 2 --
+ library/sysroot/Cargo.toml | 5 +++++
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/compiler/rustc/src/main.rs b/compiler/rustc/src/main.rs
+index 17f768f6dc54a..6609a19fa9e34 100644
+--- a/compiler/rustc/src/main.rs
++++ b/compiler/rustc/src/main.rs
+@@ -1,7 +1,5 @@
+ // We need this feature as it changes `dylib` linking behavior and allows us to link to `rustc_driver`.
+ #![feature(rustc_private)]
+-// Several crates are depended upon but unused so that they are present in the sysroot
+-#![expect(unused_crate_dependencies)]
+
+ use std::process::ExitCode;
+
+diff --git a/library/sysroot/Cargo.toml b/library/sysroot/Cargo.toml
+index 10562389d62d3..cef5532857b5e 100644
+--- a/library/sysroot/Cargo.toml
++++ b/library/sysroot/Cargo.toml
+@@ -32,3 +32,8 @@ optimize_for_size = ["std/optimize_for_size"]
+ panic-unwind = ["std/panic-unwind"]
+ profiler = ["dep:profiler_builtins"]
+ windows_raw_dylib = ["std/windows_raw_dylib"]
++
++[lints.cargo]
++# We expect some of these dependencies to not actually be used since this is
++# just an aggregator crate.
++unused_dependencies = "allow"
