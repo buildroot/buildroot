@@ -1,0 +1,40 @@
+From f704b5039a6704478cb7893dee165a6f465dd18e Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Mon, 30 Nov 2026 11:47:28 +0100
+Subject: [PATCH] ubifs-utils: don't rely on __LONG_WIDTH__
+
+__LONG_WIDTH__ is only predefined since GCC 7, so with older compilers
+the build of mkfs.ubifs and fsck.ubifs fails:
+
+  ubifs-utils/common/bitops.h:10:25: error: '__LONG_WIDTH__' undeclared (first use in this function)
+
+Worse, in "#if BITS_PER_LONG == 64" the undefined macro silently
+evaluates to 0, so __ffs() ignores the upper 32 bits on 64-bit targets.
+
+Use __SIZEOF_LONG__ instead, which GCC has had since 4.3 and which clang
+supports as well.
+
+Fixes: 12b706023468 ("ubifs-utils: Add bit operations implementations")
+Upstream: https://lists.infradead.org/pipermail/linux-mtd/2026-November/117824.html
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ ubifs-utils/common/bitops.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ubifs-utils/common/bitops.h b/ubifs-utils/common/bitops.h
+index 3a2d3f8..243b361 100644
+--- a/ubifs-utils/common/bitops.h
++++ b/ubifs-utils/common/bitops.h
+@@ -7,7 +7,7 @@
+ 
+ #include <stdbool.h>
+ 
+-#define BITS_PER_LONG			__LONG_WIDTH__
++#define BITS_PER_LONG			(__SIZEOF_LONG__ * 8)
+ #define DIV_ROUND_UP(n, d)		(((n) + (d) - 1) / (d))
+ #define BITS_TO_LONGS(nr)		DIV_ROUND_UP(nr, BITS_PER_LONG)
+ 
+-- 
+2.34.1
+
