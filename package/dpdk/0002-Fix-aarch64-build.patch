@@ -21,11 +21,11 @@ Links: cherry-picked from https://github.com/jolivain/dpdk/commit/c5ea091a74bbfa
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/config/meson.build b/config/meson.build
-index 8c8b019c25..ea48e55ce3 100644
+index a57ce88..4cf6179 100644
 --- a/config/meson.build
 +++ b/config/meson.build
-@@ -176,10 +176,10 @@ if not is_ms_compiler
-     else
+@@ -185,10 +185,10 @@ if not is_ms_compiler
+         endif
          machine_args += '-march=' + cpu_instruction_set
          # arm manages generic/auto config in config/arm/meson.build
 -        if cpu_instruction_set != 'generic' and cpu_instruction_set != 'auto'
