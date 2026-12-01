@@ -12,7 +12,6 @@ PYTHON_TPM2_PYTSS_LICENSE = BSD-2-Clause
 PYTHON_TPM2_PYTSS_LICENSE_FILES = LICENSE
 
 PYTHON_TPM2_PYTSS_DEPENDENCIES = host-pkgconf \
-	host-python-asn1crypto \
 	host-python-cffi \
 	host-python-cryptography \
 	host-python-pkgconfig \
