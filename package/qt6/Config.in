@@ -35,6 +35,7 @@ menuconfig BR2_PACKAGE_QT6
 	depends on BR2_USE_WCHAR
 	depends on !BR2_PACKAGE_QT5
 	select BR2_PACKAGE_QT6BASE
+	select BR2_HOST_CMAKE_AT_LEAST_3_25
 	help
 	  This option enables the Qt6 framework. Sub-options allow to
 	  select which modules should be built.
