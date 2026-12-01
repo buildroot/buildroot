@@ -40,4 +40,8 @@ else
 GROUT_CONF_OPTS += -Dgrtcpdump=disabled
 endif
 
+ifeq ($(BR2_PACKAGE_SYSTEMD),y)
+GROUT_DEPENDENCIES += systemd
+endif
+
 $(eval $(meson-package))
