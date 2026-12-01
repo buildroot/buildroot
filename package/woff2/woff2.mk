@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-WOFF2_VERSION = 1.0.2
+WOFF2_VERSION = 1.0.3
 WOFF2_SITE = $(call github,google,woff2,v$(WOFF2_VERSION))
 WOFF2_LICENSE = MIT
 WOFF2_LICENSE_FILES = LICENSE
