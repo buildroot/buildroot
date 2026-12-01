@@ -1,7 +1,9 @@
 config BR2_PACKAGE_PYTHON_PASSLIB
 	bool "python-passlib"
+	select BR2_PACKAGE_PYTHON3_SSL
+	select BR2_PACKAGE_PYTHON3_UNICODEDATA
 	help
 	  comprehensive password hashing framework supporting over 30
 	  schemes.
 
-	  https://passlib.readthedocs.io
+	  https://notypecheck.github.io/passlib/
