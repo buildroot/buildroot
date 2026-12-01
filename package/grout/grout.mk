@@ -27,6 +27,13 @@ define GROUT_LINUX_CONFIG_FIXUPS
 	$(call KCONFIG_ENABLE_OPT,CONFIG_VRF)
 endef
 
+ifeq ($(BR2_PACKAGE_FRR),y)
+GROUT_DEPENDENCIES += frr
+GROUT_CONF_OPTS += -Dfrr=enabled
+else
+GROUT_CONF_OPTS += -Dfrr=disabled
+endif
+
 ifeq ($(BR2_PACKAGE_GROUT_GRTCPDUMP),y)
 GROUT_CONF_OPTS += -Dgrtcpdump=enabled
 else
