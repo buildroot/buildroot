@@ -1,5 +1,6 @@
 config BR2_PACKAGE_PYTHON_SEMVER
 	bool "python-semver"
+	select BR2_PACKAGE_PYTHON3_UNICODEDATA
 	help
 	  Python helper for Semantic Versioning (https://semver.org).
 
