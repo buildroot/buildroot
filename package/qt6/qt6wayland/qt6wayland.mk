@@ -17,7 +17,7 @@ QT6WAYLAND_LICENSE = \
 	BSD-3-Clause (examples, tests), \
 	GPL-3.0 (compositor), \
 	LGPL-3.0 or GPL-2.0 or GPL-3.0, \
-	GPL-3.0 WITH Qt-GPL-exception-1.0 (tests), \
+	GPL-3.0 (tests), \
 	GFDL-1.3 no invariants (docs)
 
 QT6WAYLAND_LICENSE_FILES = \
