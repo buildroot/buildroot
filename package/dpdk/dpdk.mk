@@ -70,7 +70,7 @@ ifneq ($(DPDK_APPS),)
   ifeq ($(DPDK_APPS),none)
     DPDK_CONF_OPTS += -Ddisable_apps='*'
   else
-    DPDK_CONF_OPTS += -Denable_apps='$(DPDK_APPS)'
+    DPDK_CONF_OPTS += -Denable_apps='$(DPDK_APPS)$(if $(BR2_PACKAGE_DPDK_TESTS),$(comma)test)'
   endif
 endif
 
