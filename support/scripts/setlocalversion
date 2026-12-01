@@ -34,12 +34,14 @@ if head=`git rev-parse --verify --short HEAD 2>/dev/null`; then
 	        printf -- '-svn%s' "`git svn find-rev $head`"
 	fi
 
-	# Update index only on r/w media
-	[ -w . ] && git update-index --refresh --unmerged > /dev/null
-
-	# Check for uncommitted changes
-	if git diff-index --name-only HEAD | grep -v "^scripts/package" \
-	    | read dummy; then
+	# Refresh metadata without writing the shared source repository's index.
+	# Older Git versions lack --no-optional-locks; diff-index may report
+	# timestamp-only changes as dirty, but does not write the index.
+	if {
+		git --no-optional-locks status -uno --porcelain \
+		    -- . ':(exclude)scripts/package*' 2>/dev/null ||
+		git diff-index --name-only HEAD -- . ':(exclude)scripts/package*'
+	} | read dummy; then
 		printf '%s' -dirty
 	fi
 
