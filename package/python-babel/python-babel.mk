@@ -4,12 +4,15 @@
 #
 ################################################################################
 
-PYTHON_BABEL_VERSION = 2.18.0
+PYTHON_BABEL_VERSION = 2.19.0
 PYTHON_BABEL_SOURCE = babel-$(PYTHON_BABEL_VERSION).tar.gz
-PYTHON_BABEL_SITE = https://files.pythonhosted.org/packages/7d/b2/51899539b6ceeeb420d40ed3cd4b7a40519404f9baf3d4ac99dc413a834b
-PYTHON_BABEL_SETUP_TYPE = setuptools
+PYTHON_BABEL_SITE = https://files.pythonhosted.org/packages/32/44/744169ce3677a541439bc9506ef08bd85674e9d6e3895ebe5a87ff65fb7a
+PYTHON_BABEL_SETUP_TYPE = hatch
 PYTHON_BABEL_LICENSE = BSD-3-Clause
 PYTHON_BABEL_LICENSE_FILES = LICENSE
+# Upstream pins hatchling 1.27 for Python 3.9 compatibility.
+PYTHON_BABEL_BUILD_OPTS = --skip-dependency-check
+HOST_PYTHON_BABEL_BUILD_OPTS = --skip-dependency-check
 
 # purge locale data (if enabled), keep special en_US_POSIX data which
 # is used by default by the python-babel code
