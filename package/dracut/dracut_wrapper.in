@@ -38,9 +38,7 @@ cat >"${DRACUT_LDD}" <<EOL
 EOL
 chmod +x "${DRACUT_LDD}"
 export DRACUT_LDD
-export DRACUT_INSTALL="${topdir}/lib/dracut/dracut-install"
 export DRACUT_LDCONFIG=/bin/true
-export dracutbasedir="${topdir}/lib/dracut"
 (exec "${topdir}/bin/dracut.real" "${@}")
 
 if [ -n "${DRACUT_LDD}" ]; then
