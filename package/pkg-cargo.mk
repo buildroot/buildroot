@@ -153,15 +153,6 @@ PKG_CARGO_ENV += \
 	CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS="false"
 endif
 
-#
-# This is a workaround for https://github.com/rust-lang/compiler-builtins/issues/420
-# and should be removed when fixed upstream
-#
-ifeq ($(NORMALIZED_ARCH),arm)
-	PKG_CARGO_ENV += \
-		CARGO_TARGET_$(call UPPERCASE,$(RUSTC_TARGET_NAME))_RUSTFLAGS="-Clink-arg=-Wl,--allow-multiple-definition"
-endif
-
 HOST_PKG_CARGO_ENV = \
 	$(PKG_COMMON_CARGO_ENV) \
 	RUSTFLAGS="$(addprefix -C link-args=,$(HOST_LDFLAGS))"
