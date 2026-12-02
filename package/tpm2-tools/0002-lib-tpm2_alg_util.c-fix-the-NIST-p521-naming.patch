@@ -1,0 +1,28 @@
+From f7243e6ba3a7b1102e5d06e2f7c956b458907b02 Mon Sep 17 00:00:00 2001
+From: Moritz Buhl <moritz.buhl@infineon.com>
+Date: Tue, 1 Dec 2026 15:03:39 +0100
+Subject: [PATCH] lib/tpm2_alg_util.c: fix the NIST p521 naming
+
+All other NIST ECC curves are named "NIST pXXX", make 521 no longer
+stand out.
+
+Signed-off-by: Moritz Buhl <moritz.buhl@infineon.com>
+Upstream: https://github.com/tpm2-software/tpm2-tools/pull/3636
+Signed-off-by: Fiona Klute <fiona.klute@gmx.de>
+---
+ lib/tpm2_alg_util.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/tpm2_alg_util.c b/lib/tpm2_alg_util.c
+index 42946752e..628a75beb 100644
+--- a/lib/tpm2_alg_util.c
++++ b/lib/tpm2_alg_util.c
+@@ -1092,7 +1092,7 @@ const char *tpm2_alg_util_ecc_to_str(TPM2_ECC_CURVE curve_id) {
+     case TPM2_ECC_NIST_P384:
+         return "NIST p384";
+     case TPM2_ECC_NIST_P521:
+-        return "NIST 521";
++        return "NIST p521";
+     case TPM2_ECC_BN_P256:
+         return "BN P256";
+     case TPM2_ECC_BN_P638:
