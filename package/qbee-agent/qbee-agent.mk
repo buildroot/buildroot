@@ -5,12 +5,12 @@
 ################################################################################
 
 # keep QBEE_AGENT_COMMIT_ID in sync when updating
-QBEE_AGENT_VERSION = 2026.41
+QBEE_AGENT_VERSION = 2026.49
 QBEE_AGENT_SITE = $(call github,qbee-io,qbee-agent,$(QBEE_AGENT_VERSION))
 QBEE_AGENT_LICENSE = Apache-2.0
 QBEE_AGENT_LICENSE_FILES = LICENSE
 
-QBEE_AGENT_COMMIT_ID = bb852d8fd57ba0871168dbf6f111621bf7f04c1d
+QBEE_AGENT_COMMIT_ID = e4e8d062473f7b7ad9b12c7679e22e14b52da135
 
 QBEE_AGENT_GOMOD = go.qbee.io/agent
 
