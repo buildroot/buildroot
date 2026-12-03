@@ -1,0 +1,35 @@
+################################################################################
+#
+# rtl8812au
+#
+################################################################################
+
+RTL8812AU_VERSION = 8ca6981f430493e5e1fd59cfc0813cc762129bdb
+RTL8812AU_SITE = $(call github,cybersnow02,8812au-20210820,$(RTL8812AU_VERSION))
+RTL8812AU_LICENSE = GPL-2.0
+RTL8812AU_LICENSE_FILES = LICENSE
+
+RTL8812AU_EXTRA_CFLAGS = \
+	-DCONFIG_$(call qstrip,$(BR2_ENDIAN))_ENDIAN \
+	-DCONFIG_IOCTL_CFG80211 \
+	-DRTW_USE_CFG80211_STA_EVENT \
+	-Wno-error
+
+RTL8812AU_MODULE_MAKE_OPTS = \
+	CONFIG_PLATFORM_AUTODETECT=n \
+	CONFIG_PLATFORM_I386_PC=n \
+	CONFIG_RTL8812AU=m \
+	KVER=$(LINUX_VERSION_PROBED) \
+	USER_EXTRA_CFLAGS="$(RTL8812AU_EXTRA_CFLAGS)"
+
+define RTL8812AU_LINUX_CONFIG_FIXUPS
+	$(call KCONFIG_ENABLE_OPT,CONFIG_NET)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_INET)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_WIRELESS)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_CFG80211)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_USB_SUPPORT)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_USB)
+endef
+
+$(eval $(kernel-module))
+$(eval $(generic-package))

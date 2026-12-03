@@ -300,6 +300,11 @@ config BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_SWITCHBIN
 	help
 	  Switching between paths based on input caps
 
+config BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_TENSORDECODERS
+	bool "tensordecoders"
+	help
+	  Tensor decoders elements
+
 config BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_TIMECODE
 	bool "timecode"
 
@@ -323,11 +328,6 @@ config BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_VIDEOSIGNAL
 
 config BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_VMNC
 	bool "vmnc"
-
-config BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_Y4M
-	bool "y4m"
-	help
-	  Demuxes/decodes YUV4MPEG streams
 
 comment "plugins with external dependencies"
 

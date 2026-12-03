@@ -450,3 +450,17 @@ class TestInitSystemSystemdRoFullOverlayfsVarBackingFstab(
     def test_run(self):
         super().test_run()
         self.check_var_mounted()
+
+
+# gitlab-runner: medium
+class TestInitSystemSystemdMusl(InitSystemSystemdBase):
+    config = InitSystemSystemdBase.config + \
+        """
+        BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_ARMV7_EABIHF_MUSL_BLEEDING_EDGE=y
+        BR2_SYSTEM_DHCP="eth0"
+        # BR2_TARGET_GENERIC_REMOUNT_ROOTFS_RW is not set
+        BR2_TARGET_ROOTFS_SQUASHFS=y
+        """
+
+    def test_run(self):
+        self.check_systemd("squashfs")

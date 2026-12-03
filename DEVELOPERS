@@ -222,8 +222,10 @@ N:	Andrey Yurovsky <yurovsky@gmail.com>
 F:	package/rauc/
 
 N:	Angelo Compagnucci <angelo.compagnucci@gmail.com>
+F:	board/friendlyarm/nanopi-neo-air/
 F:	board/sipeed/lichee_rv/
 F:	board/sipeed/lichee_rv_dock/
+F:	configs/friendlyarm_nanopi_neo_air_defconfig
 F:	configs/sipeed_lichee_rv*
 F:	docs/website/
 F:	package/apparmor/
@@ -242,12 +244,14 @@ F:	package/libapparmor/
 F:	package/libb64/
 F:	package/libdill/
 F:	package/libkcapi/
+F:	package/libp11/
 F:	package/mender/
 F:	package/mender-artifact/
 F:	package/mono/
 F:	package/mono-gtksharp3/
 F:	package/monolite/
 F:	package/openjpeg/
+F:	package/p11-kit/
 F:	package/python-can/
 F:	package/python-minimalmodbus/
 F:	package/python-pillow/
@@ -557,6 +561,10 @@ F:	package/zix/
 F:	package/znc/
 F:	support/testing/tests/package/test_perl_html_parser.py
 
+N:	Bert Outtier <outtierbert@gmail.com>
+F:	board/phyxbe/
+F:	configs/phyxbe_tess_defconfig
+
 N:	Biagio Montaruli <biagio.hkr@gmail.com>
 F:	board/acmesystems/
 F:	configs/acmesystems_*
@@ -828,12 +836,15 @@ F:	package/armadillo/
 F:	package/atf/
 F:	package/babeld/
 F:	package/bc/
+F:	package/canopenterm/
+F:	package/canvenient/
 F:	package/cmocka/
 F:	package/connman/
 F:	package/drogon/
 F:	package/empty/
 F:	package/iana-assignments/
 F:	package/inih/
+F:	package/isocline/
 F:	package/less/
 F:	package/libgphoto2/
 F:	package/pocketpy/
@@ -1361,7 +1372,7 @@ F:	package/rtl8189es/
 F:	package/rtl8192eu/
 F:	package/rtl8723bu/
 F:	package/rtl8723ds/
-F:	package/rtl8812au-aircrack-ng/
+F:	package/rtl8812au/
 F:	package/rtl8821au/
 F:	package/rtl8821cu/
 F:	package/sunxi-mali-utgard/
@@ -2325,7 +2336,6 @@ F:	package/netdata/
 F:	package/python-ansicolors/
 F:	package/python-bleak/
 F:	package/python-dbus-fast/
-F:	package/python-dbus-next/
 F:	package/python-iniconfig/
 F:	package/python-intelhex/
 F:	package/python-packaging/
@@ -2337,13 +2347,11 @@ F:	package/python-xmodem/
 F:	package/rs485conf/
 F:	package/turbolua/
 F:	support/testing/tests/package/sample_python_dbus_fast.py
-F:	support/testing/tests/package/sample_python_dbus_next.py
 F:	support/testing/tests/package/sample_python_pytest.py
 F:	support/testing/tests/package/sample_python_pytest_asyncio.py
 F:	support/testing/tests/package/test_easydbus.py
 F:	support/testing/tests/package/test_easydbus/
 F:	support/testing/tests/package/test_netdata.py
-F:	support/testing/tests/package/test_python_dbus_next.py
 F:	support/testing/tests/package/test_python_pytest.py
 F:	support/testing/tests/package/test_python_pytest_asyncio.py
 
@@ -2853,6 +2861,7 @@ F:	package/libvips/
 
 N:	Pieterjan Camerlynck <pieterjanca@gmail.com>
 F:	package/libdvbpsi/
+F:	package/libliftoff/
 F:	package/mraa/
 F:	package/synergy/
 
@@ -3051,13 +3060,20 @@ N:	Sam Voss <sam.voss@gmail.com>
 F:	package/ripgrep/
 
 N:	Sebastian Michel <sebastian.michel@oss.othermo.de>
+F:	package/python-can-isotp/
 F:	package/python-servestatic/
+F:	package/python-udsoncan/
+F:	support/testing/tests/package/sample_python_can_isotp.py
 F:	support/testing/tests/package/sample_python_servestatic.py
+F:	support/testing/tests/package/sample_python_udsoncan.py
+F:	support/testing/tests/package/test_python_can_isotp.py
 F:	support/testing/tests/package/test_python_servestatic.py
+F:	support/testing/tests/package/test_python_udsoncan.py
 
 N:	Sébastien Szymanski <sebastien.szymanski@armadeus.com>
 F:	board/armadeus/
 F:	configs/armadeus*
+F:	package/freescale-imx/mali-imx/
 F:	package/nxp-bt-wifi-firmware/
 F:	package/nxp-mwifiex/
 F:	package/mmc-utils/
@@ -3688,7 +3704,10 @@ F:	package/qt6/qt6core5compat/
 F:	package/quazip/
 F:	package/shapelib/
 F:	package/simple-mail/
+F:	package/spi-tools/
 F:	package/tinc/
 F:	support/testing/tests/package/test_libusb_compat.py
 F:	support/testing/tests/package/test_libusb_compat/
 F:	support/testing/tests/package/test_quazip.py
+F:	support/testing/tests/package/test_spi_tools.py
+F:	support/testing/tests/package/test_spi_tools/

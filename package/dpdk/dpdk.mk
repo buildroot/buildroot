@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-DPDK_VERSION = 25.11.4
+DPDK_VERSION = 26.11
 DPDK_SOURCE = dpdk-$(DPDK_VERSION).tar.xz
 DPDK_SITE = https://fast.dpdk.org/rel
 DPDK_LICENSE = \
@@ -70,18 +70,15 @@ ifneq ($(DPDK_APPS),)
   ifeq ($(DPDK_APPS),none)
     DPDK_CONF_OPTS += -Ddisable_apps='*'
   else
-    DPDK_CONF_OPTS += -Denable_apps='$(DPDK_APPS)'
+    DPDK_CONF_OPTS += -Denable_apps='$(DPDK_APPS)$(if $(BR2_PACKAGE_DPDK_TESTS),$(comma)test)'
   endif
 endif
 
-ifeq ($(BR2_PACKAGE_DPDK_TESTS),y)
-DPDK_CONF_OPTS += -Dtests=true
-else
-DPDK_CONF_OPTS += -Dtests=false
-endif
-
-ifeq ($(BR2_PACKAGE_LIBBSD),y)
-DPDK_DEPENDENCIES += libbsd
+# The unit tests are built as the "test" application
+ifneq ($(BR2_PACKAGE_DPDK_TESTS),y)
+  ifneq ($(DPDK_APPS),none)
+    DPDK_CONF_OPTS += -Ddisable_apps='test'
+  endif
 endif
 
 ifeq ($(BR2_PACKAGE_JANSSON),y)
