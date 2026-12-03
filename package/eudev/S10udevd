@@ -42,7 +42,7 @@ start() {
 	# start-stop-daemon returns before udevd listens to kernel events.
 	# Wait for it, or the events triggered below may get lost.
 	i=0
-	while ! udevadm control --start-exec-queue 2>/dev/null; do
+	while ! udevadm control --ping 2>/dev/null; do
 		i=$((i + 1))
 		[ "$i" -lt 50 ] || break
 		sleep 0.1
