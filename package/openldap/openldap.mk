@@ -20,12 +20,6 @@ OPENLDAP_DEPENDENCIES += openssl
 else ifeq ($(BR2_PACKAGE_GNUTLS),y)
 OPENLDAP_TLS = gnutls
 OPENLDAP_DEPENDENCIES += gnutls
-else ifeq ($(BR2_PACKAGE_LIBNSS),y)
-OPENLDAP_TLS = moznss
-OPENLDAP_DEPENDENCIES += libnss
-OPENLDAP_CPPFLAGS = \
-	-I$(STAGING_DIR)/usr/include/nss \
-	-I$(STAGING_DIR)/usr/include/nspr
 else
 OPENLDAP_TLS = no
 endif
