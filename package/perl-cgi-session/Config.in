@@ -2,6 +2,7 @@ config BR2_PACKAGE_PERL_CGI_SESSION
 	bool "perl-cgi-session"
 	depends on !BR2_STATIC_LIBS
 	select BR2_PACKAGE_PERL_CGI # runtime
+	select BR2_PACKAGE_PERL_CRYPT_SYSRANDOM # runtime
 	help
 	  Persistent session data in CGI applications.
 
