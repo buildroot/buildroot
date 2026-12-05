@@ -13,7 +13,6 @@ EUDEV_INSTALL_STAGING = YES
 EUDEV_CONF_OPTS = \
 	--disable-manpages \
 	--libexecdir=/lib \
-	--enable-kmod \
 	--enable-blkid
 
 # eudev requires only the util-linux libraries at build time
