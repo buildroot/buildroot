@@ -14,7 +14,6 @@ EUDEV_CONF_OPTS = \
 	--disable-manpages \
 	--sbindir=/sbin \
 	--libexecdir=/lib \
-	--enable-kmod \
 	--enable-blkid
 
 # eudev requires only the util-linux libraries at build time
