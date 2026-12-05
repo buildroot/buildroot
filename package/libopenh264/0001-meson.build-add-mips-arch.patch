@@ -1,0 +1,96 @@
+From b6b77205cc4bf25fd4df2aa82c20014994709656 Mon Sep 17 00:00:00 2001
+From: Bernd Kuhls <bernd@kuhls.net>
+Date: Wed, 28 Oct 2026 20:44:49 +0100
+Subject: [PATCH] meson.build: add mips arch
+
+Upstream: https://github.com/cisco/openh264/pull/4068
+
+Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
+---
+ codec/common/meson.build     | 4 ++++
+ codec/decoder/meson.build    | 4 ++++
+ codec/encoder/meson.build    | 4 ++++
+ codec/processing/meson.build | 4 ++++
+ meson.build                  | 6 ++++++
+ 5 files changed, 22 insertions(+)
+
+diff --git a/codec/common/meson.build b/codec/common/meson.build
+index 963da74b..0c63d445 100644
+--- a/codec/common/meson.build
++++ b/codec/common/meson.build
+@@ -75,6 +75,10 @@ elif cpu_family == 'ppc'
+   asm_sources = []
+ elif cpu_family == 'ppc64'
+   asm_sources = []
++elif cpu_family == 'mips'
++  asm_sources = []
++elif cpu_family == 'mips64'
++  asm_sources = []
+ else
+   error('Unsupported cpu_family @0@'.format(cpu_family))
+ endif
+diff --git a/codec/decoder/meson.build b/codec/decoder/meson.build
+index 23352ff8..ece28542 100644
+--- a/codec/decoder/meson.build
++++ b/codec/decoder/meson.build
+@@ -60,6 +60,10 @@ elif cpu_family == 'ppc'
+   asm_sources = []
+ elif cpu_family == 'ppc64'
+   asm_sources = []
++elif cpu_family == 'mips'
++  asm_sources = []
++elif cpu_family == 'mips64'
++  asm_sources = []
+ else
+   error('Unsupported cpu family @0@'.format(cpu_family))
+ endif
+diff --git a/codec/encoder/meson.build b/codec/encoder/meson.build
+index bebb74c2..f2648211 100644
+--- a/codec/encoder/meson.build
++++ b/codec/encoder/meson.build
+@@ -89,6 +89,10 @@ elif cpu_family == 'ppc'
+   asm_sources = []
+ elif cpu_family == 'ppc64'
+   asm_sources = []
++elif cpu_family == 'mips'
++  asm_sources = []
++elif cpu_family == 'mips64'
++  asm_sources = []
+ else
+   error('Unsupported cpu family @0@'.format(cpu_family))
+ endif
+diff --git a/codec/processing/meson.build b/codec/processing/meson.build
+index 1c56eb57..a7203646 100644
+--- a/codec/processing/meson.build
++++ b/codec/processing/meson.build
+@@ -62,6 +62,10 @@ elif cpu_family == 'ppc'
+   asm_sources = []
+ elif cpu_family == 'ppc64'
+   asm_sources = []
++elif cpu_family == 'mips'
++  asm_sources = []
++elif cpu_family == 'mips64'
++  asm_sources = []
+ else
+   error('Unsupported cpu family @0@'.format(cpu_family))
+ endif
+diff --git a/meson.build b/meson.build
+index 0a9f3d0d..c9d74713 100644
+--- a/meson.build
++++ b/meson.build
+@@ -105,6 +105,12 @@ if ['linux', 'freebsd', 'android', 'ios', 'darwin'].contains(system)
+   elif cpu_family == 'ppc64'
+     # We don't have powerpc64-specific optimization for now.
+     asm_format = asm_format64
++  elif cpu_family == 'mips'
++    # We don't have mips-specific optimization for now.
++    asm_format = asm_format32
++  elif cpu_family == 'mips64'
++    # We don't have mips-specific optimization for now.
++    asm_format = asm_format64
+   else
+     error('FIXME: unhandled CPU family @0@ for @1@'.format(cpu_family, system))
+   endif
+-- 
+2.47.3
+
