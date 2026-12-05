@@ -36,6 +36,7 @@ endif
 
 ifeq ($(BR2_PACKAGE_LIBIDN2),y)
 RSYNC_CONF_OPTS += --enable-idn
+RSYNC_CONF_ENV += LIBS="`$(PKG_CONFIG_HOST_BINARY) --libs libidn2`"
 RSYNC_DEPENDENCIES += libidn2
 else
 RSYNC_CONF_OPTS += --disable-idn
