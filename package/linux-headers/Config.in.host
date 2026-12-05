@@ -24,18 +24,6 @@ config BR2_KERNEL_HEADERS_AS_KERNEL
 	depends on BR2_LINUX_KERNEL
 	select BR2_KERNEL_HEADERS_LATEST if BR2_LINUX_KERNEL_LATEST_VERSION
 
-config BR2_KERNEL_HEADERS_5_10
-	bool "Linux 5.10.x kernel headers"
-	# Support was introduced in Linux 5.19
-	depends on !BR2_loongarch64
-	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_5_10
-
-config BR2_KERNEL_HEADERS_5_15
-	bool "Linux 5.15.x kernel headers"
-	# Support was introduced in Linux 5.19
-	depends on !BR2_loongarch64
-	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_5_15
-
 config BR2_KERNEL_HEADERS_6_1
 	bool "Linux 6.1.x kernel headers"
 	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_6_1
@@ -478,8 +466,6 @@ endchoice
 
 config BR2_DEFAULT_KERNEL_HEADERS
 	string
-	default "5.10.276"	if BR2_KERNEL_HEADERS_5_10
-	default "5.15.227"	if BR2_KERNEL_HEADERS_5_15
 	default "6.1.193"	if BR2_KERNEL_HEADERS_6_1
 	default "6.6.163"	if BR2_KERNEL_HEADERS_6_6
 	default "6.12.120"	if BR2_KERNEL_HEADERS_6_12

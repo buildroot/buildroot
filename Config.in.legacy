@@ -146,6 +146,20 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_KERNEL_HEADERS_5_15
+	bool "kernel headers version 5.15.x are no longer supported"
+	select BR2_LEGACY
+	help
+	  Version 5.15.x of the Linux kernel headers are no longer
+	  maintained upstream and are now removed.
+
+config BR2_KERNEL_HEADERS_5_10
+	bool "kernel headers version 5.10.x are no longer supported"
+	select BR2_LEGACY
+	help
+	  Version 5.10.x of the Linux kernel headers are no longer
+	  maintained upstream and are now removed.
+
 config BR2_PACKAGE_GST1_VAAPI
 	bool "gst1-vaapi has been removed"
 	select BR2_LEGACY
