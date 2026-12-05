@@ -10,7 +10,7 @@ config BR2_PACKAGE_SWAY
 	depends on BR2_TOOLCHAIN_HAS_SYNC_4 # json-c, pango
 	depends on BR2_USE_WCHAR # pango
 	depends on BR2_ENABLE_LOCALE # cairo -> fontconfig
-	depends on BR2_USE_MMU # pango
+	depends on BR2_USE_MMU # pango, wlroots
 	depends on BR2_INSTALL_LIBSTDCPP # pango
 	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_4_9 # pango
 	select BR2_PACKAGE_WLROOTS
