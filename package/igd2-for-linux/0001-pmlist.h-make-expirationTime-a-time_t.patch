@@ -1,0 +1,76 @@
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Sat, 5 Dec 2026 16:14:23 +0100
+Subject: [PATCH] pmlist.h: make expirationTime a time_t
+
+expirationTime is a long int, which is not the same type as time_t on
+32-bit architectures with a 64-bit time_t (e.g. with musl), so passing
+its address to ctime() fails to build with GCC >= 14:
+
+src/gatedevice.c:2640:265: error: passing argument 1 of 'ctime' from incompatible pointer type [-Wincompatible-pointer-types]
+
+On those architectures a long int is also too small to hold the
+timestamp, so it gets truncated when the expiration time is computed.
+
+Declare expirationTime as a time_t, and cast the remaining lease
+duration to long int where it is printed with %li.
+
+Upstream: https://github.com/Orange-OpenSource/igd2-for-linux/commit/052f6dd765e61aec5d1d7629e9dc5ee3ce30f981
+Assisted-By: Claude Fable 5.2
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ linuxigd2/src/gatedevice.c | 6 +++---
+ linuxigd2/src/pmlist.h     | 3 ++-
+ 2 files changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/linuxigd2/src/gatedevice.c b/linuxigd2/src/gatedevice.c
+index e0aaf48..d663cfd 100644
+--- a/linuxigd2/src/gatedevice.c
++++ b/linuxigd2/src/gatedevice.c
+@@ -1494,7 +1494,7 @@ int GetGenericPortMappingEntry(UpnpActionRequest *ca_event)
+                 temp->m_InternalClient,
+                 temp->m_PortMappingEnabled,
+                 temp->m_PortMappingDescription,
+-                (temp->m_IsStatic == 1)?0:(temp->expirationTime-time(NULL)));
++                (temp->m_IsStatic == 1)?0:(long int)(temp->expirationTime-time(NULL)));
+             action_succeeded = 1;
+         }
+         else if (!temp) // nothing in that index
+@@ -1593,7 +1593,7 @@ int GetSpecificPortMappingEntry(UpnpActionRequest *ca_event)
+                 temp->m_InternalClient,
+                 temp->m_PortMappingEnabled,
+                 temp->m_PortMappingDescription,
+-                (temp->m_IsStatic == 1)?0:(temp->expirationTime-time(NULL)));
++                (temp->m_IsStatic == 1)?0:(long int)(temp->expirationTime-time(NULL)));
+             action_succeeded = 1;
+         }
+         else if (!temp)
+@@ -2007,7 +2007,7 @@ int GetListOfPortmappings(UpnpActionRequest *ca_event)
+                 chars_wrote = snprintf(&result_str[result_place], RESULT_LEN_LONG-result_place, xml_portmapEntry,
+                                        pm->m_RemoteHost, pm->m_ExternalPort, pm->m_PortMappingProtocol,
+                                        pm->m_InternalPort, pm->m_InternalClient, pm->m_PortMappingEnabled,
+-                                       pm->m_PortMappingDescription, (pm->m_IsStatic == 1)?0:(pm->expirationTime-time(NULL)));
++                                       pm->m_PortMappingDescription, (pm->m_IsStatic == 1)?0:(long int)(pm->expirationTime-time(NULL)));
+ 
+                 // if buffer runs out of space, return error
+                 if (chars_wrote > RESULT_LEN_LONG-result_place)
+diff --git a/linuxigd2/src/pmlist.h b/linuxigd2/src/pmlist.h
+index 017500d..e79763f 100644
+--- a/linuxigd2/src/pmlist.h
++++ b/linuxigd2/src/pmlist.h
+@@ -28,6 +28,7 @@
+ #ifndef _PMLIST_H_
+ #define _PMLIST_H_
+ #include <arpa/inet.h>
++#include <time.h>
+ 
+ #define DEST_LEN 100
+ 
+@@ -53,7 +54,7 @@ struct portMap
+     char m_PortMappingDescription[50];
+ 
+     int expirationEventId;
+-    long int expirationTime;
++    time_t expirationTime;
+ 
+     struct portMap* next;
+     struct portMap* prev;
