@@ -49,8 +49,8 @@ class _Structure(_CheckFunction):
 
 class CommentUnits(_CheckFunction):
     COMMENT = re.compile(r"(?:\"[^\"]*\"|'[^']*'|[^\"'#])*?(?:#|//)(.*)")
-    UNIT = re.compile(r"\b\d+ ?([kmg]b?)\b", re.IGNORECASE)
-    ALLOWED = ["GB", "MB", "KB"]
+    UNIT = re.compile(r"\b\d+ ?([kmg]i?b?)\b", re.IGNORECASE)
+    ALLOWED = ["GiB", "MiB", "KiB"]
 
     def check_line(self, lineno, text):
         comment = self.COMMENT.match(text)
@@ -58,7 +58,7 @@ class CommentUnits(_CheckFunction):
             return
         for unit in self.UNIT.findall(comment.group(1)):
             if unit not in self.ALLOWED:
-                return ["{}:{}: use GB, MB or KB in comments ({}#writing-genimage-cfg)"
+                return ["{}:{}: use GiB, MiB or KiB in comments ({}#writing-genimage-cfg)"
                         .format(self.filename, lineno, self.url_to_manual),
                         text]
 
