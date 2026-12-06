@@ -19,7 +19,7 @@ image disk.img {
 
 	partition boot {
 		image = "efi-part.vfat"
-		partition-type-uuid = U
+		partition-type-uuid = uefi
 		offset = 32K
 		bootable = true
 	}
