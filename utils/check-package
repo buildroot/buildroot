@@ -161,8 +161,9 @@ SYSV_INIT_SCRIPT_FILENAME = re.compile(r"/S\d\d[^/]+$")
 BR_DEFCONFIG_FILENAME = re.compile(r"^(.+/)?configs/[^/]+_defconfig$")
 
 # Match any name containing genimage, so that the ones with a wrong prefix are
-# reported.
-GENIMAGE_CFG_FILENAME = re.compile(r"genimage[^/]*\.cfg$")
+# reported. The templates (genimage.cfg.in, genimage.cfg.template*) are
+# checked too, since their placeholders don't prevent it.
+GENIMAGE_CFG_FILENAME = re.compile(r"genimage[^/]*\.cfg(\.in|\.template[^/]*)?$")
 
 
 def get_lib_from_filename(fname):
