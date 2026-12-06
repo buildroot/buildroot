@@ -1,8 +1,8 @@
 # Minimal SD card image for the Freescale MX23/MX28 Template
 #
 # We mimic the .sdcard Freescale's MX23/MX28 image format:
-# * u-boot.sb is placed at offset 1M,
-# * a FAT partition at offset 16 MB is containing zImage/uImage and DTB files
+# * u-boot.sb is placed at offset 1MiB,
+# * a FAT partition at offset 16 MiB is containing zImage/uImage and DTB files
 # * a single root filesystem partition is required (ext2, ext3 or ext4)
 #
 
@@ -13,6 +13,7 @@ image boot.vfat {
 			%FILES%
 		}
 	}
+
 	size = 16M
 }
 
