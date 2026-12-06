@@ -213,14 +213,14 @@ image sdimage.img {
   supported by _genimage_, the full GUID must be written in lower-case letters.
   Some common shortcuts are as follows:
 
-** +U+ for the EFI System Partition (expanded to
+** +uefi+ for the EFI System Partition (expanded to
    +c12a7328-f81f-11d2-ba4b-00a0c93ec93b+ by _genimage_).
 
 ** +root-\{arch\}+ for the root filesystem partition, where +\{arch\}+ is the
    system architecture (for example +root-x86+, +root-x86-64+, +root-arm+, or
    +root-arm64+).
 
-** +L+ for other Linux filesystem partitions (expanded to
+** +linux+ for other Linux filesystem partitions (expanded to
    +0fc63daf-8483-4772-8e79-3d69d8477de4+ by _genimage_).
 
 
