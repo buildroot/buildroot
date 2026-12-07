@@ -1,0 +1,48 @@
+From d923218ab43fc1a95799ae7355f9538911ca292e Mon Sep 17 00:00:00 2001
+From: Dario Binacchi <dario.binacchi@amarulasolutions.com>
+Date: Mon, 7 Dec 2026 14:20:25 +0100
+Subject: [PATCH] atf-sh: add os_stubs.subr missing from release tarball
+
+The 0.27.0 release tarball was generated on FreeBSD and ships only
+FreeBSD.subr, so the build fails on any other platform.
+
+  make[3]: *** No rule to make target 'atf-sh/libatf-sh/os_stubs.subr', needed by 'atf-sh/libatf-sh.subr'.  Stop.
+
+Add the file as found in the upstream repository at tag atf-0.27.0.
+Release tarballs will ship it starting from commit [1].
+
+[1] https://github.com/freebsd/atf/commit/bffebd59578e5faafcd111c31ccebdfaef622924
+
+Upstream: N/A, the file is already in the upstream repository
+Signed-off-by: Dario Binacchi <dario.binacchi@amarulasolutions.com>
+---
+ atf-sh/libatf-sh/os_stubs.subr | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+ create mode 100644 atf-sh/libatf-sh/os_stubs.subr
+
+diff --git a/atf-sh/libatf-sh/os_stubs.subr b/atf-sh/libatf-sh/os_stubs.subr
+new file mode 100644
+index 000000000000..201aeead6f33
+--- /dev/null
++++ b/atf-sh/libatf-sh/os_stubs.subr
+@@ -0,0 +1,20 @@
++# BEGIN `os_stubs.subr`.
++#
++# Copyright (c) 2026 Enji Cooper <ngie@FreeBSD.org>.
++# All rights reserved.
++#
++# SPDX-License-Identifier: BSD-2-Clause
++
++atf_require_kmod_supported()
++{
++    false
++}
++
++atf_require_kmod()
++{
++    _atf_error 128 "The current OS ($(uname -s)) does not support atf_require_kmod."
++}
++
++# END `os_stubs.subr`.
++
++# vim: syntax=sh:expandtab:shiftwidth=4:softtabstop=4
