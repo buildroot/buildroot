@@ -1,0 +1,37 @@
+From 60eae5c97f5bafde359b58b748b30eb2810a74ae Mon Sep 17 00:00:00 2001
+From: Inada Naoki <songofacandy@gmail.com>
+Date: Fri, 6 Nov 2026 20:19:54 +0900
+Subject: [PATCH] Fix sequence escaping under NO_BACKSLASH_ESCAPES
+
+Escape sequence items through Connection.escape() so nested strings
+respect the connection's SQL mode. Preserve type-specific encoders
+for subclasses such as time.struct_time and add regression tests.
+---
+CVE: GHSA-m75w-33c4-7v8q
+[thomas: backport to v1.1.1:
+ - adapt context to the Connection.escape() of v1.1
+ - drop tests
+]
+Upstream: https://github.com/PyMySQL/PyMySQL/commit/60eae5c97f5bafde359b58b748b30eb2810a74ae.patch
+Signed-off-by: Thomas Perale <thomas.perale@mind.be>
+---
+ pymysql/connections.py | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/pymysql/connections.py b/pymysql/connections.py
+index 3a04ddd..914586d 100644
+--- a/pymysql/connections.py
++++ b/pymysql/connections.py
+@@ -520,6 +520,12 @@ class Connection:
+             if self._binary_prefix:
+                 ret = "_binary" + ret
+             return ret
++
++        # don't use isinstance here. it breaks subclasses like time.struct_time.
++        if type(obj) in (tuple, list, set, frozenset):
++            escape = self.escape
++            return "(" + ",".join([escape(item, mapping) for item in obj]) + ")"
++
+         return converters.escape_item(obj, self.charset, mapping=mapping)
+
+     def literal(self, obj):
