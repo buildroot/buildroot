@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-TCF_AGENT_VERSION = 1.8.0
+TCF_AGENT_VERSION = 1.11.2
 TCF_AGENT_SOURCE = tcf.agent-$(TCF_AGENT_VERSION).tar.bz2
 TCF_AGENT_SITE = https://gitlab.eclipse.org/eclipse/tcf/tcf.agent/-/archive/$(TCF_AGENT_VERSION)
 # see https://wiki.spdx.org/view/Legal_Team/License_List/Licenses_Under_Consideration
