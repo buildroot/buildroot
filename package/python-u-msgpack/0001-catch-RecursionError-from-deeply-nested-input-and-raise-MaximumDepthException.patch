@@ -1,0 +1,153 @@
+From a6302d46366916601ab32178c52d9b082630995e Mon Sep 17 00:00:00 2001
+From: oc-8a8a9d <oc-8a8a9d@agentmail.to>
+Date: Tue, 7 Jul 2026 09:51:37 +0000
+Subject: [PATCH] catch RecursionError from deeply-nested input and raise
+ MaximumDepthException
+
+Deserializing deeply-nested MessagePack arrays or maps recurses without
+bound and raises a bare RecursionError, which is not a subclass of the
+documented umsgpack.UnpackException. Untrusted input can therefore crash
+callers that only guard against UnpackException (a denial-of-service).
+
+Catch RecursionError at the top-level unpack entry points and re-raise it
+as MaximumDepthException, a new UnpackException subclass, so all unpacking
+failures remain within the documented exception hierarchy. Document the new
+exception in the unpack/unpackb docstrings.
+
+Signed-off-by: Vanya A. Sergeev <v@sergeev.io>
+
+Modifications:
+
+* Check RuntimeError for maximum recursion depth on Python 2
+* Add MaximumDepthException to type stubs
+* Modify commit message subject line
+---
+Upstream: https://github.com/vsergeev/u-msgpack-python/commit/a6302d46366916601ab32178c52d9b082630995e
+[thomas: drop tests]
+Signed-off-by: Thomas Perale <thomas.perale@mind.be>
+[Raphaël: drop the max_depth option and _unpack_depth() references in
+ the Python 2 functions: they come from a later upstream change and
+ are not defined in 2.8.0]
+Signed-off-by: Raphaël Mélotte <raphael.melotte@mind.be>
+---
+ umsgpack/__init__.py  | 40 ++++++++++++++++++++++++++++++++++++----
+ umsgpack/__init__.pyi |  1 +
+ 2 files changed, 37 insertions(+), 4 deletions(-)
+
+diff --git a/umsgpack/__init__.py b/umsgpack/__init__.py
+index e7e194f..06b3ae3 100644
+--- a/umsgpack/__init__.py
++++ b/umsgpack/__init__.py
+@@ -238,6 +238,10 @@ class DuplicateKeyException(UnpackException):
+     "Duplicate key encountered during map unpacking."
+ 
+ 
++class MaximumDepthException(UnpackException):
++    "Maximum nesting depth exceeded during unpacking."
++
++
+ # Backwards compatibility
+ KeyNotPrimitiveException = UnhashableKeyException
+ KeyDuplicateException = DuplicateKeyException
+@@ -969,13 +973,21 @@ def _unpack2(fp, **options):
+             The serialized map cannot be deserialized into a Python dictionary.
+         DuplicateKeyException(UnpackException):
+             Duplicate key encountered during map unpacking.
++        MaximumDepthException(UnpackException):
++            Maximum nesting depth exceeded while unpacking a deeply-nested
++            object (raised instead of a bare RecursionError).
+ 
+     Example:
+         >>> f = open('test.bin', 'rb')
+         >>> umsgpack.unpackb(f)
+         {u'compact': True, u'schema': 0}
+     """
+-    return _unpack(fp, options)
++    try:
++        return _unpack(fp, options)
++    except RuntimeError as e:
++        if "maximum recursion depth" in str(e):
++            raise MaximumDepthException("maximum nesting depth exceeded")
++        raise
+ 
+ 
+ def _unpack3(fp, **options):
+@@ -1014,13 +1026,19 @@ def _unpack3(fp, **options):
+             The serialized map cannot be deserialized into a Python dictionary.
+         DuplicateKeyException(UnpackException):
+             Duplicate key encountered during map unpacking.
++        MaximumDepthException(UnpackException):
++            Maximum nesting depth exceeded while unpacking a deeply-nested
++            object (raised instead of a bare RecursionError).
+ 
+     Example:
+         >>> f = open('test.bin', 'rb')
+         >>> umsgpack.unpackb(f)
+         {'compact': True, 'schema': 0}
+     """
+-    return _unpack(fp, options)
++    try:
++        return _unpack(fp, options)
++    except RecursionError:
++        raise MaximumDepthException("maximum nesting depth exceeded")
+ 
+ 
+ # For Python 2, expects a str object
+@@ -1062,6 +1080,9 @@ def _unpackb2(s, **options):
+             The serialized map cannot be deserialized into a Python dictionary.
+         DuplicateKeyException(UnpackException):
+             Duplicate key encountered during map unpacking.
++        MaximumDepthException(UnpackException):
++            Maximum nesting depth exceeded while unpacking a deeply-nested
++            object (raised instead of a bare RecursionError).
+ 
+     Example:
+         >>> umsgpack.unpackb(b'\\x82\\xa7compact\\xc3\\xa6schema\\x00')
+@@ -1069,7 +1090,12 @@ def _unpackb2(s, **options):
+     """
+     if not isinstance(s, (str, bytearray)):
+         raise TypeError("packed data must be type 'str' or 'bytearray'")
+-    return _unpack(io.BytesIO(s), options)
++    try:
++        return _unpack(io.BytesIO(s), options)
++    except RuntimeError as e:
++        if "maximum recursion depth" in str(e):
++            raise MaximumDepthException("maximum nesting depth exceeded")
++        raise
+ 
+ 
+ # For Python 3, expects a bytes object
+@@ -1111,6 +1137,9 @@ def _unpackb3(s, **options):
+             The serialized map cannot be deserialized into a Python dictionary.
+         DuplicateKeyException(UnpackException):
+             Duplicate key encountered during map unpacking.
++        MaximumDepthException(UnpackException):
++            Maximum nesting depth exceeded while unpacking a deeply-nested
++            object (raised instead of a bare RecursionError).
+ 
+     Example:
+         >>> umsgpack.unpackb(b'\\x82\\xa7compact\\xc3\\xa6schema\\x00')
+@@ -1118,7 +1147,10 @@ def _unpackb3(s, **options):
+     """
+     if not isinstance(s, (bytes, bytearray)):
+         raise TypeError("packed data must be type 'bytes' or 'bytearray'")
+-    return _unpack(io.BytesIO(s), options)
++    try:
++        return _unpack(io.BytesIO(s), options)
++    except RecursionError:
++        raise MaximumDepthException("maximum nesting depth exceeded")
+ 
+ #############################################################################
+ # Module Initialization
+diff --git a/umsgpack/__init__.pyi b/umsgpack/__init__.pyi
+index 61a8413..9f6746f 100644
+--- a/umsgpack/__init__.pyi
++++ b/umsgpack/__init__.pyi
+@@ -35,6 +35,7 @@ class UnsupportedTimestampException(UnpackException): ...
+ class ReservedCodeException(UnpackException): ...
+ class UnhashableKeyException(UnpackException): ...
+ class DuplicateKeyException(UnpackException): ...
++class MaximumDepthException(UnpackException): ...
+ KeyNotPrimitiveException = UnhashableKeyException
+ KeyDuplicateException = DuplicateKeyException
+ 
