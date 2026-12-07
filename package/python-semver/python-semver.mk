@@ -13,5 +13,8 @@ PYTHON_SEMVER_LICENSE_FILES = LICENSE.txt
 PYTHON_SEMVER_DEPENDENCIES = host-python-setuptools-scm
 HOST_PYTHON_SEMVER_DEPENDENCIES = host-python-setuptools-scm
 
+# 0001-CVE-2026-140095.patch
+PYTHON_SEMVER_IGNORE_CVES += CVE-2026-140095
+
 $(eval $(python-package))
 $(eval $(host-python-package))
