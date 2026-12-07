@@ -20,7 +20,7 @@ DAEMON="udevd"
 PIDFILE="/var/run/$DAEMON.pid"
 
 SETTLE_TIMEOUT=30
-UDEVD_ARGS=""
+UDEVD_ARGS="--daemon --pidfile $PIDFILE"
 
 # shellcheck source=/dev/null
 [ -r "/etc/default/$DAEMON" ] && . "/etc/default/$DAEMON"
@@ -29,8 +29,7 @@ start() {
 	printf "Starting %s: " "$DAEMON"
 	[ -e /proc/sys/kernel/hotplug ] && printf '\000\000\000\000' > /proc/sys/kernel/hotplug
 	# shellcheck disable=SC2086 # we need the word splitting
-	start-stop-daemon --start --background --make-pidfile \
-		--pidfile "$PIDFILE" --exec "/sbin/$DAEMON" \
+	start-stop-daemon --start --pidfile "$PIDFILE" --exec "/sbin/$DAEMON" \
 		-- $UDEVD_ARGS
 	status=$?
 	if [ "$status" -eq 0 ]; then
@@ -39,14 +38,6 @@ start() {
 		echo "FAIL"
 		return "$status"
 	fi
-	# start-stop-daemon returns before udevd listens to kernel events.
-	# Wait for it, or the events triggered below may get lost.
-	i=0
-	while ! udevadm control --ping 2>/dev/null; do
-		i=$((i + 1))
-		[ "$i" -lt 50 ] || break
-		sleep 0.1
-	done
 	udevadm trigger --type=subsystems --action=add
 	udevadm trigger --type=devices --action=add
 	udevadm settle --timeout=$SETTLE_TIMEOUT || echo "udevadm settle failed"
@@ -63,11 +54,10 @@ stop() {
 		echo "FAIL"
 		return "$status"
 	fi
-	while start-stop-daemon --stop --test --quiet --pidfile "$PIDFILE" \
-		--exec "/sbin/$DAEMON"; do
+	# udevd deletes its PID file on exit, wait for it to be gone
+	while [ -f "$PIDFILE" ]; do
 		sleep 0.1
 	done
-	rm -f "$PIDFILE"
 	return "$status"
 }
 
