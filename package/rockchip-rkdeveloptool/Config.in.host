@@ -1,0 +1,12 @@
+config BR2_PACKAGE_HOST_ROCKCHIP_RKDEVELOPTOOL
+	bool "host rockchip-rkdeveloptool"
+	depends on BR2_HOST_GCC_AT_LEAST_4_9 # host-libusb
+	help
+	  Command-line utility to communicate with
+	  Rockchip devices over USB for flashing firmware,
+	  reading and writing flash storage, and debugging.
+
+	  https://github.com/rockchip-linux/rkdeveloptool
+
+comment "host rockchip-rkdeveloptool needs a toolchain w/ host gcc >= 4.9"
+	depends on !BR2_HOST_GCC_AT_LEAST_4_9
