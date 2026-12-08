@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-SQLITE_VERSION = 3.54.1
-SQLITE_TAR_VERSION = 3540100
+SQLITE_VERSION = 3.55.0
+SQLITE_TAR_VERSION = 3550000
 SQLITE_SOURCE = sqlite-autoconf-$(SQLITE_TAR_VERSION).tar.gz
 SQLITE_SITE = https://www.sqlite.org/2026
 SQLITE_LICENSE = blessing
