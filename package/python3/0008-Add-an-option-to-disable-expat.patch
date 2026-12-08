@@ -19,7 +19,7 @@ Signed-off-by: Andrey Smirnov <andrew.smirnov@gmail.com>
 Signed-off-by: Adam Duskett <aduskett@gmail.com>
 [ Vincent Fazio: ported to Python 3.13.2 ]
 Signed-off-by: Vincent Fazio <vfazio@gmail.com>
-[ Bernd Kuhls: ported to Python 3.15.2]
+[ Bernd Kuhls: ported to Python 3.15.3]
 Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
 ---
  Makefile.pre.in |  5 ++++-
@@ -27,10 +27,10 @@ Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
  2 files changed, 17 insertions(+), 12 deletions(-)
 
 diff --git a/Makefile.pre.in b/Makefile.pre.in
-index 55c9ca5f02c..40ae1c38076 100644
+index 5ffdc562ebd..fedcd2335fe 100644
 --- a/Makefile.pre.in
 +++ b/Makefile.pre.in
-@@ -2662,7 +2662,6 @@ LIBSUBDIRS=	asyncio \
+@@ -2666,7 +2666,6 @@ LIBSUBDIRS=	asyncio \
  		urllib \
  		venv venv/scripts venv/scripts/common venv/scripts/posix \
  		wsgiref \
@@ -38,7 +38,7 @@ index 55c9ca5f02c..40ae1c38076 100644
  		xmlrpc \
  		zipfile zipfile/_path \
  		zoneinfo \
-@@ -2860,6 +2859,10 @@ ifeq (@SQLITE3@,yes)
+@@ -2864,6 +2863,10 @@ ifeq (@SQLITE3@,yes)
  LIBSUBDIRS += sqlite3
  endif
  
@@ -50,10 +50,10 @@ index 55c9ca5f02c..40ae1c38076 100644
  
  .PHONY: libinstall
 diff --git a/configure.ac b/configure.ac
-index 3c88f407672..1e4c14b9e15 100644
+index 1a7e2c3fe24..bb328eefaec 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -4265,17 +4265,19 @@ LIBS="$withval $LIBS"
+@@ -4312,17 +4312,19 @@ LIBS="$withval $LIBS"
  [AC_MSG_RESULT([no])])
  
  # Check for use of the system expat library
@@ -85,5 +85,5 @@ index 3c88f407672..1e4c14b9e15 100644
    LIBEXPAT_LDFLAGS=${LIBEXPAT_LDFLAGS-"-lexpat"}
    LIBEXPAT_INTERNAL=
 -- 
-2.47.3
+2.53.0
 

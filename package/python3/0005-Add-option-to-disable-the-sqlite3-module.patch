@@ -14,7 +14,7 @@ Signed-off-by: Adam Duskett <aduskett@gmail.com>
 Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
 [ Vincent Fazio: ported to Python 3.13.2 ]
 Signed-off-by: Vincent Fazio <vfazio@gmail.com>
-[ Bernd Kuhls: ported to Python 3.15.0]
+[ Bernd Kuhls: ported to Python 3.15.3]
 Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
 ---
  Makefile.pre.in | 5 ++++-
@@ -22,10 +22,10 @@ Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
  2 files changed, 11 insertions(+), 1 deletion(-)
 
 diff --git a/Makefile.pre.in b/Makefile.pre.in
-index c994e44f46e..6ddced5a68d 100644
+index 05b31d7e4fd..1a89bf6cb51 100644
 --- a/Makefile.pre.in
 +++ b/Makefile.pre.in
-@@ -2655,7 +2655,6 @@ LIBSUBDIRS=	asyncio \
+@@ -2659,7 +2659,6 @@ LIBSUBDIRS=	asyncio \
  		profiling/sampling/_vendor/d3-flame-graph/4.1.3 \
  		re \
  		site-packages \
@@ -33,7 +33,7 @@ index c994e44f46e..6ddced5a68d 100644
  		string \
  		sysconfig \
  		tkinter \
-@@ -2852,6 +2851,10 @@ ifeq (@IDLE@,yes)
+@@ -2856,6 +2855,10 @@ ifeq (@IDLE@,yes)
  LIBSUBDIRS += idlelib idlelib/Icons
  endif
  
@@ -45,10 +45,10 @@ index c994e44f46e..6ddced5a68d 100644
  
  .PHONY: libinstall
 diff --git a/configure.ac b/configure.ac
-index 1ad30f4a929..f9381b83b37 100644
+index 7bd356a4cfb..09918772e26 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -4986,6 +4986,13 @@ AS_VAR_IF([posix_threads], [stub], [
+@@ -5033,6 +5033,13 @@ AS_VAR_IF([posix_threads], [stub], [
    AC_DEFINE([HAVE_PTHREAD_STUBS], [1], [Define if platform requires stubbed pthreads support])
  ])
  
@@ -63,5 +63,5 @@ index 1ad30f4a929..f9381b83b37 100644
  
  AC_ARG_ENABLE(pydoc,
 -- 
-2.47.3
+2.53.0
 

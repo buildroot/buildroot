@@ -17,7 +17,7 @@ Signed-off-by: Adam Duskett <aduskett@gmail.com>
 Signed-off-by: Adam Duskett <adam.duskett@amarulasolutions.com>
 [ Vincent Fazio: ported to Python 3.13.2 ]
 Signed-off-by: Vincent Fazio <vfazio@gmail.com>
-[ Bernd Kuhls: ported to Python 3.15.2]
+[ Bernd Kuhls: ported to Python 3.15.3]
 Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
 ---
  Makefile.pre.in | 9 ++++++++-
@@ -25,10 +25,10 @@ Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
  2 files changed, 14 insertions(+), 1 deletion(-)
 
 diff --git a/Makefile.pre.in b/Makefile.pre.in
-index f0a14641a10..c994e44f46e 100644
+index b7ecf50d084..05b31d7e4fd 100644
 --- a/Makefile.pre.in
 +++ b/Makefile.pre.in
-@@ -2588,7 +2588,9 @@ bininstall: commoninstall altbininstall
+@@ -2592,7 +2592,9 @@ bininstall: commoninstall altbininstall
  	-rm -f $(DESTDIR)$(LIBPC)/python3-embed.pc
  	(cd $(DESTDIR)$(LIBPC); $(LN) -s python-$(VERSION)-embed.pc python3-embed.pc)
  	-rm -f $(DESTDIR)$(BINDIR)/idle3
@@ -38,7 +38,7 @@ index f0a14641a10..c994e44f46e 100644
  	-rm -f $(DESTDIR)$(BINDIR)/pydoc3
  ifeq (@PYDOC@,yes)
  	(cd $(DESTDIR)$(BINDIR); $(LN) -s pydoc$(VERSION) pydoc3)
-@@ -2637,7 +2639,6 @@ LIBSUBDIRS=	asyncio \
+@@ -2641,7 +2643,6 @@ LIBSUBDIRS=	asyncio \
  		ensurepip ensurepip/_bundled \
  		html \
  		http \
@@ -46,7 +46,7 @@ index f0a14641a10..c994e44f46e 100644
  		importlib importlib/resources importlib/metadata \
  		json \
  		logging \
-@@ -2847,6 +2848,10 @@ ifeq (@PYDOC@,yes)
+@@ -2851,6 +2852,10 @@ ifeq (@PYDOC@,yes)
  LIBSUBDIRS += pydoc_data
  endif
  
@@ -57,7 +57,7 @@ index f0a14641a10..c994e44f46e 100644
  TEST_MODULES=@TEST_MODULES@
  
  .PHONY: libinstall
-@@ -3077,7 +3082,9 @@ libainstall: all scripts
+@@ -3081,7 +3086,9 @@ libainstall: all scripts
  	$(INSTALL_SCRIPT) $(srcdir)/install-sh $(DESTDIR)$(LIBPL)/install-sh
  	$(INSTALL_SCRIPT) python-config.py $(DESTDIR)$(LIBPL)/python-config.py
  	$(INSTALL_SCRIPT) python-config $(DESTDIR)$(BINDIR)/python$(LDVERSION)-config
@@ -68,10 +68,10 @@ index f0a14641a10..c994e44f46e 100644
  	$(INSTALL_SCRIPT) $(SCRIPT_PYDOC) $(DESTDIR)$(BINDIR)/pydoc$(VERSION)
  endif
 diff --git a/configure.ac b/configure.ac
-index 4a7a6670554..e5c6ef48f7e 100644
+index 74bf5b32cd5..5d51aafb47e 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -8657,6 +8657,12 @@ AC_SUBST([JIT_SHIM_BUILD_O])
+@@ -8746,6 +8746,12 @@ AC_SUBST([JIT_SHIM_BUILD_O])
  # substitute multiline block, must come after last PY_STDLIB_MOD()
  AC_SUBST([MODULE_BLOCK])
  
@@ -85,5 +85,5 @@ index 4a7a6670554..e5c6ef48f7e 100644
  AC_CONFIG_FILES(m4_normalize([
    Makefile.pre
 -- 
-2.47.3
+2.53.0
 
