@@ -1,6 +1,7 @@
 config BR2_PACKAGE_BIRD
 	bool "bird"
 	depends on BR2_USE_MMU # fork()
+	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_4_12 # NETLINK_EXT_ACK
 	help
 	  BIRD Internet Routing Daemon
 
@@ -9,7 +10,7 @@ config BR2_PACKAGE_BIRD
 	  use configuration interface and powerful route filtering
 	  language
 
-	  http://bird.network.cz/
+	  https://bird.nic.cz/
 
 if BR2_PACKAGE_BIRD
 
@@ -83,3 +84,7 @@ config BR2_PACKAGE_BIRD_STATIC
 	  Enable Static protocol.
 
 endif
+
+comment "bird needs a toolchain w/ headers >= 4.12"
+	depends on BR2_USE_MMU
+	depends on !BR2_TOOLCHAIN_HEADERS_AT_LEAST_4_12

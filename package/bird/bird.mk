@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-BIRD_VERSION = 2.15.1
-BIRD_SITE = https://bird.network.cz/download
+BIRD_VERSION = 2.20.1
+BIRD_SITE = https://bird.nic.cz/download
 BIRD_LICENSE = GPL-2.0+
 BIRD_LICENSE_FILES = README
 BIRD_CPE_ID_VENDOR = nic
@@ -13,9 +13,6 @@ BIRD_SELINUX_MODULES = bird
 BIRD_DEPENDENCIES = host-flex host-bison
 
 BIRD_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -D_GNU_SOURCE"
-
-# 0001-configure.ac-fix-build-with-autoconf-2.70.patch
-BIRD_AUTORECONF = YES
 
 ifeq ($(BR2_PACKAGE_BIRD_CLIENT),y)
 BIRD_CONF_OPTS += --enable-client
