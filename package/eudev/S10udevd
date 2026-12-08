@@ -20,7 +20,7 @@ DAEMON="udevd"
 PIDFILE="/var/run/$DAEMON.pid"
 
 SETTLE_TIMEOUT=30
-UDEVD_ARGS="--daemon --pidfile $PIDFILE"
+UDEVD_ARGS=""
 
 # shellcheck source=/dev/null
 [ -r "/etc/default/$DAEMON" ] && . "/etc/default/$DAEMON"
@@ -30,7 +30,7 @@ start() {
 	[ -e /proc/sys/kernel/hotplug ] && printf '\000\000\000\000' > /proc/sys/kernel/hotplug
 	# shellcheck disable=SC2086 # we need the word splitting
 	start-stop-daemon --start --pidfile "$PIDFILE" --exec "/sbin/$DAEMON" \
-		-- $UDEVD_ARGS
+		-- --daemon --pidfile "$PIDFILE" $UDEVD_ARGS
 	status=$?
 	if [ "$status" -eq 0 ]; then
 		echo "OK"
