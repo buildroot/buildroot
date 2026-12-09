@@ -1,4 +1,4 @@
-From 9118246da8a8c28259a501b3d2ac2bf6a96c5569 Mon Sep 17 00:00:00 2001
+From 6f4becb84bf9a1701fb0ee7221c91ee809788f6f Mon Sep 17 00:00:00 2001
 From: InterLinked1 <24227567+InterLinked1@users.noreply.github.com>
 Date: Sun, 22 Sep 2024 16:34:05 -0400
 Subject: [PATCH] drivers: Rename MAX definition to avoid macro naming
@@ -11,19 +11,47 @@ MAX_ATTEMPTS to a more descriptive and non-conflicting name.
 Resolves: #61
 
 Upstream: https://github.com/asterisk/dahdi-linux/commit/b821026c73588e927ae882f904642c2103781395
-[Giulio: drop the opvxa1200 hunk, this driver is not in 3.3.0]
 Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
 ---
+ drivers/dahdi/opvxa1200/base.c  | 6 +++---
  drivers/dahdi/wcaxx-base.c      | 6 +++---
  drivers/dahdi/wctdm.c           | 6 +++---
  drivers/dahdi/wctdm24xxp/base.c | 6 +++---
- 3 files changed, 9 insertions(+), 9 deletions(-)
+ 4 files changed, 12 insertions(+), 12 deletions(-)
 
+diff --git a/drivers/dahdi/opvxa1200/base.c b/drivers/dahdi/opvxa1200/base.c
+index 5791ba2..ae1c9a4 100644
+--- a/drivers/dahdi/opvxa1200/base.c
++++ b/drivers/dahdi/opvxa1200/base.c
+@@ -868,12 +868,12 @@ static int __wait_access(struct wctdm *wc, int card)
+     long origjiffies;
+     int count = 0;
+ 
+-    #define MAX 6000 /* attempts */
++    #define MAX_ATTEMPTS 6000 /* attempts */
+ 
+ 
+     origjiffies = jiffies;
+     /* Wait for indirect access */
+-    while (count++ < MAX)
++    while (count++ < MAX_ATTEMPTS)
+ 	 {
+ 		data = __wctdm_getreg(wc, card, I_STATUS);
+ 
+@@ -882,7 +882,7 @@ static int __wait_access(struct wctdm *wc, int card)
+ 
+ 	 }
+ 
+-    if(count > (MAX-1)) printk(KERN_NOTICE " ##### Loop error (%02x) #####\n", data);
++    if(count > (MAX_ATTEMPTS-1)) printk(KERN_NOTICE " ##### Loop error (%02x) #####\n", data);
+ 
+ 	return 0;
+ }
 diff --git a/drivers/dahdi/wcaxx-base.c b/drivers/dahdi/wcaxx-base.c
-index eacfdda..0a562e4 100644
+index 5d76809..e7d5014 100644
 --- a/drivers/dahdi/wcaxx-base.c
 +++ b/drivers/dahdi/wcaxx-base.c
-@@ -1061,16 +1061,16 @@ static int wait_access(struct wcaxx *wc, struct wcaxx_module *const mod)
+@@ -1066,16 +1066,16 @@ static int wait_access(struct wcaxx *wc, struct wcaxx_module *const mod)
  	unsigned char data = 0;
  	int count = 0;
  
@@ -44,10 +72,10 @@ index eacfdda..0a562e4 100644
  			   " ##### Loop error (%02x) #####\n", data);
  	}
 diff --git a/drivers/dahdi/wctdm.c b/drivers/dahdi/wctdm.c
-index 26e3e7a..6b8d000 100644
+index 6bc0e78..e635a8d 100644
 --- a/drivers/dahdi/wctdm.c
 +++ b/drivers/dahdi/wctdm.c
-@@ -623,11 +623,11 @@ static int __wait_access(struct wctdm *wc, int card)
+@@ -628,11 +628,11 @@ static int __wait_access(struct wctdm *wc, int card)
      unsigned char data = 0;
      int count = 0;
  
@@ -61,7 +89,7 @@ index 26e3e7a..6b8d000 100644
  	 {
  		data = __wctdm_getreg(wc, card, I_STATUS);
  
-@@ -636,7 +636,7 @@ static int __wait_access(struct wctdm *wc, int card)
+@@ -641,7 +641,7 @@ static int __wait_access(struct wctdm *wc, int card)
  
  	 }
  
@@ -71,10 +99,10 @@ index 26e3e7a..6b8d000 100644
  	return 0;
  }
 diff --git a/drivers/dahdi/wctdm24xxp/base.c b/drivers/dahdi/wctdm24xxp/base.c
-index 1c3e2e0..4b89cb6 100644
+index 5e845e2..3b76b33 100644
 --- a/drivers/dahdi/wctdm24xxp/base.c
 +++ b/drivers/dahdi/wctdm24xxp/base.c
-@@ -1511,16 +1511,16 @@ static int wait_access(struct wctdm *wc, struct wctdm_module *const mod)
+@@ -1516,16 +1516,16 @@ static int wait_access(struct wctdm *wc, struct wctdm_module *const mod)
  	unsigned char data = 0;
  	int count = 0;
  

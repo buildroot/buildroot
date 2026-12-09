@@ -1,4 +1,4 @@
-From fc3748466d96fa465fe665403b73d6f4f75c124b Mon Sep 17 00:00:00 2001
+From d6dba032cd59cc5f5460c3e7ca16a48f4db8eeef Mon Sep 17 00:00:00 2001
 From: InterLinked1 <24227567+InterLinked1@users.noreply.github.com>
 Date: Fri, 21 Feb 2025 21:42:19 -0500
 Subject: [PATCH] Kbuild: Use ccflags-y instead of EXTRA_CFLAGS.
@@ -20,23 +20,28 @@ Resolves: #76
 
 Upstream: https://github.com/asterisk/dahdi-linux/commit/9d5b120cb5573d39bcd9e3d8a7b212e25ab5c2c4
 Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+[Giulio: refresh to the original upstream commit, which also covers
+ the opvxa1200 and wcte12xp drivers]
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
 ---
  drivers/dahdi/Kbuild            | 4 ++--
  drivers/dahdi/oct612x/Kbuild    | 5 +----
  drivers/dahdi/oct612x/Makefile  | 5 +----
+ drivers/dahdi/opvxa1200/Kbuild  | 6 +++---
  drivers/dahdi/voicebus/Kbuild   | 4 ++--
  drivers/dahdi/wcb4xxp/Kbuild    | 2 +-
  drivers/dahdi/wct4xxp/Kbuild    | 6 +++---
  drivers/dahdi/wctc4xxp/Kbuild   | 4 ++--
  drivers/dahdi/wctdm24xxp/Kbuild | 2 +-
+ drivers/dahdi/wcte12xp/Kbuild   | 2 +-
  drivers/dahdi/xpp/Kbuild        | 4 ++--
- 9 files changed, 15 insertions(+), 21 deletions(-)
+ 11 files changed, 19 insertions(+), 25 deletions(-)
 
 diff --git a/drivers/dahdi/Kbuild b/drivers/dahdi/Kbuild
-index cd0365b..9c9355a 100644
+index d9d26da..07161b7 100644
 --- a/drivers/dahdi/Kbuild
 +++ b/drivers/dahdi/Kbuild
-@@ -75,13 +75,13 @@ CFLAGS_MODULE += -I$(DAHDI_INCLUDE) -I$(src) -Wno-format-truncation
+@@ -83,13 +83,13 @@ CFLAGS_MODULE += -I$(DAHDI_INCLUDE) -I$(src) -Wno-format-truncation
  BAD_KERNELS_VERS := 22 34 34.0.1 34.0.2
  BAD_KERNELS := $(foreach ver,$(BAD_KERNELS_VERS),2.6.9-$(ver).EL 2.6.9-$(ver).ELsmp)
  ifneq (,$(filter $(KVERS),$(BAD_KERNELS)))
@@ -81,6 +86,31 @@ index 5d29143..d01997b 100644
 -EXTRA_CFLAGS = -I$(src)/.. -Wno-undef -I$(src)/include -I$(src)/octdeviceapi -I$(src)/octdeviceapi/oct6100api
 +ccflags-y := -I$(src)/.. -Wno-undef -I$(src)/include -I$(src)/octdeviceapi -I$(src)/octdeviceapi/oct6100api
  lib-y := $(octapi_files)
+diff --git a/drivers/dahdi/opvxa1200/Kbuild b/drivers/dahdi/opvxa1200/Kbuild
+index 8f90819..7afe5ca 100644
+--- a/drivers/dahdi/opvxa1200/Kbuild
++++ b/drivers/dahdi/opvxa1200/Kbuild
+@@ -1,6 +1,6 @@
+ obj-$(DAHDI_BUILD_ALL)$(CONFIG_DAHDI_OPVXA1200) += opvxa1200.o
+ 
+-EXTRA_CFLAGS += -I$(src)/.. -Wno-undef
++ccflags-y += -I$(src)/.. -Wno-undef
+ 
+ opvxa1200-objs := base.o
+ 
+@@ -10,10 +10,10 @@ ifneq ($(DAHDI_KERNEL_H_PATH),)
+         DAHDI_SPAN_MODULE:=$(shell if grep -C 5 "struct dahdi_span {" $(DAHDI_KERNEL_H_PATH) | grep -q "struct module \*owner"; then echo "yes"; else echo "no"; fi)
+         DAHDI_SPAN_OPS:=$(shell if grep -q "struct dahdi_span_ops {" $(DAHDI_KERNEL_H_PATH); then echo "yes"; else echo "no"; fi)
+         ifeq ($(DAHDI_SPAN_MODULE),yes)
+-                EXTRA_CFLAGS+=-DDAHDI_SPAN_MODULE
++                ccflags-y+=-DDAHDI_SPAN_MODULE
+         else
+                 ifeq ($(DAHDI_SPAN_OPS),yes)
+-                        EXTRA_CFLAGS+=-DDAHDI_SPAN_OPS
++                        ccflags-y+=-DDAHDI_SPAN_OPS
+                 endif
+         endif
+ endif
 diff --git a/drivers/dahdi/voicebus/Kbuild b/drivers/dahdi/voicebus/Kbuild
 index 3bf9640..45026d9 100644
 --- a/drivers/dahdi/voicebus/Kbuild
@@ -162,6 +192,17 @@ index 22cc71a..c9d96b7 100644
 +ccflags-y += -I$(src)/.. -Wno-undef
  
  wctdm24xxp-objs := base.o xhfc.o
+diff --git a/drivers/dahdi/wcte12xp/Kbuild b/drivers/dahdi/wcte12xp/Kbuild
+index 77efd7d..ace7c4d 100644
+--- a/drivers/dahdi/wcte12xp/Kbuild
++++ b/drivers/dahdi/wcte12xp/Kbuild
+@@ -1,5 +1,5 @@
+ obj-$(DAHDI_BUILD_ALL)$(CONFIG_DAHDI_WCTE12XP) += wcte12xp.o
+ 
+-EXTRA_CFLAGS += -I$(src)/.. -Wno-undef
++ccflags-y += -I$(src)/.. -Wno-undef
+ 
+ wcte12xp-objs := base.o
 diff --git a/drivers/dahdi/xpp/Kbuild b/drivers/dahdi/xpp/Kbuild
 index e46a9d7..02d3149 100644
 --- a/drivers/dahdi/xpp/Kbuild
@@ -181,6 +222,3 @@ index e46a9d7..02d3149 100644
  obj-m		+= parport_debug.o
  endif
  
--- 
-2.55.0
-
