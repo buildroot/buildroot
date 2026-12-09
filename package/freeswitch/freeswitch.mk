@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-FREESWITCH_VERSION = 1.11.4
+FREESWITCH_VERSION = 1.11.5
 FREESWITCH_SOURCE = freeswitch-$(FREESWITCH_VERSION).-release.tar.xz
 FREESWITCH_SITE = https://files.freeswitch.org/freeswitch-releases
 # 0004-sac-openssl.m4-probe-TLS_method-to-detect-libssl-Ope.patch
@@ -14,13 +14,11 @@ FREESWITCH_AUTORECONF = YES
 FREESWITCH_INSTALL_STAGING = YES
 FREESWITCH_LICENSE = MPL-1.1, \
 	GPL-3.0+ with font exception (fonts), \
-	Apache-2.0 (apr), \
-	BSD-3-Clause (libsrtp)
+	Apache-2.0 (apr)
 
 FREESWITCH_LICENSE_FILES = \
 	COPYING \
-	libs/apr/LICENSE \
-	libs/srtp/LICENSE
+	libs/apr/LICENSE
 
 FREESWITCH_CPE_ID_VENDOR = freeswitch
 
@@ -31,6 +29,7 @@ FREESWITCH_DEPENDENCIES = \
 	libcurl \
 	libminiupnpc \
 	libnatpmp \
+	libsrtp \
 	openssl \
 	pcre2 \
 	spandsp \
