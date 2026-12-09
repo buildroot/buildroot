@@ -37,9 +37,9 @@ if BR2_PACKAGE_TPM2_TSS
 config BR2_PACKAGE_TPM2_TSS_FAPI
 	bool "FAPI support"
 	depends on BR2_TOOLCHAIN_HAS_SYNC_4 # json-c
-	depends on BR2_PACKAGE_OPENSSL
 	select BR2_PACKAGE_JSON_C
 	select BR2_PACKAGE_LIBCURL
+	select BR2_PACKAGE_OPENSSL
 	select BR2_PACKAGE_UTIL_LINUX
 	select BR2_PACKAGE_UTIL_LINUX_LIBS
 	select BR2_PACKAGE_UTIL_LINUX_LIBUUID
@@ -54,10 +54,6 @@ config BR2_PACKAGE_TPM2_TSS_FAPI
 
 	  https://trustedcomputinggroup.org/wp-content/uploads/TSS_FAPI_v0.94_r04_pubrev.pdf
 	  https://trustedcomputinggroup.org/wp-content/uploads/TSS_JSON_Policy_v0.7_r04_pubrev.pdf
-
-comment "FAPI support needs OpenSSL"
-	depends on BR2_TOOLCHAIN_HAS_SYNC_4
-	depends on !BR2_PACKAGE_OPENSSL
 
 endif
 
