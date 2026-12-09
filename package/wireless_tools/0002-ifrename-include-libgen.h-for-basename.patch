@@ -1,0 +1,33 @@
+From e23a4ed86cdb25df814efd46896414bedbca6588 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 9 Dec 2026 21:27:43 +0100
+Subject: [PATCH] ifrename: include libgen.h for basename()
+
+ifrename.c uses basename() but does not include <libgen.h>, it only
+works with C libraries that also declare basename() in <string.h>.
+Recent musl versions no longer do, so the build fails with GCC >= 14:
+
+ifrename.c:1816:15: error: implicit declaration of function 'basename' [-Wimplicit-function-declaration]
+
+Include <libgen.h>, which is the standard header for basename(). The
+POSIX version may modify its argument, which is fine here since
+linkpath is a malloc()ed buffer that is freed right after.
+
+Upstream: dead, the repository has been archived
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ ifrename.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/ifrename.c b/ifrename.c
+index 7b07a67..a9b32a2 100644
+--- a/ifrename.c
++++ b/ifrename.c
+@@ -48,6 +48,7 @@
+ #include <getopt.h>		/* getopt_long() */
+ #include <linux/sockios.h>	/* SIOCSIFNAME */
+ #include <fnmatch.h>		/* fnmatch() */
++#include <libgen.h>		/* basename() */
+ //#include <sys/syslog.h>
+ 
+ #include "iwlib.h"		/* Wireless Tools library */
