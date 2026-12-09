@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Wed, 9 Dec 2026 10:17:06 +0100
+Subject: [PATCH] modbus-rtu: include <asm/ioctls.h> for TCGETS2 on musl
+
+The termios2 support takes struct termios2 from <asm/termbits.h> and
+relies on <sys/ioctl.h> for TCGETS2/TCSETS2. glibc and uClibc-ng get
+them from the kernel's <asm/ioctls.h>, but musl's <sys/ioctl.h> uses
+its own definitions without them, so the build fails:
+
+  modbus-rtu.c:695:23: error: 'TCGETS2' undeclared
+  modbus-rtu.c:911:23: error: 'TCSETS2' undeclared
+
+Include <asm/ioctls.h> when TCGETS2 is missing, so other C libraries
+are unaffected.
+
+Fixes #898
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream: https://github.com/stephane/libmodbus/pull/899
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ src/modbus-rtu.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/modbus-rtu.c b/src/modbus-rtu.c
+index 87e0887..58f4974 100644
+--- a/src/modbus-rtu.c
++++ b/src/modbus-rtu.c
+@@ -14,6 +14,10 @@
+ #endif
+ #if defined(HAVE_STRUCT_TERMIOS2)
+ #include <sys/ioctl.h>
++/* musl's <sys/ioctl.h> does not define TCGETS2/TCSETS2 */
++#ifndef TCGETS2
++#include <asm/ioctls.h>
++#endif
+ #endif
+ #include "modbus-private.h"
+ #include <assert.h>
+-- 
+2.34.1
+
