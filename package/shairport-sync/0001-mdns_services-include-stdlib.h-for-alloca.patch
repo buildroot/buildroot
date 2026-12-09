@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Wed, 9 Dec 2026 18:15:31 +0100
+Subject: [PATCH] mdns_services: include <stdlib.h> for alloca()
+
+mdns_update_service_records() uses alloca(), which mdns.c got from
+<stdlib.h> before the mDNS reorganisation in e67aa5fa6cfc. Without
+it, GCC 14 and later stop with an error when building with
+tinysvcmdns on glibc and musl:
+
+  mdns/mdns_services.c:164:28: error: implicit declaration of function 'alloca' [-Wimplicit-function-declaration]
+
+Include <stdlib.h> again. It declares alloca() on glibc, musl and
+uClibc-ng with the default feature macros, and on the BSDs.
+
+Upstream: https://github.com/mikebrady/shairport-sync/pull/2357
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+Assisted-by: Claude:claude-opus-5-5
+---
+ mdns/mdns_services.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/mdns/mdns_services.c b/mdns/mdns_services.c
+index b69f0c90..568a9e8e 100644
+--- a/mdns/mdns_services.c
++++ b/mdns/mdns_services.c
+@@ -35,6 +35,7 @@
+ #include <inttypes.h>
+ #include <stdarg.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ 
+ #define TRY(x)                                                                                     \
+-- 
+2.34.1
+
