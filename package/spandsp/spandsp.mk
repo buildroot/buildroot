@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-SPANDSP_VERSION = 3.1.1
+SPANDSP_VERSION = 3.1.2
 SPANDSP_SITE = $(call github,freeswitch,spandsp,v$(SPANDSP_VERSION))
 SPANDSP_LICENSE = LGPL-2.1 (library), GPL-2.0 (test suite)
 SPANDSP_LICENSE_FILES = COPYING
