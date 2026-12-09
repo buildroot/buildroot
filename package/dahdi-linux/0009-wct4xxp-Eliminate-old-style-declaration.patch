@@ -1,0 +1,29 @@
+From a694c6f30c2d4db9d2dd2a238999db209dd44dd0 Mon Sep 17 00:00:00 2001
+From: InterLinked1 <24227567+InterLinked1@users.noreply.github.com>
+Date: Sun, 22 Sep 2024 14:14:14 -0400
+Subject: [PATCH] wct4xxp: Eliminate old-style declaration.
+
+Fix a single instance of functions being declared inline after their
+return type, which causes a compiler error on newer systems.
+
+Resolves: #59
+
+Upstream: https://github.com/asterisk/dahdi-linux/commit/fe19b533513a2dbc69208bb3ca5dd4948c72c7b9
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ drivers/dahdi/wct4xxp/base.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/dahdi/wct4xxp/base.c b/drivers/dahdi/wct4xxp/base.c
+index 2a2d4de..9230574 100644
+--- a/drivers/dahdi/wct4xxp/base.c
++++ b/drivers/dahdi/wct4xxp/base.c
+@@ -1167,7 +1167,7 @@ static int t4_ioctl(struct dahdi_chan *chan, unsigned int cmd, unsigned long dat
+ 	return 0;
+ }
+ 
+-static void inline t4_hdlc_xmit_fifo(struct t4 *wc, unsigned int span, struct t4_span *ts)
++static inline void t4_hdlc_xmit_fifo(struct t4 *wc, unsigned int span, struct t4_span *ts)
+ {
+ 	int res, i;
+ 	unsigned int size = 32;
