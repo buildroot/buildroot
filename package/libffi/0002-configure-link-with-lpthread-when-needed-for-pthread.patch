@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Wed, 9 Dec 2026 19:16:55 +0100
+Subject: [PATCH] configure: link with -lpthread when needed for
+ pthread_atfork()
+
+Since aa9acfb6 ("closures: give a forked child a private copy of the
+dual-mapped heap"), closures.c calls pthread_atfork(). Before glibc
+2.34, it is only provided by libpthread_nonshared.a, which comes with
+-lpthread. libffi isn't linked with it, so libffi.so has an undefined
+reference, and programs linking against it fail:
+
+  libffi.so.8: undefined reference to `pthread_atfork'
+
+Search for pthread_atfork() and add -lpthread if libc doesn't have
+it. With glibc 2.34 and later, musl and uClibc-ng nothing changes.
+
+Upstream: https://github.com/libffi/libffi/commit/720d8f0c4f3f9b22135ab766c47fb5769cfcd41f
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+Assisted-by: Claude:claude-opus-5-5
+---
+ configure.ac | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/configure.ac b/configure.ac
+index 5a2a16a4..9ed2d35a 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -86,6 +86,9 @@ AM_MAINTAINER_MODE
+ AC_CHECK_HEADERS(sys/memfd.h)
+ AC_CHECK_FUNCS([memfd_create mkostemp])
+ 
++dnl Before glibc 2.34, pthread_atfork() is only available with -lpthread.
++AC_SEARCH_LIBS([pthread_atfork], [pthread])
++
+ dnl The -no-testsuite modules omit the test subdir.
+ AM_CONDITIONAL(TESTSUBDIR, test -d $srcdir/testsuite)
+ 
+-- 
+2.34.1
+
