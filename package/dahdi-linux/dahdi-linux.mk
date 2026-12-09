@@ -61,8 +61,13 @@ define DAHDI_LINUX_EXTRACT_FW
 endef
 DAHDI_LINUX_POST_EXTRACT_HOOKS += DAHDI_LINUX_EXTRACT_FW
 
+# Since Linux 6.15, CONFIG_CRC_CCITT has no prompt anymore, so it can
+# only be enabled by an option that selects it. PPP_ASYNC does, and
+# has no impact on dahdi as long as CONFIG_DAHDI_PPP is not defined.
 define DAHDI_LINUX_LINUX_CONFIG_FIXUPS
 	$(call KCONFIG_ENABLE_OPT,CONFIG_CRC_CCITT)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_PPP)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_PPP_ASYNC)
 endef
 
 # Need to pass the same options as for building the modules, because
