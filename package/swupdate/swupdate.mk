@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-SWUPDATE_VERSION = 2026.05.2
+SWUPDATE_VERSION = 2026.12
 SWUPDATE_SITE = $(call github,sbabic,swupdate,$(SWUPDATE_VERSION))
-SWUPDATE_LICENSE = GPL-2.0, GPL-2.0+, LGPL-2.1+, MIT, ISC, BSD-1-Clause, BSD-3-Clause, CC0-1.0, CC-BY-SA-4.0, OFL-1.1
+SWUPDATE_LICENSE = GPL-2.0 with OpenSSL exception, GPL-2.0+, LGPL-2.1+, MIT, ISC, BSD-1-Clause, BSD-3-Clause, CC0-1.0, CC-BY-SA-4.0, OFL-1.1
 SWUPDATE_LICENSE_FILES = LICENSES/BSD-1-Clause.txt \
 	LICENSES/BSD-3-Clause.txt \
 	LICENSES/CC0-1.0.txt \
@@ -15,6 +15,7 @@ SWUPDATE_LICENSE_FILES = LICENSES/BSD-1-Clause.txt \
 	LICENSES/GPL-2.0-or-later.txt \
 	LICENSES/ISC.txt \
 	LICENSES/LGPL-2.1-or-later.txt \
+	LICENSES/LicenseRef-GPL-2.0-only-WITH-generic-OpenSSL-exception.txt \
 	LICENSES/MIT.txt \
 	LICENSES/OFL-1.1.txt
 SWUPDATE_INSTALL_STAGING = YES
@@ -28,7 +29,7 @@ SWUPDATE_MAKE_ENV = CC="$(TARGET_CC)" LD="$(TARGET_CC)" SKIP_STRIP=y
 # we don't package EFI Boot Guard/libebgenv
 SWUPDATE_MAKE_ENV += HAVE_LIBEBGENV=n
 
-# swupdate bundles its own version of mongoose (version 6.16)
+# swupdate bundles its own version of mongoose (version 7.24)
 
 ifeq ($(BR2_PACKAGE_E2FSPROGS),y)
 SWUPDATE_DEPENDENCIES += e2fsprogs
@@ -80,6 +81,13 @@ SWUPDATE_DEPENDENCIES += libgpgme
 SWUPDATE_MAKE_ENV += HAVE_GPGME=y
 else
 SWUPDATE_MAKE_ENV += HAVE_GPGME=n
+endif
+
+ifeq ($(BR2_PACKAGE_LIBSELINUX),y)
+SWUPDATE_DEPENDENCIES += libselinux
+SWUPDATE_MAKE_ENV += HAVE_LIBSELINUX=y
+else
+SWUPDATE_MAKE_ENV += HAVE_LIBSELINUX=n
 endif
 
 ifeq ($(BR2_PACKAGE_LIBURIPARSER),y)
