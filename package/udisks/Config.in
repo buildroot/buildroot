@@ -4,13 +4,12 @@ config BR2_PACKAGE_UDISKS
 	depends on BR2_PACKAGE_HAS_UDEV
 	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_7 # polkit -> C++17
 	depends on BR2_TOOLCHAIN_HAS_THREADS # polkit
-	depends on BR2_USE_WCHAR # dbus-glib -> glib2
+	depends on BR2_USE_WCHAR # libglib2
 	depends on BR2_TOOLCHAIN_HAS_SYNC_4 # libblockdev -> cryptsetup -> json-c
 	depends on !BR2_STATIC_LIBS # polkit -> duktape
 	depends on !BR2_OPTIMIZE_FAST # polkit -> duktape
-	depends on BR2_USE_MMU # dbus, dbus-glib, libblockdev, polkit, util-linux libmount
+	depends on BR2_USE_MMU # dbus, libblockdev, libglib2, polkit, util-linux libmount
 	select BR2_PACKAGE_DBUS
-	select BR2_PACKAGE_DBUS_GLIB
 	select BR2_PACKAGE_LIBATASMART
 	select BR2_PACKAGE_LIBBLOCKDEV
 	select BR2_PACKAGE_LIBBLOCKDEV_CRYPTO
@@ -20,6 +19,7 @@ config BR2_PACKAGE_UDISKS
 	select BR2_PACKAGE_LIBBLOCKDEV_NVME
 	select BR2_PACKAGE_LIBBLOCKDEV_PART
 	select BR2_PACKAGE_LIBBLOCKDEV_SWAP
+	select BR2_PACKAGE_LIBGLIB2
 	select BR2_PACKAGE_LIBGUDEV
 	select BR2_PACKAGE_PARTED
 	select BR2_PACKAGE_POLKIT

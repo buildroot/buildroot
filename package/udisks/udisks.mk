@@ -15,9 +15,9 @@ UDISKS_INSTALL_STAGING = YES
 UDISKS_DEPENDENCIES = \
 	host-pkgconf \
 	dbus \
-	dbus-glib \
 	libatasmart \
 	libblockdev \
+	libglib2 \
 	libgudev \
 	parted \
 	polkit \
