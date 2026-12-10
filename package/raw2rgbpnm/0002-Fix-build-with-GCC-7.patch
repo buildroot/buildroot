@@ -1,0 +1,94 @@
+From 6f0e6f460b63fcec17ec45eed34c3690f90f654a Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Sun, 6 Dec 2026 17:03:58 +0100
+Subject: [PATCH] Fix build with GCC < 7
+
+The fallthrough attribute is only supported since GCC 7, so older
+versions warn about an empty declaration, which breaks the build as
+werror is enabled by default:
+
+raw2rgbpnm.c:471:3: error: empty declaration [-Werror]
+   __attribute__((fallthrough));
+   ^~~~~~~~~~~~~
+
+Add a fallthrough macro, as done in the Linux kernel, that expands to
+the attribute when the compiler supports it and to a no-op statement
+otherwise. Compilers without the attribute don't warn about implicit
+fallthrough anyway.
+
+Assisted-By: Claude Opus 5.5
+Upstream: https://lore.kernel.org/linux-media/20261206160819.479904-1-giulio.benetti@benettiengineering.com/
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ raw2rgbpnm.c |  8 ++++----
+ utils.h      | 16 ++++++++++++++++
+ 2 files changed, 20 insertions(+), 4 deletions(-)
+
+diff --git a/raw2rgbpnm.c b/raw2rgbpnm.c
+index fcff6a0..c0cede1 100644
+--- a/raw2rgbpnm.c
++++ b/raw2rgbpnm.c
+@@ -469,7 +469,7 @@ static void raw_to_rgb(const struct format_info *info,
+ 
+ 	case V4L2_PIX_FMT_NV21:
+ 		color_pos = 0;
+-		__attribute__((fallthrough));
++		fallthrough;
+ 	case V4L2_PIX_FMT_NV12:
+ 		src_luma = src;
+ 		src_chroma = &src[src_width * src_height];
+@@ -683,7 +683,7 @@ static void raw_to_rgb(const struct format_info *info,
+ 	case V4L2_PIX_FMT_SRGGB10:
+ 		if (raw_layout_to_grbg(info, src, src_width, src_height, src_stride))
+ 			error("Can't convert RAW layout to GRBG");
+-		__attribute__((fallthrough));
++		fallthrough;
+ 	case V4L2_PIX_FMT_SGRBG16:
+ 	case V4L2_PIX_FMT_SGRBG14:
+ 	case V4L2_PIX_FMT_SGRBG12:
+@@ -727,7 +727,7 @@ static void raw_to_rgb(const struct format_info *info,
+ 	case V4L2_PIX_FMT_SRGGB8:
+ 		if (raw_layout_to_grbg(info, src, src_width, src_height, src_stride))
+ 			error("Can't convert RAW layout to GRBG");
+-		__attribute__((fallthrough));
++		fallthrough;
+ 	case V4L2_PIX_FMT_SGRBG8:
+ 		buf = malloc(src_width * src_height * 3);
+ 		if (buf==NULL) error("out of memory");
+@@ -795,7 +795,7 @@ static void raw_to_rgb(const struct format_info *info,
+ 
+ 	case V4L2_PIX_FMT_BGR24:
+ 		swaprb = !swaprb;
+-		__attribute__((fallthrough));
++		fallthrough;
+ 	case V4L2_PIX_FMT_RGB24:
+ 		for (src_y = 0, dst_y = 0; dst_y < src_height; src_y++, dst_y++) {
+ 			for (src_x = 0, dst_x = 0; dst_x < src_width; ) {
+diff --git a/utils.h b/utils.h
+index 281b520..b32fc44 100644
+--- a/utils.h
++++ b/utils.h
+@@ -28,4 +28,20 @@
+ 
+ void error(const char *format, ...);
+ 
++/*
++ * Mark an explicit switch case fallthrough. The fallthrough attribute is
++ * only supported by GCC >= 7 and Clang >= 10, so fall back to a no-op
++ * statement with older compilers, which don't warn about implicit
++ * fallthrough anyway.
++ */
++#if defined(__has_attribute)
++#if __has_attribute(__fallthrough__)
++#define fallthrough	__attribute__((__fallthrough__))
++#endif
++#endif
++
++#ifndef fallthrough
++#define fallthrough	do {} while (0)
++#endif
++
+ #endif /* __UTILS_H__*/
+-- 
+2.47.3
+
