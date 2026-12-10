@@ -157,9 +157,21 @@ config BR2_PACKAGE_BOOST_GRAPH
 
 config BR2_PACKAGE_BOOST_GRAPH_PARALLEL
 	bool "boost-graph_parallel"
+	depends on BR2_USE_MMU # boost-mpi -> openmpi
+	depends on BR2_TOOLCHAIN_HAS_ATOMIC # boost-mpi -> openmpi
+	depends on BR2_TOOLCHAIN_HAS_THREADS_NPTL # boost-mpi -> openmpi
+	depends on !BR2_STATIC_LIBS # boost-mpi -> openmpi
+	depends on !BR2_sparc # boost-mpi -> openmpi
+	select BR2_PACKAGE_BOOST_MPI
 	help
 	  The PBGL graph interface and graph components are generic, in
 	  the same sense as the the Standard Template Library (STL).
+
+comment "boost-graph_parallel needs a toolchain w/ dynamic library, NPTL"
+	depends on BR2_USE_MMU
+	depends on BR2_TOOLCHAIN_HAS_ATOMIC
+	depends on !BR2_sparc
+	depends on BR2_STATIC_LIBS || !BR2_TOOLCHAIN_HAS_THREADS_NPTL
 
 config BR2_PACKAGE_BOOST_IOSTREAMS
 	bool "boost-iostreams"
@@ -258,9 +270,22 @@ comment "boost-math needs a toolchain w/ gcc >= 5.0"
 
 config BR2_PACKAGE_BOOST_MPI
 	bool "boost-mpi"
+	depends on BR2_USE_MMU # openmpi
+	depends on BR2_TOOLCHAIN_HAS_ATOMIC # openmpi
+	depends on BR2_TOOLCHAIN_HAS_THREADS_NPTL # openmpi
+	depends on !BR2_STATIC_LIBS # openmpi
+	depends on !BR2_sparc # openmpi
+	select BR2_PACKAGE_BOOST_SERIALIZATION
+	select BR2_PACKAGE_OPENMPI
 	help
 	  Message Passing Interface library, for use in
 	  distributed-memory parallel application programming.
+
+comment "boost-mpi needs a toolchain w/ dynamic library, NPTL"
+	depends on BR2_USE_MMU
+	depends on BR2_TOOLCHAIN_HAS_ATOMIC
+	depends on !BR2_sparc
+	depends on BR2_STATIC_LIBS || !BR2_TOOLCHAIN_HAS_THREADS_NPTL
 
 config BR2_PACKAGE_BOOST_NOWIDE
 	bool "boost-nowide"

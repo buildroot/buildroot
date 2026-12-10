@@ -27,6 +27,17 @@ ifeq ($(BR2_PACKAGE_BOOST_IOSTREAMS),y)
 BOOST_DEPENDENCIES += bzip2 zlib
 endif
 
+ifeq ($(BR2_PACKAGE_BOOST_MPI),y)
+BOOST_DEPENDENCIES += openmpi
+
+# The target MPI compiler wrappers cannot run on the build host.
+define BOOST_CONFIGURE_MPI
+	echo "using mpi : : <include>$(STAGING_DIR)/usr/include <library-path>$(STAGING_DIR)/usr/lib <find-shared-library>mpi <define>OMPI_SKIP_MPICXX=1 ;" >> $(@D)/user-config.jam
+endef
+
+BOOST_POST_CONFIGURE_HOOKS += BOOST_CONFIGURE_MPI
+endif
+
 ifeq ($(BR2_PACKAGE_BOOST_PYTHON),y)
 BOOST_FLAGS += \
 	--with-python-root=$(HOST_DIR) \
@@ -181,7 +192,10 @@ endef
 
 # These hooks will help us to detect missing select in Config.in
 # Indeed boost buildsystem can select a library even if the user has
-# disable it
+# disabled it
+# Pattern checked is libboost_<library_name>* to also match libraries that
+# install files with suffixes like "libboost_math_c99.so".
+# Special handling is done for graph to avoid matching graph_parallel.
 define BOOST_REMOVE_TARGET_LIBRARIES
 	rm -rf $(TARGET_DIR)/usr/lib/libboost_*
 endef
@@ -190,7 +204,7 @@ BOOST_PRE_INSTALL_TARGET_HOOKS += BOOST_REMOVE_TARGET_LIBRARIES
 
 define BOOST_CHECK_TARGET_LIBRARIES
 	@$(foreach disabled,$(BOOST_WITHOUT_FLAGS),\
-		! ls $(TARGET_DIR)/usr/lib/libboost_$(disabled)* 1>/dev/null 2>&1 || \
+		! ls $(TARGET_DIR)/usr/lib/libboost_$(disabled)$(if $(filter graph,$(disabled)),.,)* 1>/dev/null 2>&1 || \
 			! echo "libboost_$(disabled) shouldn't have been installed: missing select in boost/Config.in" || \
 			exit 1;)
 endef
