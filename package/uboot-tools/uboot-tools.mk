@@ -177,6 +177,7 @@ HOST_UBOOT_TOOLS_DEPENDENCIES += uboot
 ifeq ($(UBOOT_TOOLS_GENERATE_ENV_FILE),)
 UBOOT_TOOLS_GENERATE_ENV_FILE = $(@D)/boot-env-defaults.txt
 define HOST_UBOOT_TOOLS_GENERATE_ENV_DEFAULTS
+	cd $(@D); \
 	CROSS_COMPILE="$(TARGET_CROSS)" \
 		$(UBOOT_SRCDIR)/scripts/get_default_envs.sh \
 		$(UBOOT_SRCDIR) \
