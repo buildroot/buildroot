@@ -146,6 +146,14 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_PYTHON_ORJSON
+	bool "python-orjson has been removed"
+	select BR2_LEGACY
+	help
+	  python-orjson was removed due to unpatched critical security
+	  vulnerabilities. Migrate applications that use orjson to
+	  another JSON library.
+
 config BR2_PACKAGE_HOST_MFGTOOLS
 	bool "host mfgtools has been removed"
 	select BR2_LEGACY
