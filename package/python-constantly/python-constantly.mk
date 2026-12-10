@@ -11,5 +11,7 @@ PYTHON_CONSTANTLY_SETUP_TYPE = setuptools
 PYTHON_CONSTANTLY_LICENSE = MIT
 PYTHON_CONSTANTLY_LICENSE_FILES = LICENSE
 PYTHON_CONSTANTLY_DEPENDENCIES = host-python-versioneer
+# pyproject.toml pins versioneer[toml]==0.29.
+PYTHON_CONSTANTLY_BUILD_OPTS = --skip-dependency-check
 
 $(eval $(python-package))
