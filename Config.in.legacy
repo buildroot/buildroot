@@ -209,6 +209,14 @@ config BR2_PACKAGE_PYTHON_DBUS_NEXT
 
 ###############################################################################
 
+comment "Legacy options removed in 2027.02"
+
+config BR2_PACKAGE_DBUS_GLIB
+	bool "dbus-glib has been removed"
+	select BR2_LEGACY
+	help
+	  dbus-glib is deprecated since 2013 and has been removed.
+
 comment "Legacy options removed in 2026.11"
 
 config BR2_PACKAGE_PRBOOM
