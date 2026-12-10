@@ -1,0 +1,113 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Thu, 10 Dec 2026 15:30:35 +0100
+Subject: [PATCH] mongoose: fix build with glibc < 2.25
+
+Commit 073d8e46 ("mongoose: track digest auth nonces to prevent replay
+and fail closed") uses getrandom() from <sys/random.h>, which glibc
+only provides since version 2.25, so the build fails with older
+versions:
+
+  mongoose/mongoose_interface.c:20:24: fatal error: sys/random.h: No such file or directory
+
+Read /dev/urandom instead with glibc < 2.25. In both cases, retry on
+EINTR and short reads and keep failing if not enough random bytes can
+be read.
+
+Upstream: https://groups.google.com/g/swupdate/c/kCrZSqGeO-A/m/1hnzlmg5BwAJ
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+Assisted-by: Claude:claude-opus-5-5
+---
+ mongoose/mongoose_interface.c | 55 +++++++++++++++++++++++++++++++++--
+ 1 file changed, 53 insertions(+), 2 deletions(-)
+
+diff --git a/mongoose/mongoose_interface.c b/mongoose/mongoose_interface.c
+index a8f0ac2b..b54de0d1 100644
+--- a/mongoose/mongoose_interface.c
++++ b/mongoose/mongoose_interface.c
+@@ -17,7 +17,6 @@
+ #include <ctype.h>
+ #include <errno.h>
+ #include <time.h>
+-#include <sys/random.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -28,6 +27,22 @@
+ 
+ #include <getopt.h>
+ 
++/*
++ * getrandom() and <sys/random.h> are only available since glibc 2.25:
++ * read /dev/urandom with older versions.
++ */
++#if defined(__GLIBC__) && !defined(__UCLIBC__)
++#if !__GLIBC_PREREQ(2, 25)
++#define NO_GETRANDOM
++#endif
++#endif
++
++#ifdef NO_GETRANDOM
++#include <fcntl.h>
++#else
++#include <sys/random.h>
++#endif
++
+ #include <network_ipc.h>
+ #include <webserver_interface.h>
+ #include <parselib.h>
+@@ -244,6 +259,42 @@ static bool digest_nonce_expired(const struct digest_nonce *n, time_t now)
+ 	return now - n->issued >= NONCE_LIFETIME;
+ }
+ 
++/*
++ * Fill buf with random bytes from the kernel. Return 0 on success,
++ * -1 if not enough random bytes can be read.
++ */
++static int get_random_bytes(void *buf, size_t len)
++{
++	unsigned char *p = buf;
++	ssize_t n;
++#ifdef NO_GETRANDOM
++	int fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
++
++	if (fd < 0)
++		return -1;
++#endif
++
++	while (len > 0) {
++#ifdef NO_GETRANDOM
++		n = read(fd, p, len);
++#else
++		n = getrandom(p, len, 0);
++#endif
++		if (n < 0 && errno == EINTR)
++			continue;
++		if (n <= 0)
++			break;
++		p += n;
++		len -= (size_t)n;
++	}
++
++#ifdef NO_GETRANDOM
++	close(fd);
++#endif
++
++	return len == 0 ? 0 : -1;
++}
++
+ /*
+  * Create a new random nonce, reusing a free or expired slot,
+  * or the oldest one if the table is full.
+@@ -266,7 +317,7 @@ static const char *digest_nonce_new(void)
+ 			slot = n;
+ 	}
+ 
+-	if (getrandom(rnd, sizeof(rnd), 0) != (ssize_t)sizeof(rnd)) {
++	if (get_random_bytes(rnd, sizeof(rnd)) < 0) {
+ 		ERROR("Cannot generate nonce for digest authentication");
+ 		return NULL;
+ 	}
+-- 
+2.34.1
+
