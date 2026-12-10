@@ -1,0 +1,58 @@
+From 2a0acfeac7df4f0e4d19ef8f852b2bba20f84efb Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Sun, 6 Dec 2026 17:42:21 +0100
+Subject: [PATCH] Fix sign-compare warnings on 32-bit platforms
+
+On 32-bit platforms long and unsigned int have the same size, so
+comparing the long file_size with an unsigned int value triggers
+-Wsign-compare, which breaks the build as werror is enabled by default:
+
+raw2rgbpnm.c:173:36: error: comparison of integer expressions of different signedness: 'unsigned int' and 'long int' [-Werror=sign-compare]
+raw2rgbpnm.c:185:23: error: comparison of integer expressions of different signedness: 'long int' and 'unsigned int' [-Werror=sign-compare]
+
+Check the value returned by ftell() against UINT_MAX right after
+getting it, and store it in an unsigned int variable, so that the later
+comparisons are between unsigned values and the casts can be dropped.
+
+Assisted-By: Claude Opus 5.5
+Upstream: https://lore.kernel.org/linux-media/20261206164303.1570127-1-giulio.benetti@benettiengineering.com/
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ raw2rgbpnm.c | 13 +++++++------
+ 1 file changed, 7 insertions(+), 6 deletions(-)
+
+diff --git a/raw2rgbpnm.c b/raw2rgbpnm.c
+index 0c71be3..fcff6a0 100644
+--- a/raw2rgbpnm.c
++++ b/raw2rgbpnm.c
+@@ -159,8 +159,11 @@ static unsigned char *read_raw_data(char *filename, unsigned int *width,
+ 	if (!f) error("fopen failed");
+ 	int r = fseek(f, 0, SEEK_END);
+ 	if (r!=0) error("fseek");
+-	long file_size = ftell(f);
+-	if (file_size==-1) error("ftell");
++	long size = ftell(f);
++	if (size==-1) error("ftell");
++	if ((unsigned long)size > UINT_MAX)
++		error("too large file");
++	unsigned int file_size = size;
+ 	r = fseek(f, 0, SEEK_SET);
+ 	if (r!=0) error("fseek");
+ 
+@@ -182,11 +185,9 @@ static unsigned char *read_raw_data(char *filename, unsigned int *width,
+ 	if (!line_length || UINT_MAX / line_length < *height ||
+ 	    line_length < *width * bpp / 8)
+ 		error("stride %u is bad", line_length);
+-	if (file_size > UINT_MAX)
+-		error("too large file");
+-	if ((unsigned int)file_size < line_length * *height)
++	if (file_size < line_length * *height)
+ 		error("out of input data");
+-	if ((unsigned int)file_size > line_length * *height)
++	if (file_size > line_length * *height)
+ 		printf("warning: too large image file\n");
+ 	if (file_size % *height == 0) {
+ 		padding = file_size / *height - line_length;
+-- 
+2.47.3
+
