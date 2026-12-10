@@ -74,9 +74,9 @@ ifeq ($(BR2_PACKAGE_PPS_TOOLS),y)
 GPSD_DEPENDENCIES += pps-tools
 endif
 
-ifeq ($(BR2_PACKAGE_DBUS_GLIB),y)
+ifeq ($(BR2_PACKAGE_DBUS),y)
 GPSD_SCONS_OPTS += dbus_export=yes
-GPSD_DEPENDENCIES += dbus-glib
+GPSD_DEPENDENCIES += dbus
 endif
 
 # Protocol support
