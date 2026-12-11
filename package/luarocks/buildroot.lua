@@ -97,7 +97,7 @@ end
 local function get_external_dependencies (rockspec)
    local t = {}
    for k in pairs(rockspec.external_dependencies or {}) do
-      k = k:lower()
+      local k = k:lower()
       if fs.is_dir('package/' .. k) then
          t[#t+1] = k
       else
