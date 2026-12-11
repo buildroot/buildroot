@@ -4,13 +4,13 @@
 #
 ################################################################################
 
-CIVETWEB_VERSION = 1.16
-CIVETWEB_SITE = $(call github,civetweb,civetweb,v$(CIVETWEB_VERSION))
+CIVETWEB_VERSION = 3309a6cac05335aa4371a0c3750b42fbe05d3cb4
+CIVETWEB_SITE = $(call github,civetweb,civetweb,$(CIVETWEB_VERSION))
 CIVETWEB_LICENSE = MIT
 CIVETWEB_LICENSE_FILES = LICENSE.md
 CIVETWEB_CPE_ID_VALID = YES
 
-# 0002-Fix-heap-overflow-in-directory-URI-slash-redirection.patch
+# https://github.com/civetweb/civetweb/commit/76e222bcb77ba8452e5da4e82ae6cecd499c25e0
 CIVETWEB_IGNORE_CVES += CVE-2025-55763
 
 CIVETWEB_CONF_OPTS = TARGET_OS=LINUX WITH_IPV6=1 \
