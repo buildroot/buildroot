@@ -1,0 +1,32 @@
+From: Francois Perrad <francois.perrad@gadz.org>
+Date: Wed, 9 Sep 2026 19:03:27 +0200
+Subject: [PATCH] fixes compilation with Lua 5.5
+
+luaL_checkint & luaL_optint are unconditionally available in Lua 5.1 & 5.2.
+Starting with Lua 5.3, LUA_COMPAT_APIINTCAST is needed.
+
+LUA_COMPAT_APIINTCAST is implied by LUA_COMPAT_5_2 & LUA_COMPAT_5_3, which become useless.
+
+Upstream: https://github.com/wahern/lunix/pull/24
+Signed-off-by: Francois Perrad <francois.perrad.86@gmail.com>
+---
+ src/unix.c | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/lunix-rel-20220331/src/unix.c b/lunix-rel-20220331/src/unix.c
+index 2e0d77a..d5ced29 100644
+--- a/lunix-rel-20220331/src/unix.c
++++ b/lunix-rel-20220331/src/unix.c
+@@ -54,8 +54,7 @@
+ #include <poll.h>         /* struct pollfd poll(2) */
+ #include <regex.h>        /* REG_* regex_t regcomp(3) regerror(3) regexec(3) regfree(3) */
+ 
+-#define LUA_COMPAT_5_2 1
+-#define LUA_COMPAT_5_3 1
++#define LUA_COMPAT_APIINTCASTS
+ #include <lua.h>
+ #include <lualib.h>
+ #include <lauxlib.h>
+-- 
+2.43.0
+
