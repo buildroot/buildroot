@@ -1,0 +1,57 @@
+From: tobil4sk <tobil4sk@outlook.com>
+Date: Mon, 16 Mar 2026 15:24:15 +0000
+Subject: [PATCH] Update version checks for Lua 5.5
+
+note: lua-bit32 & lua-compat53 share the same repository https://github.com/lunarmodules/lua-compat-5.3,
+but they use each a specific rockspec which acts as a compilation recipe (in bit32, only lbitlib.c is compiled)
+
+Signed-off-by: Francois Perrad <francois.perrad.86@gmail.com>
+
+Upstream: https://github.com/lunarmodules/lua-compat-5.3/commit/9c6f75a88db1462ff655dc006588b25d3bc2a5be
+---
+ c-api/compat-5.3.h | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/lua-compat-5.3-0.10/c-api/compat-5.3.h b/lua-compat-5.3-0.10/c-api/compat-5.3.h
+index 4f8e58e..64b3a8a 100644
+--- a/lua-compat-5.3-0.10/c-api/compat-5.3.h
++++ b/lua-compat-5.3-0.10/c-api/compat-5.3.h
+@@ -398,12 +398,32 @@ COMPAT53_API void luaL_requiref (lua_State *L, const char *modname,
+ 
+ 
+ 
++/* declarations for Lua 5.5 */
++#if defined(LUA_VERSION_NUM) && LUA_VERSION_NUM >= 505
++
++/*
++** Internal assertions for in-house debugging
++*/
++#if defined LUAI_ASSERT
++#  undef NDEBUG
++#  include <assert.h>
++#  define lua_assert(c)           assert(c)
++#endif
++
++#if !defined(lua_assert)
++#  define lua_assert(c)           ((void)0)
++#endif
++
++#endif /* Lua 5.5 only */
++
++
++
+ /* other Lua versions */
+-#if !defined(LUA_VERSION_NUM) || LUA_VERSION_NUM < 501 || LUA_VERSION_NUM > 504
++#if !defined(LUA_VERSION_NUM) || LUA_VERSION_NUM < 501 || LUA_VERSION_NUM > 505
+ 
+-#  error "unsupported Lua version (i.e. not Lua 5.1, 5.2, 5.3, or 5.4)"
++#  error "unsupported Lua version (i.e. not Lua 5.1, 5.2, 5.3, 5.4, or 5.5)"
+ 
+-#endif /* other Lua versions except 5.1, 5.2, 5.3, and 5.4 */
++#endif /* other Lua versions except 5.1, 5.2, 5.3, 5.4, and 5.5 */
+ 
+ 
+ 
+-- 
+2.43.0
+
