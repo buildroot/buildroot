@@ -211,6 +211,13 @@ config BR2_PACKAGE_PYTHON_DBUS_NEXT
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_LUA_5_3
+	bool "Lua 5.3.x version removed"
+	select BR2_LEGACY
+	help
+	  The Lua 5.3.x version was removed.
+# Note: BR2_PACKAGE_LUA_5_3 is still referenced from package/lua/Config.in
+
 config BR2_PACKAGE_DBUS_GLIB
 	bool "dbus-glib has been removed"
 	select BR2_LEGACY

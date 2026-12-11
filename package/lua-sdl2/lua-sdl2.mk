@@ -12,8 +12,6 @@ LUA_SDL2_DEPENDENCIES = luainterpreter sdl2
 
 ifeq ($(BR2_PACKAGE_LUAJIT),y)
 LUA_SDL2_LUAVER = JIT
-else ifeq ($(BR2_PACKAGE_LUA_5_3),y)
-LUA_SDL2_LUAVER = 53
 else
 LUA_SDL2_LUAVER = 51
 endif
