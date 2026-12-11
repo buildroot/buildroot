@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBICAL_VERSION = 4.0.7
+LIBICAL_VERSION = 4.0.9
 LIBICAL_SITE = https://github.com/libical/libical/releases/download/v$(LIBICAL_VERSION)
 LIBICAL_INSTALL_STAGING = YES
 LIBICAL_LICENSE = MPL-2.0 or LGPL-2.1, BSD-3-Clause (icaldate), MIT-like (libicalvcal)
