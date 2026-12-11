@@ -1,0 +1,24 @@
+Add support of linenoise (replace readline)
+
+Upstream: http://lua-users.org/lists/lua-l/2010-03/msg00879.html
+Signed-off-by: Francois Perrad <francois.perrad@gadz.org>
+
+Index: b/src/lua.c
+===================================================================
+--- a/src/lua.c
++++ b/src/lua.c
+@@ -470,6 +470,14 @@ static int handle_luainit (lua_State *L) {
+ #define lua_saveline(line)	add_history(line)
+ #define lua_freeline(line)	free(line)
+ 
++#elif defined(LUA_USE_LINENOISE)
++
++#include <linenoise.h>
++#define lua_initreadline(L)	((void)L)
++#define lua_readline(buff,prompt)	((void)buff, linenoise(prompt))
++#define lua_saveline(line)	linenoiseHistoryAdd(line)
++#define lua_freeline(line)	free(line)
++
+ #else		/* }{ */
+ /* use dynamically loaded readline (or nothing) */
+ 

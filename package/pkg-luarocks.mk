@@ -23,6 +23,9 @@ HOST_LUAROCKS_CFLAGS = $(HOST_CFLAGS) -fPIC
 ifeq ($(BR2_PACKAGE_LUA_5_4),y)
 LUAROCKS_CFLAGS += -DLUA_COMPAT_5_3
 HOST_LUAROCKS_CFLAGS += -DLUA_COMPAT_5_3
+else ifeq ($(BR2_PACKAGE_LUA_5_5),y)
+LUAROCKS_CFLAGS += -DLUA_COMPAT_MATHLIB
+HOST_LUAROCKS_CFLAGS += -DLUA_COMPAT_MATHLIB
 endif
 
 ################################################################################

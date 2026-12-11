@@ -31,7 +31,7 @@ else
 LIBINPUT_CONF_OPTS += -Ddebug-gui=false
 endif
 
-ifeq ($(BR2_PACKAGE_LUA_5_4),y)
+ifeq ($(BR2_PACKAGE_LUA_5_4)$(BR2_PACKAGE_LUA_5_5),y)
 LIBINPUT_CONF_OPTS += -Dlua-plugins=enabled
 LIBINPUT_DEPENDENCIES += lua
 else

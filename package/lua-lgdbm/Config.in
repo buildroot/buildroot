@@ -2,7 +2,7 @@ config BR2_PACKAGE_LUA_LGDBM
 	bool "lua-lgdbm"
 	depends on BR2_USE_MMU  # gdbm
 	depends on BR2_USE_WCHAR  #gdbm
-	depends on BR2_PACKAGE_LUA_5_4
+	depends on BR2_PACKAGE_LUA_5_4 || BR2_PACKAGE_LUA_5_5
 	select BR2_PACKAGE_GDBM
 	help
 	  A database library for Lua using GDBM.
@@ -11,5 +11,5 @@ config BR2_PACKAGE_LUA_LGDBM
 
 comment "lua-lgdbm needs needs a toolchain with wchar, Lua >= 5.4"
 	depends on !BR2_USE_MMU
-	depends on !BR2_PACKAGE_LUA_5_4 \
+	depends on !(BR2_PACKAGE_LUA_5_4 || BR2_PACKAGE_LUA_5_5) \
 		|| !BR2_USE_WCHAR

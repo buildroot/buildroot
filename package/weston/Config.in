@@ -177,11 +177,11 @@ config BR2_PACKAGE_WESTON_SHELL_KIOSK
 config BR2_PACKAGE_WESTON_SHELL_LUA
 	bool "lua shell"
 	default y
-	depends on BR2_PACKAGE_LUA_5_4
+	depends on BR2_PACKAGE_LUA_5_4 || BR2_PACKAGE_LUA_5_5
 	select BR2_PACKAGE_WESTON_HAS_SHELL
 
 comment "lua shell needs a Lua >= 5.4"
-	depends on !BR2_PACKAGE_LUA_5_4
+	depends on !(BR2_PACKAGE_LUA_5_4 || BR2_PACKAGE_LUA_5_5)
 
 config BR2_PACKAGE_WESTON_SIMPLE_CLIENTS
 	bool "simple clients"
