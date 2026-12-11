@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBCPPCONNMAN_VERSION = 2.0.0
+LIBCPPCONNMAN_VERSION = 2.1.0
 LIBCPPCONNMAN_SITE = $(call github,amarula,libcppconnman,v$(LIBCPPCONNMAN_VERSION))
 LIBCPPCONNMAN_LICENSE = LGPL-2.1-or-later
 LIBCPPCONNMAN_LICENSE_FILES = LICENSE
