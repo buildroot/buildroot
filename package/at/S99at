@@ -7,8 +7,10 @@ umask 077
 
 start() {
 	# Since /var/spool can be linked to /tmp (tmpfs)
-	# /var/spool/cron/atjobs/.SEQ created could be not available
-	# Check if not exists otherwise create it
+	# /var/spool/cron/atjobs/.SEQ and /var/spool/cron/atspool
+	# created could be not available
+	# Check if not exists otherwise create them
+	mkdir -p /var/spool/cron/atspool
 	if [ ! -f /var/spool/cron/atjobs/.SEQ ]; then
 		mkdir -p /var/spool/cron/atjobs/
 		touch /var/spool/cron/atjobs/.SEQ
