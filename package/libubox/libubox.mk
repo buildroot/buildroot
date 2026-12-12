@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBUBOX_VERSION = ecddb31dc34d89be5c9dc4595a4c58070eb090e4
+LIBUBOX_VERSION = 859f7dc923ed3bc9c4f33f8acbd4487fcf1d0bf7
 LIBUBOX_SITE = https://git.openwrt.org/project/libubox.git
 LIBUBOX_SITE_METHOD = git
 LIBUBOX_LICENSE = ISC, BSD-3-Clause
