@@ -57,10 +57,16 @@ XSERVER_XORG_SERVER_CONF_OPTS = \
 
 ifeq ($(BR2_PACKAGE_SYSTEMD),y)
 XSERVER_XORG_SERVER_CONF_OPTS += \
-	--with-systemd-daemon \
-	--enable-systemd-logind
+	--with-systemd-daemon
 XSERVER_XORG_SERVER_DEPENDENCIES += \
 	systemd
+ifeq ($(BR2_PACKAGE_SYSTEMD_LOGIND),y)
+XSERVER_XORG_SERVER_CONF_OPTS += \
+	--enable-systemd-logind
+else
+XSERVER_XORG_SERVER_CONF_OPTS += \
+	--disable-systemd-logind
+endif
 else
 XSERVER_XORG_SERVER_CONF_OPTS += \
 	--without-systemd-daemon \
