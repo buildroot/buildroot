@@ -1,0 +1,13 @@
+$TTL 3600
+@	IN	SOA	ns.example.test. admin.example.test. (
+		2026121201	; serial
+		3600		; refresh
+		600		; retry
+		86400		; expire
+		3600 )		; minimum
+@	IN	NS	ns
+@	IN	MX	10 mail
+ns	IN	A	127.0.0.1
+www	IN	A	192.0.2.10
+mail	IN	AAAA	2001:db8::25
+info	IN	TXT	"Buildroot"
