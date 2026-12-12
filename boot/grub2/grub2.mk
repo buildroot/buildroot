@@ -10,7 +10,7 @@ GRUB2_SOURCE = grub-$(GRUB2_VERSION).tar.xz
 GRUB2_LICENSE = GPL-3.0+
 GRUB2_LICENSE_FILES = COPYING
 GRUB2_DEPENDENCIES = host-bison host-flex host-gawk host-grub2 \
-	$(BR2_PYTHON3_HOST_DEPENDENCY)
+	$(BR2_PYTHON3_HOST_DEPENDENCY) $(TARGET_NLS_DEPENDENCIES)
 HOST_GRUB2_DEPENDENCIES = host-bison host-flex host-gawk \
 	$(BR2_PYTHON3_HOST_DEPENDENCY)
 GRUB2_INSTALL_IMAGES = YES
@@ -159,7 +159,8 @@ define GRUB2_CONFIGURE_CMDS
 			ac_cv_lib_lzma_lzma_code=no \
 			--enable-device-mapper=no \
 			--enable-libzfs=no \
-			--disable-werror
+			--disable-werror \
+			$(if $(BR2_SYSTEM_ENABLE_NLS),--enable-nls,--disable-nls)
 	)
 endef
 
