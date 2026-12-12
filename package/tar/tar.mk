@@ -26,6 +26,7 @@ HOST_TAR_ADD_CCACHE_DEPENDENCY = NO
 # system is not Y2038 compliant. tar will support year2038 if the
 # system is compliant even with this option passed
 TAR_CONF_OPTS = \
+	DEFAULT_RMT_DIR=/usr/libexec \
 	--exec-prefix=/ \
 	--disable-year2038
 
