@@ -1,0 +1,62 @@
+From 4d4a92707e06d769ccd9293591f94278933984ad Mon Sep 17 00:00:00 2001
+From: ramin <lordrasmus@gmail.com>
+Date: Wed, 9 Dec 2026 23:13:24 +0100
+Subject: [PATCH] math.h: declare isinf, isinff and isinfl
+
+4eff1032b exported isinf, isinff and isinfl from libm, but <math.h>
+still declares only __isinf, __isinff and __isinfl.  A configure check
+that only links, like safeclib's, now finds isinfl, and the build then
+fails on the implicit declaration:
+
+https://autobuild.buildroot.org/results/cb3/cb3eafb317d4867b2213fb48ecb474fd558905e6
+
+Declare them under __USE_MISC like glibc, except isinf for C++11,
+where it conflicts with std::isinf.  finite stays undeclared: libm
+has no public symbol for it.
+
+Upstream: https://github.com/wbx-github/uclibc-ng/commit/4d4a92707e06d769ccd9293591f94278933984ad
+Signed-off-by: Ramin Moussavi <lordrasmus@gmail.com>
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ include/math.h                             |  2 ++
+ libc/sysdeps/linux/common/bits/mathcalls.h | 10 +++++-----
+ 2 files changed, 7 insertions(+), 5 deletions(-)
+
+diff --git a/include/math.h b/include/math.h
+index 39d0a9b51..5e9aeacda 100644
+--- a/include/math.h
++++ b/include/math.h
+@@ -100,7 +100,9 @@ __BEGIN_DECLS
+ #define __MATH_PRECNAME(name,r)  __CONCAT(name,r)
+ #define _Mdouble_BEGIN_NAMESPACE __BEGIN_NAMESPACE_STD
+ #define _Mdouble_END_NAMESPACE   __END_NAMESPACE_STD
++#define __MATH_DECLARING_DOUBLE
+ #include <bits/mathcalls.h>
++#undef __MATH_DECLARING_DOUBLE
+ #undef	_Mdouble_
+ #undef _Mdouble_BEGIN_NAMESPACE
+ #undef _Mdouble_END_NAMESPACE
+diff --git a/libc/sysdeps/linux/common/bits/mathcalls.h b/libc/sysdeps/linux/common/bits/mathcalls.h
+index 425a43983..15b668235 100644
+--- a/libc/sysdeps/linux/common/bits/mathcalls.h
++++ b/libc/sysdeps/linux/common/bits/mathcalls.h
+@@ -231,14 +231,14 @@ __MATHDECL_PRIV (int,finite,, (_Mdouble_ __value), (__const__))
+ _Mdouble_END_NAMESPACE
+ 
+ #ifdef __USE_MISC
+-#if 0
++/* isinf conflicts with C++11, isinff and isinfl do not.  */
++# if !defined __cplusplus || __cplusplus < 201103L \
++     || !defined __MATH_DECLARING_DOUBLE
+ /* Return 0 if VALUE is finite or NaN, +1 if it
+    is +Infinity, -1 if it is -Infinity.  */
+-__MATHDECL_PRIV (int,isinf,, (_Mdouble_ __value), (__const__))
++__MATHDECL_1 (int,isinf,, (_Mdouble_ __value)) __attribute__ ((__const__));
++# endif
+ 
+-/* Return nonzero if VALUE is finite and not NaN.  */
+-__MATHDECL_PRIV (int,finite,, (_Mdouble_ __value), (__const__))
+-#endif
+ /* Return the remainder of X/Y.  */
+ __MATHCALL (drem,, (_Mdouble_ __x, _Mdouble_ __y))
+ 
