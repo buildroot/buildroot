@@ -1,0 +1,12 @@
+print "runscript started"
+send "ping"
+expect {
+	"pong" goto matched
+	timeout 10 goto failed
+}
+failed:
+print "no answer"
+exit 1
+matched:
+print "got pong"
+exit 0
