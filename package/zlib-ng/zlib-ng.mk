@@ -20,8 +20,13 @@ ZLIB_NG_CONF_OPTS += \
 	-DZLIB_ENABLE_TESTS=OFF
 
 # Enable ACLE on ARM
+# Also pass the floating point ABI, otherwise zlib-ng adds
+# -mfloat-abi=softfp, that makes gcc use VFP instructions also on
+# soft-float CPUs that don't have a FPU
 ifeq ($(BR2_arm),y)
-ZLIB_NG_CONF_OPTS += -DWITH_ACLE=1
+ZLIB_NG_CONF_OPTS += \
+	-DWITH_ACLE=1 \
+	-DCMAKE_C_FLAGS="$(TARGET_CFLAGS) -mfloat-abi=$(call qstrip,$(BR2_GCC_TARGET_FLOAT_ABI))"
 endif
 
 ifeq ($(BR2_ARM_CPU_HAS_NEON)$(BR2_aarch64),y)
