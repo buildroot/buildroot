@@ -2,10 +2,16 @@ comment "rtl8821au needs a Linux kernel to be built"
 	depends on !BR2_s390x
 	depends on !BR2_LINUX_KERNEL
 
+comment "rtl8821au conflicts with rtl8812au"
+	depends on !BR2_s390x
+	depends on BR2_LINUX_KERNEL
+	depends on BR2_PACKAGE_RTL8812AU
+
 config BR2_PACKAGE_RTL8821AU
 	bool "rtl8821au"
 	depends on !BR2_s390x
 	depends on BR2_LINUX_KERNEL
+	depends on !BR2_PACKAGE_RTL8812AU # both provide 8812au.ko
 	help
 	  rtl8821au wifi driver
 
