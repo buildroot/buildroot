@@ -146,6 +146,12 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_NE10
+	bool "ne10 has been removed"
+	select BR2_LEGACY
+	help
+	  ne10 is unmaintained and has been removed
+
 config BR2_KERNEL_HEADERS_5_15
 	bool "kernel headers version 5.15.x are no longer supported"
 	select BR2_LEGACY
