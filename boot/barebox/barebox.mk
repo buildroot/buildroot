@@ -65,14 +65,10 @@ ifneq ($$(BR2_TARGET_$(1)_BAREBOXENV),y)
 $(1)_INSTALL_TARGET = NO
 endif
 
-ifeq ($$(NORMALIZED_ARCH),i386)
+# barebox uses the single name x86 for both 32-bit and 64-bit builds;
+# all the other architecture names match NORMALIZED_ARCH as-is.
+ifneq ($$(filter $$(NORMALIZED_ARCH),i386 x86_64),)
 $(1)_ARCH = x86
-else ifeq ($$(NORMALIZED_ARCH),x86_64)
-$(1)_ARCH = x86
-else ifeq ($$(NORMALIZED_ARCH),powerpc)
-$(1)_ARCH = ppc
-else ifeq ($$(NORMALIZED_ARCH),arm64)
-$(1)_ARCH = arm
 else
 $(1)_ARCH = $$(NORMALIZED_ARCH)
 endif
