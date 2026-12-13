@@ -144,6 +144,14 @@ endif
 
 ###############################################################################
 
+comment "Legacy options removed in  2025.02.22"
+
+config BR2_PACKAGE_NE10
+	bool "ne10 has been removed"
+	select BR2_LEGACY
+	help
+	  ne10 is unmaintained and has been removed
+
 comment "Legacy options removed in 2025.02.19"
 
 config BR2_PACKAGE_OLA
