@@ -10,8 +10,8 @@ PIDFILE="/var/run/$DAEMON.pid"
 start() {
 	printf "Starting %s: " "$DAEMON"
 
-	if ! grep -q debugfs /proc/mounts ; then
-		echo "FAIL : debugfs is missing"
+	if ! grep -q tracefs /proc/mounts ; then
+		echo "FAIL: tracefs is missing"
 		return 1
 	fi
 

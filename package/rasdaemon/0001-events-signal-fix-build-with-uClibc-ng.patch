@@ -1,0 +1,61 @@
+From 0a1bf833a26dc8d33be6d239b5facc976fabf450 Mon Sep 17 00:00:00 2001
+From: Bastien Curutchet <bastien.curutchet@bootlin.com>
+Date: Wed, 9 Dec 2026 11:58:56 +0100
+Subject: [PATCH] events: signal: fix build with uClibc-ng
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Build with uClibc toolchains fail with the following errors because the uClibc
+doesn't expose BUS_MCEERR_AR and BUS_MCEERR_AO in signal.h:
+  ../events/ras-signal-handler.c:74:10: error: ‘BUS_MCEERR_AR’ undeclared here (not in a function)
+     74 |         [BUS_MCEERR_AR] = "Hardware memory error consumed: action required",
+        |          ^~~~~~~~~~~~~
+  ../events/ras-signal-handler.c:74:10: error: array index in initializer not of integer type
+  ../events/ras-signal-handler.c:74:10: note: (near initialization for ‘signal_msg’)
+  ../events/ras-signal-handler.c:75:10: error: ‘BUS_MCEERR_AO’ undeclared here (not in a function)
+     75 |         [BUS_MCEERR_AO] = "Hardware memory error detected in process but not consumed: action optional",
+        |          ^~~~~~~~~~~~~
+  ../events/ras-signal-handler.c:75:10: error: array index in initializer not of integer type
+  ../events/ras-signal-handler.c:75:10: note: (near initialization for ‘signal_msg’)
+  ../events/ras-signal-handler.c:82:10: error: array index in initializer not of integer type
+     82 |         [BUS_MCEERR_AR] = "BUS_MCEERR_AR",
+        |          ^~~~~~~~~~~~~
+  ../events/ras-signal-handler.c:82:10: note: (near initialization for ‘errcode_str’)
+  ../events/ras-signal-handler.c:83:10: error: array index in initializer not of integer type
+     83 |         [BUS_MCEERR_AO] = "BUS_MCEERR_AO",
+        |          ^~~~~~~~~~~~~
+  ../events/ras-signal-handler.c:83:10: note: (near initialization for ‘errcode_str’)
+
+Define BUS_MCEERR_AR and BUS_MCEERR_AO when they aren't already defined
+by the C-library to fix this issue. It's safe to do this because these
+values come from the stable Linux UAPI header siginfo.h.
+
+Signed-off-by: Bastien Curutchet <bastien.curutchet@bootlin.com>
+Upstream: https://github.com/mchehab/rasdaemon/pull/285
+---
+ events/ras-signal-handler.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/events/ras-signal-handler.c b/events/ras-signal-handler.c
+index 5693bcf..7876e68 100644
+--- a/events/ras-signal-handler.c
++++ b/events/ras-signal-handler.c
+@@ -67,6 +67,14 @@ enum {
+ 	TRACE_SIGNAL_LOSE_INFO,
+ };
+ 
++#ifndef BUS_MCEERR_AR
++#define BUS_MCEERR_AR 4
++#endif
++
++#ifndef BUS_MCEERR_AO
++#define BUS_MCEERR_AO 5
++#endif
++
+ static char *signal_msg[] = {
+ 	[BUS_ADRALN] = "invalid address alignment",
+ 	[BUS_ADRERR] = "non-existent address",
+-- 
+2.56.1
+
