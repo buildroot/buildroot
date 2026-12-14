@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jay Berkenbilt <ejb@ql.org>
+Date: Sat, 15 Aug 2026 19:09:42 -0400
+Subject: [PATCH] Linearization: detect a nested compressed object (fixes
+ #1750)
+
+When the xref table reports that the object containing a compressed
+object is itself a compressed object, report an error instead of
+potentially going into infinite recursion. The correct fix is just to
+disallow nested compressed objects. No elaborate loop detection is
+required.
+
+[Backport: getLinearizationOffset() is declared in the public
+include/qpdf/QPDF.hh in 10.5.0, so add the require_type_1 parameter
+there; use the 10.5.0 switch-based code.]
+
+Upstream: https://github.com/qpdf/qpdf/commit/30284e6cbd9e7ae5d893c7e2cdac36741eded715
+Signed-off-by: Raphaël Mélotte <raphael.melotte@mind.be>
+---
+ include/qpdf/QPDF.hh          | 3 ++-
+ libqpdf/QPDF_linearization.cc | 9 +++++++--
+ 2 files changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/include/qpdf/QPDF.hh b/include/qpdf/QPDF.hh
+index 9926e87c..5698e3c6 100644
+--- a/include/qpdf/QPDF.hh
++++ b/include/qpdf/QPDF.hh
+@@ -1328,7 +1328,8 @@ class QPDF
+     void readHSharedObject(BitStream);
+     void readHGeneric(BitStream, HGeneric&);
+     qpdf_offset_t maxEnd(ObjUser const& ou);
+-    qpdf_offset_t getLinearizationOffset(QPDFObjGen const&);
++    qpdf_offset_t getLinearizationOffset(QPDFObjGen const&,
++                                         bool require_type_1 = false);
+     QPDFObjectHandle getUncompressedObject(
+ 	QPDFObjectHandle&, std::map<int, int> const& object_stream_data);
+     int lengthNextN(int first_object, int n,
+diff --git a/libqpdf/QPDF_linearization.cc b/libqpdf/QPDF_linearization.cc
+index 56e42f29..1f59b600 100644
+--- a/libqpdf/QPDF_linearization.cc
++++ b/libqpdf/QPDF_linearization.cc
+@@ -703,7 +703,7 @@ QPDF::maxEnd(ObjUser const& ou)
+ }
+ 
+ qpdf_offset_t
+-QPDF::getLinearizationOffset(QPDFObjGen const& og)
++QPDF::getLinearizationOffset(QPDFObjGen const& og, bool require_type_1)
+ {
+     QPDFXRefEntry entry = this->m->xref_table[og];
+     qpdf_offset_t result = 0;
+@@ -714,10 +714,15 @@ QPDF::getLinearizationOffset(QPDFObjGen const& og)
+ 	break;
+ 
+       case 2:
++	if (require_type_1)
++	{
++	    stopOnError("the object stream containing an object is"
++			" itself contained in an object stream");
++	}
+ 	// For compressed objects, return the offset of the object
+ 	// stream that contains them.
+ 	result = getLinearizationOffset(
+-            QPDFObjGen(entry.getObjStreamNumber(), 0));
++            QPDFObjGen(entry.getObjStreamNumber(), 0), true);
+ 	break;
+ 
+       default:
+-- 
+2.54.0
+
