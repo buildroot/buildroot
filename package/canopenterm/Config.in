@@ -1,6 +1,7 @@
 config BR2_PACKAGE_CANOPENTERM
 	bool "canopenterm"
 	depends on BR2_PACKAGE_SDL3_ARCH_SUPPORTS # sdl3
+	depends on !(BR2_i386 && !BR2_X86_CPU_HAS_SSE2) # pocketpy
 	depends on BR2_INSTALL_LIBSTDCPP # pocketpy
 	depends on BR2_PACKAGE_LUA
 	depends on BR2_TOOLCHAIN_HAS_THREADS # sdl3
@@ -22,6 +23,7 @@ config BR2_PACKAGE_CANOPENTERM
 
 comment "canopenterm needs a toolchain w/ C++, threads, wchar, dynamic library"
 	depends on BR2_PACKAGE_SDL3_ARCH_SUPPORTS
+	depends on !(BR2_i386 && !BR2_X86_CPU_HAS_SSE2)
 	depends on BR2_PACKAGE_LUA
 	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_HAS_THREADS \
 		|| !BR2_USE_WCHAR || BR2_STATIC_LIBS

@@ -4,10 +4,10 @@
 #
 ################################################################################
 
-POCKETPY_VERSION = 2.2.0
+POCKETPY_VERSION = 2.2.1
 POCKETPY_SITE = $(call github,pocketpy,pocketpy,v$(POCKETPY_VERSION))
-POCKETPY_LICENSE = MIT
-POCKETPY_LICENSE_FILES = LICENSE
+POCKETPY_LICENSE = MIT, BSD-2-Clause, SunPro
+POCKETPY_LICENSE_FILES = LICENSE 3rd/openlibm/LICENSE.txt
 POCKETPY_INSTALL_STAGING = YES
 
 POCKETPY_CONF_OPTS = -DPK_BUILD_SHARED_LIB=ON
