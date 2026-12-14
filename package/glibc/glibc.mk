@@ -7,7 +7,7 @@
 # Generate version string using:
 #   git describe --match 'glibc-*' --abbrev=40 origin/release/MAJOR.MINOR/master | cut -d '-' -f 2-
 # When updating the version, please also update localedef
-GLIBC_VERSION = 2.44-92-gc7f65355ebd788c705ef6dddd6030bab679f7791
+GLIBC_VERSION = 2.44-101-g30ff431b19ff87d122dcfab5b6f44fca7361f053
 GLIBC_SITE = https://gitlab.com/gnutools/glibc.git
 GLIBC_SITE_METHOD = git
 
@@ -66,6 +66,18 @@ GLIBC_IGNORE_CVES += CVE-2026-121758
 
 # Fixed by 2.44-87-g809fd7179d4391debd553459e58c414ef59a32c8
 GLIBC_IGNORE_CVES += CVE-2026-126765
+
+# Fixed by 2.44-93-g18d998ebe1af122188e5b08f6904f38a0d2ec217
+GLIBC_IGNORE_CVES += CVE-2026-124024
+
+# Fixed by 2.44-95-ga19add984c222ca8da3a788990126a05e358b97f
+GLIBC_IGNORE_CVES += CVE-2026-121757
+
+# Fixed by 2.44-97-g72f64a83d56c1cf5108b6d991d5750e00570944b
+GLIBC_IGNORE_CVES += CVE-2026-146838
+
+# Fixed by 2.44-98-gdbfe61f146a2360cae7c1a02f1b2df7cdb053269
+GLIBC_IGNORE_CVES += CVE-2026-136270
 
 # This CVE is considered as not being security issues by
 # upstream glibc:
