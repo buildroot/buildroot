@@ -31,12 +31,14 @@ TCL_AUTORECONF = YES
 TCL_CONF_OPTS = \
 	--disable-symbols \
 	--disable-langinfo \
-	--disable-framework
+	--disable-framework \
+	--with-system-libtommath
 
 HOST_TCL_CONF_OPTS = \
 	--disable-symbols \
 	--disable-langinfo \
-	--disable-framework
+	--disable-framework \
+	--with-system-libtommath
 
 # I haven't found a good way to force pkgs to not build
 # or configure without just removing the entire pkg directory.
@@ -92,9 +94,10 @@ TCL_DEPENDENCIES = $(if $(BR2_PACKAGE_SQLITE),sqlite) \
 	$(if $(BR2_PACKAGE_MARIADB),mariadb) \
 	$(if $(BR2_PACKAGE_POSTGRESQL),postgresql) \
 	host-tcl \
+	libtommath \
 	zlib
 
-HOST_TCL_DEPENDENCIES = host-zlib
+HOST_TCL_DEPENDENCIES = host-libtommath host-zlib
 
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))
