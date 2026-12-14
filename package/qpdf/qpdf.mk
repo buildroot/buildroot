@@ -12,6 +12,9 @@ QPDF_LICENSE_FILES = LICENSE.txt Artistic-2.0
 QPDF_CPE_ID_VALID = YES
 QPDF_DEPENDENCIES = host-pkgconf zlib jpeg
 
+# 0002-Bound-linearization-hint-counts-by-object-count.patch
+QPDF_IGNORE_CVES += CVE-2026-147285
+
 QPDF_CONF_OPTS = --with-random=/dev/urandom
 
 ifeq ($(BR2_USE_WCHAR),)

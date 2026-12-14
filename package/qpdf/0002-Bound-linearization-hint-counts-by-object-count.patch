@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jay Berkenbilt <ejb@ql.org>
+Date: Thu, 26 Nov 2026 16:51:02 -0500
+Subject: [PATCH] Bound linearization hint counts by object count (fixes
+ #1739)
+
+A zero-bit field in a hint table consumes nothing from the bit
+stream, so running out of bits doesn't stop a bogus count. With such
+fields, a huge nshared_total in the shared object hint table, or a
+huge per-page shared object count in the page offset hint table,
+made --check, --check-linearization, and --show-linearization
+exhaust memory. Reject either count if it exceeds the number of
+objects in the file. Each shared object group contains at least one
+object, and the groups are disjoint.
+
+Add test files for both cases and for a plausible count that runs
+past the end of the bit stream, which the new check doesn't catch.
+linearization-large-vector-alloc.pdf has a garbage nshared_total, so
+it now fails the new check instead of overflowing the bit stream.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+[Backport: use C++14 comparisons instead of std::cmp_greater,
+QPDFExc instead of damagedPDF() and QUtil::uint_to_string()
+instead of std::to_string(); drop the test and release notes changes.]
+
+Upstream: https://github.com/qpdf/qpdf/commit/1894bd5a3e12aafe1624d92b5eff9ad1ca6024ee
+CVE: CVE-2026-147285
+Signed-off-by: Raphaël Mélotte <raphael.melotte@mind.be>
+---
+ libqpdf/QPDF_linearization.cc | 31 +++++++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)
+
+diff --git a/libqpdf/QPDF_linearization.cc b/libqpdf/QPDF_linearization.cc
+index 1f59b600..f8e2154d 100644
+--- a/libqpdf/QPDF_linearization.cc
++++ b/libqpdf/QPDF_linearization.cc
+@@ -434,6 +434,24 @@ QPDF::readHPageOffset(BitStream h)
+     load_vector_int(h, nitems, entries,
+ 		    t.nbits_nshared_objects,
+ 		    &HPageOffsetEntry::nshared_objects);
++    // A zero-bit field consumes nothing from the bit stream, so the
++    // stream's size doesn't limit these counts. Each shared
++    // identifier names a shared object group, and the groups are
++    // disjoint sets of objects.
++    size_t nobjects = this->m->xref_table.size();
++    for (size_t i = 0; i < entries.size(); ++i)
++    {
++        if ((entries.at(i).nshared_objects > 0) &&
++            (toS(entries.at(i).nshared_objects) > nobjects))
++        {
++            throw QPDFExc(qpdf_e_damaged_pdf, this->m->file->getName(),
++                          "linearization hint table",
++                          this->m->file->getLastOffset(),
++                          "page " + QUtil::uint_to_string(i) +
++                          ": number of shared objects exceeds"
++                          " number of objects in file");
++        }
++    }
+     load_vector_vector(h, nitems, entries,
+ 		       &HPageOffsetEntry::nshared_objects,
+ 		       t.nbits_shared_identifier,
+@@ -466,6 +484,19 @@ QPDF::readHSharedObject(BitStream h)
+     QTC::TC("qpdf", "QPDF lin nshared_total > nshared_first_page",
+ 	    (t.nshared_total > t.nshared_first_page) ? 1 : 0);
+ 
++    // A zero-bit field consumes nothing from the bit stream, so the
++    // stream's size doesn't limit nshared_total. Each group contains
++    // at least one object, and the groups are disjoint.
++    if ((t.nshared_total > 0) &&
++        (toS(t.nshared_total) > this->m->xref_table.size()))
++    {
++        throw QPDFExc(qpdf_e_damaged_pdf, this->m->file->getName(),
++                      "linearization hint table",
++                      this->m->file->getLastOffset(),
++                      "number of shared object groups exceeds"
++                      " number of objects in file");
++    }
++
+     std::vector<HSharedObjectEntry>& entries = t.entries;
+     entries.clear();
+     int nitems = t.nshared_total;
+-- 
+2.54.0
+
