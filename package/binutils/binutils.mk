@@ -50,6 +50,7 @@ BINUTILS_CONF_OPTS = \
 	--enable-build-warnings=no \
 	--with-system-zlib \
 	--disable-gprofng \
+	--enable-deterministic-archives \
 	$(BINUTILS_DISABLE_GDB_CONF_OPTS) \
 	$(BINUTILS_EXTRA_CONFIG_OPTIONS) \
 	--without-zstd \
@@ -95,6 +96,7 @@ HOST_BINUTILS_CONF_OPTS = \
 	--without-debuginfod \
 	--enable-plugins \
 	--enable-lto \
+	--enable-deterministic-archives \
 	$(BINUTILS_DISABLE_GDB_CONF_OPTS) \
 	$(BINUTILS_EXTRA_CONFIG_OPTIONS) \
 	--without-zstd \
