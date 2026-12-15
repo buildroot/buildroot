@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-WILC_DRIVER_VERSION = 2fe5db970acc0c0df1cfd6a49087ee87dfdd01f8
+WILC_DRIVER_VERSION = 100206bb76ad8e40f7c46d3ed6e11f5fe1c54cbf
 WILC_DRIVER_SITE = $(call github,benetti-engineering,wilc3000-external-module,$(WILC_DRIVER_VERSION))
 
 WILC_DRIVER_LICENSE = GPL-2.0
