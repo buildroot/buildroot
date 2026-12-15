@@ -620,7 +620,7 @@ prepare-sdk: world
 				echo "$$FILE"; \
 			fi; \
 		done \
-	) | sed -e 's|^$(HOST_DIR)|.|g' > $(HOST_DIR)/share/buildroot/sdk-relocs
+	) | sed -e 's|^$(HOST_DIR)|.|g' | LC_ALL=C sort > $(HOST_DIR)/share/buildroot/sdk-relocs
 	echo $(HOST_DIR) > $(HOST_DIR)/share/buildroot/sdk-location
 
 BR2_SDK_PREFIX ?= $(GNU_TARGET_NAME)_sdk-buildroot
