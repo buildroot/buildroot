@@ -10,6 +10,8 @@ PYTHON_SHELLINGHAM_SITE = https://files.pythonhosted.org/packages/58/15/8b3609fd
 PYTHON_SHELLINGHAM_SETUP_TYPE = setuptools
 PYTHON_SHELLINGHAM_LICENSE = ISC
 PYTHON_SHELLINGHAM_LICENSE_FILES = LICENSE
+PYTHON_SHELLINGHAM_DEPENDENCIES = host-python-wheel
+HOST_PYTHON_SHELLINGHAM_DEPENDENCIES = host-python-wheel
 
 $(eval $(python-package))
 $(eval $(host-python-package))
