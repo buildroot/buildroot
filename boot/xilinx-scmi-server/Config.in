@@ -1,0 +1,19 @@
+menuconfig BR2_TARGET_XILINX_SCMI_SERVER
+	bool "xilinx-scmi-server"
+	depends on BR2_cortex_a78
+	help
+	  Download and extract xilinx-scmi-server package for use
+	  with arm-trusted-firmware when building for the xilinx
+	  versal2 platform.
+
+if BR2_TARGET_XILINX_SCMI_SERVER
+
+config BR2_TARGET_XILINX_SCMI_SERVER_VERSION
+	string "scmi-server version"
+	default "xilinx_v2026.2"
+	help
+	  Release version of Xilinx scmi-server.
+	  Must be xilinx_v2026.2 or newer.
+	  Should match arm-trusted-firmware version.
+
+endif # BR2_TARGET_XILINX_SCMI_SERVER
