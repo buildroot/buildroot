@@ -1,0 +1,24 @@
+config BR2_PACKAGE_PYTHON_MCP
+	bool "python-mcp"
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS # python-cryptography, python-jsonschema, python-pydantic
+	select BR2_PACKAGE_PYTHON_ANYIO # runtime
+	select BR2_PACKAGE_PYTHON_CRYPTOGRAPHY # runtime
+	select BR2_PACKAGE_PYTHON_DOTENV # runtime
+	select BR2_PACKAGE_PYTHON_HTTPX2 # runtime
+	select BR2_PACKAGE_PYTHON_JSONSCHEMA # runtime
+	select BR2_PACKAGE_PYTHON_MCP_TYPES # runtime
+	select BR2_PACKAGE_PYTHON_MULTIPART # runtime
+	select BR2_PACKAGE_PYTHON_OPENTELEMETRY_API # runtime
+	select BR2_PACKAGE_PYTHON_PYDANTIC # runtime
+	select BR2_PACKAGE_PYTHON_PYJWT # runtime
+	select BR2_PACKAGE_PYTHON_SSE_STARLETTE # runtime
+	select BR2_PACKAGE_PYTHON_STARLETTE # runtime
+	select BR2_PACKAGE_PYTHON_TYPER # runtime
+	select BR2_PACKAGE_PYTHON_TYPING_EXTENSIONS # runtime
+	select BR2_PACKAGE_PYTHON_TYPING_INSPECTION # runtime
+	select BR2_PACKAGE_PYTHON_UVICORN # runtime
+	help
+	  The official Python SDK and command-line tool for Model
+	  Context Protocol (MCP) clients and servers.
+
+	  https://github.com/modelcontextprotocol/python-sdk
