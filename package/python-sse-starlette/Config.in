@@ -1,0 +1,8 @@
+config BR2_PACKAGE_PYTHON_SSE_STARLETTE
+	bool "python-sse-starlette"
+	select BR2_PACKAGE_PYTHON_ANYIO # runtime
+	select BR2_PACKAGE_PYTHON_STARLETTE # runtime
+	help
+	  Server-Sent Events (SSE) support for Starlette.
+
+	  https://github.com/sysid/sse-starlette
