@@ -1,0 +1,9 @@
+config BR2_PACKAGE_PYTHON_MCP_TYPES
+	bool "python-mcp-types"
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS # python-pydantic -> python-pydantic-core
+	select BR2_PACKAGE_PYTHON_PYDANTIC # runtime
+	select BR2_PACKAGE_PYTHON_TYPING_EXTENSIONS # runtime
+	help
+	  Python types for Model Context Protocol (MCP) messages.
+
+	  https://github.com/modelcontextprotocol/python-sdk
