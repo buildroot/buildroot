@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-MPD_VERSION_MAJOR = 0.24
-MPD_VERSION = $(MPD_VERSION_MAJOR).20
+MPD_VERSION_MAJOR = 0.25
+MPD_VERSION = $(MPD_VERSION_MAJOR).2
 MPD_SOURCE = mpd-$(MPD_VERSION).tar.xz
 MPD_SITE = https://www.musicpd.org/download/mpd/$(MPD_VERSION_MAJOR)
 MPD_DEPENDENCIES = host-pkgconf fmt
@@ -177,13 +177,6 @@ MPD_DEPENDENCIES += libmpdclient
 MPD_CONF_OPTS += -Dlibmpdclient=enabled
 else
 MPD_CONF_OPTS += -Dlibmpdclient=disabled
-endif
-
-ifeq ($(BR2_PACKAGE_MPD_LIBMMS),y)
-MPD_DEPENDENCIES += libmms
-MPD_CONF_OPTS += -Dmms=enabled
-else
-MPD_CONF_OPTS += -Dmms=disabled
 endif
 
 ifeq ($(BR2_PACKAGE_MPD_LIBNFS),y)

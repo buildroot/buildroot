@@ -146,6 +146,12 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_MPD_LIBMMS
+	bool "MPD libmms plugin was removed"
+	select BR2_LEGACY
+	help
+	  The MMS plugin was removed in MPD version 0.25.
+
 config BR2_PACKAGE_NE10
 	bool "ne10 has been removed"
 	select BR2_LEGACY
