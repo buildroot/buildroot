@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-VIM_VERSION = 9.2.1509
+VIM_VERSION = 9.2.1536
 VIM_SITE = $(call github,vim,vim,v$(VIM_VERSION))
 VIM_DEPENDENCIES = ncurses $(TARGET_NLS_DEPENDENCIES)
 VIM_SUBDIR = src
