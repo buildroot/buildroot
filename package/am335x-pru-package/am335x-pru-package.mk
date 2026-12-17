@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-AM335X_PRU_PACKAGE_VERSION = 5f374ad57cc195f28bf5e585c3d446aba6ee7096
+AM335X_PRU_PACKAGE_VERSION = cc477fe01cabc1b31481760dd0bd11966b54081b
 AM335X_PRU_PACKAGE_SITE = https://github.com/beagleboard/am335x_pru_package
 AM335X_PRU_PACKAGE_SITE_METHOD = git
 AM335X_PRU_PACKAGE_LICENSE = BSD-3-Clause
