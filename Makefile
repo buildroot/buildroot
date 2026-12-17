@@ -92,9 +92,9 @@ all:
 .PHONY: all
 
 # Set and export the version string
-export BR2_VERSION := 2026.08.2
+export BR2_VERSION := 2026.08.3
 # Actual time the release is cut (for reproducible builds)
-BR2_VERSION_EPOCH = 1794940300
+BR2_VERSION_EPOCH = 1797494600
 
 # Save running make version since it's clobbered by the make package
 RUNNING_MAKE_VERSION := $(MAKE_VERSION)
