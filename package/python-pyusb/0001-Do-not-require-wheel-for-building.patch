@@ -1,0 +1,22 @@
+From 81b675f1f6d31ab4e86ed549e3523b7329cc31a3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Miro=20Hron=C4=8Dok?= <miro@hroncok.cz>
+Date: Mon, 4 Aug 2025 17:10:52 +0200
+Subject: [PATCH] Do not require wheel for building
+
+- current version of setuptools (70.1+) does not need wheel at all
+- older versions of setuptools would fetch wheel when building wheels (but not sdists)
+
+Upstream: https://github.com/pyusb/pyusb/commit/81b675f1f6d31ab4e86ed549e3523b7329cc31a3
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 508294e5..48647f2d 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,2 +1,2 @@
+ [build-system]
+-requires = ["setuptools>=30.3.0", "wheel", "setuptools_scm"]
++requires = ["setuptools>=30.3.0", "setuptools_scm"]
