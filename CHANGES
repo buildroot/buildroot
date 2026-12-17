@@ -1,3 +1,149 @@
+2025.02.21, released December 17, 2026
+
+	Important / security related fixes:
+
+	apache: CVE-2026-106023, CVE-2026-109163, CVE-2026-119618
+	balena-engine: CVE-2024-21626
+	clamav: CVE-2026-76411, CVE-2026-76414, CVE-2026-76415, CVE-2026-76416,
+	  CVE-2026-76417, CVE-2026-76421, CVE-2026-76422, CVE-2026-76430,
+	  CVE-2026-76515, CVE-2026-76516
+	cryptsetup: (no CVE assigned)
+	dpdk: CVE-2026-100236, CVE-2026-86561, CVE-2026-86562, CVE-2026-86563,
+	  CVE-2026-86565, CVE-2026-86566, CVE-2026-86567, CVE-2026-86845,
+	  CVE-2026-86846, CVE-2026-86847, CVE-2026-86848, CVE-2026-86849,
+	  CVE-2026-86856, CVE-2026-93683
+	dracut: (no CVE assigned)
+	exim: GCVE-25-2026-11-82-1
+	expat: CVE-2026-124317, CVE-2026-128241, CVE-2026-134703
+	glibc: CVE-2026-100290, CVE-2026-115819, CVE-2026-121758,
+	  CVE-2026-126765, CVE-2026-84243
+	gnutls: CVE-2026-127039, CVE-2026-127040, CVE-2026-127231
+	go: CVE-2026-97033, CVE-2026-97034, CVE-2026-97035, CVE-2026-97036,
+	  CVE-2026-97037, CVE-2026-97038, CVE-2026-97039, CVE-2026-97040,
+	  CVE-2026-97041, CVE-2026-97042, CVE-2026-97043, CVE-2026-97054
+	imagemagick: GHSA-4cmr-g39q-mh38, GHSA-4jg2-g974-7w79,
+	  GHSA-5545-xpgp-wj32, GHSA-58v3-cmwm-hj3w, GHSA-5c63-85hh-8vpj,
+	  GHSA-6r6f-x5h8-fw8h, GHSA-6rm4-qg7h-vvc4, GHSA-7pvc-jpr7-9wxq,
+	  GHSA-8c8r-vjh3-j578, GHSA-8gpx-685q-62m9, GHSA-8xm2-q8hq-m68q,
+	  GHSA-949m-6h6h-4gj2, GHSA-c8x7-2x5c-m4gv, GHSA-cf7p-m88c-h9jh,
+	  GHSA-cvrx-j29f-c5q9, GHSA-f3r8-89f9-mx43, GHSA-g3c3-wcx5-7qrw,
+	  GHSA-h5qr-j3rh-p38h, GHSA-j4x4-q2rm-qxjf, GHSA-mqmh-65w8-fgjp,
+	  GHSA-p5vf-jpj8-mmhm, GHSA-qw9c-mq27-w844, GHSA-rm4h-gcc3-55wx,
+	  GHSA-rqg8-7wq4-54hj, GHSA-v56x-r6p7-8v88, GHSA-vf87-6hhw-9hcj,
+	  GHSA-w85x-jcrh-64rr, GHSA-wp55-fj9p-xx9q
+	libblockdev: CVE-2026-111581
+	libkcapi: CVE-2026-71225, CVE-2026-71226, CVE-2026-71227
+	libmodsecurity: CVE-2026-103932, CVE-2026-104259, CVE-2026-104269,
+	  CVE-2026-61812, CVE-2026-61813, CVE-2026-73856, CVE-2026-73857,
+	  GHSA-2vqc-36qp-ccmw, GHSA-4j47-8qcr-jf59, GHSA-5m93-4h75-3p2w,
+	  GHSA-5pww-8rfg-9crf, GHSA-cxqf-vgrr-xxrv, GHSA-jx3r-phvx-2jmj,
+	  GHSA-qrch-pjfr-9g47, GHSA-vmg8-j66p-vgvw
+	libmspack: CVE-2026-110602
+	libopenssl: CVE-2026-107493, CVE-2026-107494, CVE-2026-107496,
+	  CVE-2026-120666, CVE-2026-121482, CVE-2026-124709, CVE-2026-35190,
+	  CVE-2026-84785, CVE-2026-84786, CVE-2026-88822, CVE-2026-88823,
+	  CVE-2026-95691, CVE-2026-95692
+	mongoose: CVE-2026-106024
+	nginx: CVE-2026-113425, CVE-2026-118899, CVE-2026-120967,
+	  CVE-2026-121810, CVE-2026-123007, CVE-2026-123633, CVE-2026-123634,
+	  CVE-2026-123640, CVE-2026-125283
+	nodejs: CVE-2026-106071, CVE-2026-123828, CVE-2026-123829,
+	  CVE-2026-123862, CVE-2026-123863, CVE-2026-123864, CVE-2026-123865,
+	  CVE-2026-123866, CVE-2026-123867, CVE-2026-123868, CVE-2026-123871,
+	  CVE-2026-123872, CVE-2026-123873, CVE-2026-123874, CVE-2026-123875,
+	  CVE-2026-123877
+	openjdk: CVE-2026-114938
+	openssh: CVE-2026-73281, CVE-2026-73282, CVE-2026-73283
+	php: CVE-2026-115560, CVE-2026-126714, CVE-2026-127960,
+	  CVE-2026-128064, CVE-2026-128090, CVE-2026-129289, CVE-2026-129291,
+	  CVE-2026-129292, CVE-2026-129481, CVE-2026-129496, CVE-2026-129506,
+	  CVE-2026-129538, CVE-2026-15353, GHSA-3mg3-cr28-46gu,
+	  GHSA-4646-p932-gw34, GHSA-5j3f-64r7-f564, GHSA-658j-r8rw-q6mx,
+	  GHSA-68fq-fh7h-f8gr, GHSA-f6gg-rchx-xw8j, GHSA-fm2m-fjf5-v3cp,
+	  GHSA-g3vh-838c-65v7, GHSA-gr4f-wgx5-jpfv, GHSA-jm4m-qfqx-967m,
+	  GHSA-mmf9-xm3v-hg2x, GHSA-q23r-hr55-xmpg, GHSA-qc49-hpvq-g2w6
+	postgresql: CVE-2026-116303, CVE-2026-116304, CVE-2026-116306,
+	  CVE-2026-116307, CVE-2026-116308, CVE-2026-116309, CVE-2026-116310,
+	  CVE-2026-116311, CVE-2026-116312, CVE-2026-116314, CVE-2026-116315,
+	  CVE-2026-116316, CVE-2026-116317, CVE-2026-116319, CVE-2026-116320,
+	  CVE-2026-116321, CVE-2026-116323, CVE-2026-116325, CVE-2026-116326,
+	  CVE-2026-116327, CVE-2026-116328, CVE-2026-116330, CVE-2026-116331,
+	  CVE-2026-116332, CVE-2026-116333, CVE-2026-116335, CVE-2026-116336,
+	  CVE-2026-120139, CVE-2026-120141, CVE-2026-120142, CVE-2026-120143,
+	  CVE-2026-120145, CVE-2026-120146, CVE-2026-120147, CVE-2026-120148,
+	  CVE-2026-120149, CVE-2026-120150, CVE-2026-120151, CVE-2026-120152,
+	  CVE-2026-120153, CVE-2026-120154, CVE-2026-14661, CVE-2026-16237,
+	  CVE-2026-16240, CVE-2026-18447, CVE-2026-6460, CVE-2026-6467
+	python-bottle: (no CVE assigned)
+	python-pymysql: GHSA-m75w-33c4-7v8q
+	python-pyyaml: (no CVE assigned)
+	python-semver: CVE-2026-140095
+	python-setuptools: CVE-2026-59890, GHSA-h35f-9h28-mq5c
+	python-u-msgpack: (no CVE assigned)
+	qt5: CVE-2025-12385, CVE-2025-23050, CVE-2025-30348, CVE-2025-4211,
+	  CVE-2025-5455
+	qt5webengine: CVE-2024-10229, CVE-2024-10827, CVE-2024-11477,
+	  CVE-2024-12694, CVE-2024-55549, CVE-2025-0436, CVE-2025-0762,
+	  CVE-2025-0996, CVE-2025-0999, CVE-2025-1426, CVE-2025-1919,
+	  CVE-2025-2136, CVE-2025-24201, CVE-2025-24855, CVE-2025-2783,
+	  CVE-2025-3619
+	redis: (no CVE assigned)
+	ruby: CVE-2026-110264, CVE-2026-89078, CVE-2026-93577, CVE-2026-97229,
+	  GHSA-34m4-m9fh-gqp5, GHSA-3p8q-wmhx-vm2w, GHSA-7whj-cfh7-xgm4,
+	  GHSA-7x2q-68qv-6p8x, GHSA-87fm-7w84-j2px, GHSA-pvgc-g7gj-pv6h,
+	  GHSA-wpqw-5qxg-m68r
+	screen: (no CVE assigned)
+	tor: TROVE-2026-075
+	wireshark: CVE-2026-130434, CVE-2026-130436, CVE-2026-130437,
+	  CVE-2026-130438, CVE-2026-130439, CVE-2026-130440, CVE-2026-130441,
+	  CVE-2026-130442, CVE-2026-130443, CVE-2026-130444, CVE-2026-130445,
+	  CVE-2026-130446, CVE-2026-130447, CVE-2026-130448, CVE-2026-130449,
+	  CVE-2026-130450, CVE-2026-130451, CVE-2026-130453, CVE-2026-130454,
+	  CVE-2026-130455, CVE-2026-130456, CVE-2026-130457, CVE-2026-130458,
+	  CVE-2026-130459, CVE-2026-130460, CVE-2026-130461, CVE-2026-130462,
+	  CVE-2026-130463, CVE-2026-130464, CVE-2026-130465, CVE-2026-130466,
+	  CVE-2026-130468, CVE-2026-130469, wnpa-sec-2026-111,
+	  wnpa-sec-2026-112, wnpa-sec-2026-114, wnpa-sec-2026-115,
+	  wnpa-sec-2026-116, wnpa-sec-2026-117, wnpa-sec-2026-118,
+	  wnpa-sec-2026-119, wnpa-sec-2026-120, wnpa-sec-2026-121,
+	  wnpa-sec-2026-122, wnpa-sec-2026-123, wnpa-sec-2026-124,
+	  wnpa-sec-2026-125, wnpa-sec-2026-126, wnpa-sec-2026-127,
+	  wnpa-sec-2026-129, wnpa-sec-2026-130, wnpa-sec-2026-131,
+	  wnpa-sec-2026-132, wnpa-sec-2026-133, wnpa-sec-2026-134,
+	  wnpa-sec-2026-135, wnpa-sec-2026-136, wnpa-sec-2026-137,
+	  wnpa-sec-2026-138, wnpa-sec-2026-139, wnpa-sec-2026-140,
+	  wnpa-sec-2026-141, wnpa-sec-2026-142, wnpa-sec-2026-143,
+	  wnpa-sec-2026-144, wnpa-sec-2026-146, wnpa-sec-2026-147,
+	  wnpa-sec-2026-148, wnpa-sec-2026-149
+	woff2: (no CVE assigned)
+	xdg-dbus-proxy: GHSA-2cgv-pwcq-wvpq
+	zstd: CVE-2026-124851
+
+	Toolchain:
+
+	- glibc: bump to version 2.41-182
+	- linux-headers: bump to 5.10.275, 5.15.226, 6.1.193, 6.6.163, 6.12.119
+
+	Infrastructure updates/fixes:
+
+	- fix <pkg>_OVERRIDE_SRCDIR_RSYNC_EXCLUSIONS for host package
+	- fs/cpio: fix dracut generation
+
+	Updated defconfigs: beagleboneai64
+
+	Updated / fixed packages: am335x-pru-package, apache, balena-engine,
+	  bubblewrap, clamav, cryptsetup, dpdk, dracut, exim, expat, fakeroot,
+	  flutter-engine, glibc, gnutls, go, imagemagick, libblockdev, libcurl,
+	  libkcapi, libmodsecurity, libmspack, libnss, libopenssl, linux,
+	  linux-headers, mongoose, nftables, nginx, nodejs, openconnect,
+	  openjdk, openssh, php, postgresql, pru-software-support,
+	  python-bottle, python-certifi, python-pymysql, python-pyyaml,
+	  python-semver, python-setuptools, python-u-msgpack, qt5,
+	  qt5webengine, qt6, qt6multimedia, redis, rtl8188eu, ruby, screen,
+	  shellinabox, tor, tpm2-tools, uboot, uboot-tools, vim, wireshark,
+	  woff2, xdg-dbus-proxy, zstd
+
+
 2025.02.20, released November 17, 2026
 
 	Important / security related fixes:
