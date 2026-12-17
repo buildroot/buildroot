@@ -6,6 +6,8 @@ config BR2_PACKAGE_WIRESHARK
 	depends on BR2_USE_WCHAR # glib2
 	depends on BR2_TOOLCHAIN_HAS_THREADS # glib2
 	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_8 # C17, C++17
+	depends on BR2_HOST_GCC_AT_LEAST_8 # C17 (lemon)
 	select BR2_PACKAGE_C_ARES
 	select BR2_PACKAGE_LIBPCAP
 	select BR2_PACKAGE_LIBGCRYPT
@@ -21,33 +23,32 @@ config BR2_PACKAGE_WIRESHARK
 if BR2_PACKAGE_WIRESHARK
 
 config BR2_PACKAGE_WIRESHARK_GUI
-	bool "Qt5 GUI"
+	bool "Qt6 GUI"
 	default y
-	depends on BR2_INSTALL_LIBSTDCPP # qt5
-	depends on BR2_HOST_GCC_AT_LEAST_5 # qt5
-	depends on BR2_TOOLCHAIN_HAS_THREADS_NPTL # qt5
-	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_5 # qt5
-	depends on BR2_PACKAGE_HAS_UDEV # qt5 input
-	select BR2_PACKAGE_QT5
-	select BR2_PACKAGE_QT5BASE_FONTCONFIG # runtime
-	select BR2_PACKAGE_QT5BASE_PNG # runtime
-	select BR2_PACKAGE_QT5BASE_WIDGETS
-	select BR2_PACKAGE_QT5MULTIMEDIA
-	select BR2_PACKAGE_QT5SVG
-	select BR2_PACKAGE_QT5TOOLS
-	select BR2_PACKAGE_QT5TOOLS_LINGUIST_TOOLS
+	depends on BR2_PACKAGE_QT6
+	select BR2_PACKAGE_HOST_QT6TOOLS
+	select BR2_PACKAGE_HOST_QT6TOOLS_LINGUIST_TOOLS
+	select BR2_PACKAGE_QT6BASE
+	select BR2_PACKAGE_QT6BASE_CONCURRENT
+	select BR2_PACKAGE_QT6BASE_FONTCONFIG # runtime
+	select BR2_PACKAGE_QT6BASE_GUI
+	select BR2_PACKAGE_QT6BASE_NETWORK
+	select BR2_PACKAGE_QT6BASE_PNG # runtime
+	select BR2_PACKAGE_QT6BASE_PRINTSUPPORT
+	select BR2_PACKAGE_QT6BASE_WIDGETS
+	select BR2_PACKAGE_QT6MULTIMEDIA
+	select BR2_PACKAGE_QT6SVG
 	help
-	  Enable Qt5 GUI
+	  Enable Qt6 GUI
 
-comment "Qt5 GUI needs a udev /dev management and a toolchain w/ C++, NPTL, host gcc >= 5.0, gcc >= 5.0"
-	depends on !BR2_PACKAGE_HAS_UDEV || !BR2_INSTALL_LIBSTDCPP || \
-		!BR2_TOOLCHAIN_HAS_THREADS_NPTL || !BR2_TOOLCHAIN_GCC_AT_LEAST_5 || \
-		!BR2_HOST_GCC_AT_LEAST_5
+comment "Qt6 GUI needs Qt6"
+	depends on !BR2_PACKAGE_QT6
 
 endif # BR2_PACKAGE_WIRESHARK
 
-comment "wireshark needs a toolchain w/ wchar, threads, dynamic library, C++"
+comment "wireshark needs a toolchain w/ wchar, threads, dynamic library, C++, gcc >= 8, host gcc >= 8"
 	depends on BR2_PACKAGE_LIBGPG_ERROR_ARCH_SUPPORTS
 	depends on BR2_USE_MMU
 	depends on !BR2_USE_WCHAR || !BR2_TOOLCHAIN_HAS_THREADS || \
-		BR2_STATIC_LIBS || !BR2_INSTALL_LIBSTDCPP
+		BR2_STATIC_LIBS || !BR2_INSTALL_LIBSTDCPP || \
+		!BR2_TOOLCHAIN_GCC_AT_LEAST_8 || !BR2_HOST_GCC_AT_LEAST_8

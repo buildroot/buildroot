@@ -1,0 +1,103 @@
+From 8e09b2ae46c75a43578be85cbf18535e50562ec8 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Thu, 10 Dec 2026 19:03:40 +0100
+Subject: [PATCH] asn1: Check the ldexp() result instead of using <fenv.h>
+
+Commit 05940086 ("asn1: Use errno and expert items instead of
+DISSECTOR_ASSERT for get real") added an unconditional include of
+<fenv.h> to check for overflow and underflow in asn1_get_real().
+<fenv.h> is not available on every C library: for example uClibc-ng
+doesn't provide it on ARM, so the build fails with:
+
+  epan/asn1.c:20:10: fatal error: fenv.h: No such file or directory
+
+S * N is always finite, so ldexp() overflows to +/-HUGE_VAL and
+underflows completely to (signed) zero. Checking the result therefore
+detects the same overflows and complete underflows as the floating
+point exception flags, is cheaper, and doesn't depend on errno, which
+ldexp() sets on some C libraries and not on others.
+
+The only behaviour change is partial underflow: a non-zero subnormal
+result that is inexact used to be reported as ERANGE and is now
+accepted as a valid REAL, since the value is representable, just with
+reduced precision.
+
+So drop <fenv.h>, the STDC FENV_ACCESS pragma, the MSVC float_control
+and fenv_access pragmas and the errno check, and check the ldexp()
+result only.
+
+Suggested-by: Guy Harris <gharris@sonic.net>
+Assisted-by: Claude Fable 5.2
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Upstream: https://gitlab.com/wireshark/wireshark/-/commit/2b626f3b9087bfd6fb4c29fb1e8e6c3c3f2ebdab
+---
+ epan/asn1.c | 32 +++++---------------------------
+ 1 file changed, 5 insertions(+), 27 deletions(-)
+
+diff --git a/epan/asn1.c b/epan/asn1.c
+index a24b803..10e0610 100644
+--- a/epan/asn1.c
++++ b/epan/asn1.c
+@@ -17,7 +17,6 @@
+ #include <stdlib.h>
+ #include <math.h>
+ #include <errno.h>
+-#include <fenv.h>
+ 
+ #include <epan/packet.h>
+ #include <wsutil/pint.h>
+@@ -198,13 +197,6 @@ asn1_get_overflow(uint8_t first_octet, int S) {
+   }
+ }
+ 
+-#ifdef _MSC_VER
+-/* MSVC way of turning on floating point exceptions. */
+-#pragma float_control(precise, on, push)
+-#pragma float_control(except, on)
+-#pragma fenv_access(on)
+-#endif
+-
+ double asn1_get_real(const uint8_t *real_ptr, int len, int *err) {
+   uint8_t octet;
+   const uint8_t *p;
+@@ -348,24 +340,14 @@ double asn1_get_real(const uint8_t *real_ptr, int len, int *err) {
+       val = S * HUGE_VAL;
+       *err = ERANGE;
+     } else {
+-#ifndef _MSC_VER
+-      /* According to the C standard (7.6.1), #pragma STDC FENV_ACCESS ON can
+-       * appear at the start of a compound statement (i.e., here), and then
+-       * it is restored to its previous state. GCC doesn't support the pragma
+-       * and will warn about an unknown pragma. Luckily it doesn't need it
+-       * either, but some compilers might. */
+-      DIAG_OFF(unknown-pragmas)
+-      #pragma STDC FENV_ACCESS ON
+-#endif
+-      errno = 0;
+-      feclearexcept(FE_ALL_EXCEPT);
++      /* S * N is always finite, so ldexp() overflows to +/-HUGE_VAL and
++       * underflows completely to (signed) zero. Check the result rather
++       * than errno or the floating point exception flags: ldexp() may or
++       * may not set errno, and <fenv.h> isn't available everywhere. */
+       val = ldexp((double) S * N, exp);
+-      if (errno || fetestexcept(FE_OVERFLOW | FE_UNDERFLOW)) {
++      if (isinf(val) || (N != 0 && val == 0)) {
+         *err = ERANGE;
+       }
+-#ifndef _MSC_VER
+-      DIAG_ON(unknown-pragmas)
+-#endif
+     }
+   } else if (octet & 0x40) {  /* SpecialRealValue */
+     switch (octet & 0x3F) {
+@@ -398,10 +380,6 @@ double asn1_get_real(const uint8_t *real_ptr, int len, int *err) {
+   return val;
+ }
+ 
+-#ifdef _MSC_VER
+-#pragma float_control(pop)
+-#endif
+-
+ /*
+  * Editor modelines  -  https://www.wireshark.org/tools/modelines.html
+  *
