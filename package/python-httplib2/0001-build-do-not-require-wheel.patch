@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Thu, 17 Dec 2026 23:32:12 +0100
+Subject: [PATCH] build: do not require wheel
+
+setuptools >= 70.1 no longer needs the wheel package to build wheels,
+and older versions request it on their own through
+get_requires_for_build_wheel() when it is needed, so listing it in the
+build-system requirements is unnecessary.
+
+With wheel listed, builds without build isolation, e.g. by distributions
+such as Buildroot that provide the build dependencies themselves, fail
+unless wheel happens to be installed:
+
+  ERROR Unmet dependencies (checked against .../host/bin/python3):
+          wheel
+                  wanted: any
+                  found: not installed
+
+https://setuptools.pypa.io/en/latest/history.html#v70-1-0
+https://autobuild.buildroot.org/results/4d461ca181f6b27af46d723f386682c037d1a1e0
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream: https://github.com/httplib2/httplib2/pull/291
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 72ad3ea..bfba43c 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools >= 40.8.0", "wheel"]
++requires = ["setuptools >= 40.8.0"]
+ build-backend = "setuptools.build_meta"
+ 
+ [tool.black]
