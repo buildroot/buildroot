@@ -1,0 +1,74 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Fri, 18 Dec 2026 20:28:47 +0100
+Subject: [PATCH] table: add fallback reallocarray implementation
+
+reallocarray() is only available since glibc 2.26, so with older
+glibc versions linking nvme fails with:
+
+  table.c:(.text+0x5b0): undefined reference to `reallocarray'
+
+In case reallocarray is not available provide an open-coded version.
+
+The detection is done with -D_GNU_SOURCE, as the actual build, so
+that the fallback is not built when <stdlib.h> already declares
+reallocarray().
+
+This is a backport of upstream commits 8799bcfb99 ("table: add fallback
+reallocarray implemenation") and 820cf2ee09 ("meson: pass -D_GNU_SOURCE
+to reallocarray detection"), squashed and adapted to nvme-cli 2.17,
+where the config.h macros use the HAVE_ prefix.
+
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Upstream: https://github.com/linux-nvme/nvme-cli/commit/8799bcfb999456aefa063163dc2323ef191d9be1
+Upstream: https://github.com/linux-nvme/nvme-cli/commit/820cf2ee09bb223dae5bb62646a20d8cf286da6a
+---
+ meson.build  |  9 +++++++++
+ util/table.c | 14 ++++++++++++++
+ 2 files changed, 23 insertions(+)
+
+diff --git a/meson.build b/meson.build
+index be6fc43..5789cc7 100644
+--- a/meson.build
++++ b/meson.build
+@@ -191,6 +191,15 @@ conf.set(
+     description: 'Does struct tm have a tm_gmtoff field?'
+ )
+ 
++conf.set10(
++    'HAVE_REALLOCARRAY',
++    cc.has_function(
++       'reallocarray',
++       prefix : '#include <stdlib.h>',
++       args : '-D_GNU_SOURCE'),
++    description: 'Is reallocarray available',
++)
++
+ if cc.has_function_attribute('fallthrough')
+   conf.set('fallthrough', '__attribute__((__fallthrough__))')
+ else
+diff --git a/util/table.c b/util/table.c
+index 76366b9..9ca4221 100644
+--- a/util/table.c
++++ b/util/table.c
+@@ -22,6 +22,20 @@
+ 
+ #include "table.h"
+ 
++#if !HAVE_REALLOCARRAY
++#include <stdint.h>
++
++static void *reallocarray(void *ptr, size_t nmemb, size_t size)
++{
++	if (nmemb != 0 && size > SIZE_MAX / nmemb) {
++		errno = ENOMEM;
++		return NULL;
++	}
++
++	return realloc(ptr, nmemb * size);
++}
++#endif
++
+ static int table_get_value_width(struct value *v)
+ {
+ 	char buf[64];
