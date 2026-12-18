@@ -61,4 +61,12 @@ else
 PPPD_CONF_OPTS += --disable-systemd
 endif
 
+define PPPD_INSTALL_SCRIPTS
+	$(foreach s,pon poff plog, \
+		$(INSTALL) -D -m 0755 $(@D)/scripts/$(s) \
+			$(TARGET_DIR)/usr/bin/$(s)
+	)
+endef
+PPPD_POST_INSTALL_TARGET_HOOKS += PPPD_INSTALL_SCRIPTS
+
 $(eval $(autotools-package))
