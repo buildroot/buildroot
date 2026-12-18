@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Fri, 18 Dec 2026 08:37:08 +0100
+Subject: [PATCH] Do not require wheel in setup_requires
+
+setuptools >= 70.1 builds wheels without the wheel package, and
+pyproject.toml already requires setuptools >= 77, so listing wheel in
+setup_requires is not needed.
+
+With it, PEP 517 builds without build isolation, e.g. in Buildroot,
+fail unless wheel happens to be installed, as setuptools reports it
+through get_requires_for_build_wheel():
+
+  ERROR Unmet dependencies (checked against .../host/bin/python3):
+          wheel
+                  wanted: any
+                  found: not installed
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream: https://github.com/hughsie/python-uswid/pull/110
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ setup.py | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/setup.py b/setup.py
+index 0c40551..8c0b3fc 100755
+--- a/setup.py
++++ b/setup.py
+@@ -77,5 +77,4 @@ setup(
+             "__init__.pyi",
+         ]
+     },
+-    setup_requires=["wheel"],
+ )
