@@ -1,0 +1,151 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Fri, 18 Dec 2026 10:28:49 +0100
+Subject: [PATCH] src_classic: fix build with SWIG >= 4.5.0
+
+SWIG 4.5.0 removed the Python 2 compatibility macros from the generated
+code, so the build fails:
+
+  fitz_old.i.c:7315:16: error: implicit declaration of function 'PyString_FromString'; did you mean 'PyLong_FromString'? [-Wimplicit-function-declaration]
+  fitz_old.i.c:7601:28: error: implicit declaration of function 'PyInt_AsLong'; did you mean 'PyLong_AsLong'? [-Wimplicit-function-declaration]
+  fitz_old.i.c:9531:30: error: implicit declaration of function 'PyString_AsString' [-Wimplicit-function-declaration]
+
+Use the Python 3 functions these macros mapped to instead.
+
+Also, since SWIG 4.4.0, the %init code is placed in the module exec
+function of the multi-phase initialization, which returns an int, so
+returning NULL on error fails:
+
+  fitz_old.i.c:36486:12: error: returning 'void *' from a function with return type 'int' makes integer from pointer without a cast [-Wint-conversion]
+
+Return -1 there with SWIG >= 4.4.0.
+
+Upstream: N/A, the classic implementation is no longer part of releases since 1.24.2
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ src_classic/fitz_old.i       |  8 +++++++-
+ src_classic/helper-fields.i  | 14 +++++++-------
+ src_classic/helper-select.i  |  2 +-
+ src_classic/helper-xobject.i |  2 +-
+ 4 files changed, 16 insertions(+), 10 deletions(-)
+
+diff --git a/src_classic/fitz_old.i b/src_classic/fitz_old.i
+index 34f46f0..e0d49b0 100644
+--- a/src_classic/fitz_old.i
++++ b/src_classic/fitz_old.i
+@@ -203,7 +203,13 @@ static PyObject *JM_Exc_CurrentException;
+     if(!gctx)
+     {
+         PyErr_SetString(PyExc_RuntimeError, "Fatal error: cannot create global context.");
++        /* Since SWIG 4.4.0, %init code is part of the int-returning
++        Py_mod_exec slot function (multi-phase initialization). */
++        #if SWIG_VERSION >= 0x040400
++        return -1;
++        #else
+         return NULL;
++        #endif
+     }
+     fz_register_document_handlers(gctx);
+ 
+@@ -6790,7 +6796,7 @@ def get_oc_items(self) -> list:
+             fz_try(gctx) {
+                 pdf_page *page = pdf_page_from_fz_page(gctx, (fz_page *) $self);
+                 if (!page) goto finished;  // have no PDF
+-                int xref = (int) PyInt_AsLong(PyDict_GetItem(linkdict, dictkey_xref));
++                int xref = (int) PyLong_AsLong(PyDict_GetItem(linkdict, dictkey_xref));
+                 if (xref < 1) goto finished;  // invalid xref
+                 pdf_obj *annots = pdf_dict_get(gctx, page->obj, PDF_NAME(Annots));
+                 if (!annots) goto finished;  // have no annotations
+diff --git a/src_classic/helper-fields.i b/src_classic/helper-fields.i
+index 721dc34..e173acc 100644
+--- a/src_classic/helper-fields.i
++++ b/src_classic/helper-fields.i
+@@ -323,7 +323,7 @@ PyObject *JM_listbox_value(fz_context *ctx, pdf_annot *annot)
+     pdf_obj *annot_obj = pdf_annot_obj(ctx, annot);
+     pdf_obj *optarr = pdf_dict_get(ctx, annot_obj, PDF_NAME(V));
+     if (pdf_is_string(ctx, optarr))         // a single string
+-        return PyString_FromString(pdf_to_text_string(ctx, optarr));
++        return PyUnicode_FromString(pdf_to_text_string(ctx, optarr));
+ 
+     // value is an array (may have len 0)
+     n = pdf_array_len(ctx, optarr);
+@@ -609,7 +609,7 @@ void JM_set_widget_properties(fz_context *ctx, pdf_annot *annot, PyObject *Widge
+     Py_ssize_t i, n = 0;
+     int d;
+     PyObject *value = GETATTR("field_type");
+-    int field_type = (int) PyInt_AsLong(value);
++    int field_type = (int) PyLong_AsLong(value);
+     Py_DECREF(value);
+ 
+     // rectangle --------------------------------------------------------------
+@@ -642,7 +642,7 @@ void JM_set_widget_properties(fz_context *ctx, pdf_annot *annot, PyObject *Widge
+         dashes = pdf_new_array(ctx, pdf, n);
+         for (i = 0; i < n; i++) {
+             pdf_array_push_int(ctx, dashes,
+-                               (int64_t) PyInt_AsLong(PySequence_ITEM(value, i)));
++                               (int64_t) PyLong_AsLong(PySequence_ITEM(value, i)));
+         }
+         pdf_dict_putl_drop(ctx, annot_obj, dashes,
+                                 PDF_NAME(BS),
+@@ -670,7 +670,7 @@ void JM_set_widget_properties(fz_context *ctx, pdf_annot *annot, PyObject *Widge
+ 
+     // entry ignored - may be used later
+     /*
+-    int text_format = (int) PyInt_AsLong(GETATTR("text_format"));
++    int text_format = (int) PyLong_AsLong(GETATTR("text_format"));
+     */
+ 
+     // field label -----------------------------------------------------------
+@@ -701,14 +701,14 @@ void JM_set_widget_properties(fz_context *ctx, pdf_annot *annot, PyObject *Widge
+     if (field_type == PDF_WIDGET_TYPE_TEXT)
+     {
+         value = GETATTR("text_maxlen");
+-        int text_maxlen = (int) PyInt_AsLong(value);
++        int text_maxlen = (int) PyLong_AsLong(value);
+         if (text_maxlen) {
+             pdf_dict_put_int(ctx, annot_obj, PDF_NAME(MaxLen), text_maxlen);
+         }
+         Py_XDECREF(value);
+     }
+     value = GETATTR("field_display");
+-    d = (int) PyInt_AsLong(value);
++    d = (int) PyLong_AsLong(value);
+     Py_XDECREF(value);
+     pdf_field_set_display(ctx, annot_obj, d);
+ 
+@@ -748,7 +748,7 @@ void JM_set_widget_properties(fz_context *ctx, pdf_annot *annot, PyObject *Widge
+ 
+     // field flags ------------------------------------------------------------
+     value = GETATTR("field_flags");
+-    int field_flags = (int) PyInt_AsLong(value);
++    int field_flags = (int) PyLong_AsLong(value);
+     Py_XDECREF(value);
+     if (!PyErr_Occurred()) {
+         if (field_type == PDF_WIDGET_TYPE_COMBOBOX) {
+diff --git a/src_classic/helper-select.i b/src_classic/helper-select.i
+index 33400df..9fe52f0 100644
+--- a/src_classic/helper-select.i
++++ b/src_classic/helper-select.i
+@@ -232,7 +232,7 @@ void retainpages(fz_context *ctx, globals *glo, PyObject *liste)
+     Py_ssize_t page;
+     fz_try(ctx) {
+         for (page = 0; page < argc; page++) {
+-            i = (int) PyInt_AsLong(PySequence_ITEM(liste, page));
++            i = (int) PyLong_AsLong(PySequence_ITEM(liste, page));
+             if (i < 0 || i >= pagecount) {
+                 RAISEPY(ctx, MSG_BAD_PAGENO, PyExc_ValueError);
+             }
+diff --git a/src_classic/helper-xobject.i b/src_classic/helper-xobject.i
+index 7f9c9c9..be09f3d 100644
+--- a/src_classic/helper-xobject.i
++++ b/src_classic/helper-xobject.i
+@@ -137,7 +137,7 @@ static void show(const char* prefix, PyObject* obj)
+     }
+     PyObject* obj_repr = PyObject_Repr( obj);
+     PyObject* obj_repr_u = PyUnicode_AsEncodedString( obj_repr, "utf-8", "~E~");
+-    const char* obj_repr_s = PyString_AsString( obj_repr_u);
++    const char* obj_repr_s = PyBytes_AsString( obj_repr_u);
+     printf( "%s%s\n", prefix, obj_repr_s);
+     fflush(stdout);
+ }
