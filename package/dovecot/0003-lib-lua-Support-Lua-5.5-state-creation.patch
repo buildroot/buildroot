@@ -1,0 +1,55 @@
+From e74cf9d7092e5a8fdbacfdedcf5298e0a81e54a8 Mon Sep 17 00:00:00 2001
+From: Austin Horstman <khaneliman12@gmail.com>
+Date: Sat, 10 Oct 2026 16:12:49 -0500
+Subject: [PATCH] lib-lua: Support Lua 5.5 state creation
+
+Lua 5.5 adds a string-hash seed argument to lua_newstate(), so lib-lua
+no longer compiled with the two-argument call. Seed it from
+hash_iv and keep the old call for older Lua.
+
+Upstream: https://github.com/dovecot/core/commit/e74cf9d7092e5a8fdbacfdedcf5298e0a81e54a8
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ src/lib-lua/dlua-script.c | 5 +++++
+ src/lib-lua/test-lua.c    | 4 ++++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/src/lib-lua/dlua-script.c b/src/lib-lua/dlua-script.c
+index 2327c3ede61..503549f537a 100644
+--- a/src/lib-lua/dlua-script.c
++++ b/src/lib-lua/dlua-script.c
+@@ -4,6 +4,7 @@
+ #include "llist.h"
+ #include "array.h"
+ #include "istream.h"
++#include "hash.h"
+ #include "sha1.h"
+ #include "str.h"
+ #include "hex-binary.h"
+@@ -253,7 +254,11 @@ static struct dlua_script *dlua_create_script(const char *name,
+ 	/* lua API says that lua_newstate will return NULL only if it's out of
+ 	   memory. this cannot really happen with our allocator as it will
+ 	   call i_fatal_status anyways if it runs out of memory */
++#if LUA_VERSION_NUM >= 505
++	script->L = lua_newstate(dlua_alloc, script, (unsigned int)hash_iv);
++#else
+ 	script->L = lua_newstate(dlua_alloc, script);
++#endif
+ 	i_assert(script->L != NULL);
+ 	script->ref = 1;
+ 	lua_atpanic(script->L, dlua_atpanic);
+diff --git a/src/lib-lua/test-lua.c b/src/lib-lua/test-lua.c
+index bc929bbbdb9..241249ba0dc 100644
+--- a/src/lib-lua/test-lua.c
++++ b/src/lib-lua/test-lua.c
+@@ -211,6 +211,10 @@ static void test_lua(void)
+ 	if (error != NULL)
+ 		i_fatal("dlua_script_init failed: %s", error);
+ 
++	void *alloc_context;
++	(void)lua_getallocf(script->L, &alloc_context);
++	test_assert(alloc_context == script);
++
+ 	dlua_dovecot_register(script);
+ 
+ 	dlua_register(script, "test_assert", dlua_test_assert);
