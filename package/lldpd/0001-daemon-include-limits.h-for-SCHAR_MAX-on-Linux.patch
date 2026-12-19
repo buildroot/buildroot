@@ -1,0 +1,32 @@
+From 041e09075fa98cc0db1dbbcc8eea0bfd1d5fb301 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Fri, 18 Dec 2026 23:57:51 +0100
+Subject: [PATCH] daemon: include limits.h for SCHAR_MAX on Linux
+
+interfaces-linux.c uses SCHAR_MAX without including limits.h. It builds
+only because the bundled copy of linux/ethtool.h includes it. When the
+bundled kernel headers are removed to use the ones of the system, as
+Buildroot does, the build fails with recent ones, because linux/ethtool.h
+no longer includes limits.h there:
+
+  interfaces-linux.c:391:51: error: 'SCHAR_MAX' undeclared here (not in a function)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Upstream: https://github.com/lldpd/lldpd/commit/041e09075fa98cc0db1dbbcc8eea0bfd1d5fb301
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ src/daemon/interfaces-linux.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/daemon/interfaces-linux.c b/src/daemon/interfaces-linux.c
+index 6f744abc..e3f4d38c 100644
+--- a/src/daemon/interfaces-linux.c
++++ b/src/daemon/interfaces-linux.c
+@@ -21,6 +21,7 @@
+ #include <unistd.h>
+ #include <inttypes.h>
+ #include <errno.h>
++#include <limits.h>
+ #include <sys/ioctl.h>
+ #if defined(__clang__)
+ #  pragma clang diagnostic push
