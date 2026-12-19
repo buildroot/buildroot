@@ -19,6 +19,8 @@ Signed-off-by: Dario Binacchi <dario.binacchi@amarulasolutions.com>
 Signed-off-by: Francois Perrad <francois.perrad@gadz.org>
 [francois: upgrade to 3.065]
 Signed-off-by: Francois Perrad <francois.perrad@gadz.org>
+[francois: upgrade to 3.071]
+Signed-off-by: Francois Perrad <francois.perrad@gadz.org>
 ---
  makefile.linux | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
@@ -27,15 +29,15 @@ diff --git a/makefile.linux b/makefile.linux
 index 1e467ea..fad7059 100755
 --- a/makefile.linux
 +++ b/makefile.linux
-@@ -26,7 +26,7 @@ libficl.a: $(OBJECTS)
+@@ -38,7 +38,7 @@ libficl.a: $(OBJECTS)
  
  # === Console Test executable ===
  ficl: $(FICL_TEST_OBJ) ficl.h sysdep.h libficl.a
 -	$(CC) $(FICL_TEST_OBJ) -o ficl -L. -lficl -lm
 +	$(CC) $(LDFLAGS) $(FICL_TEST_OBJ) -o ficl -L. -lficl -lm
  
- # === Compile rules ===
- .SUFFIXES: .cxx .cc .c .o
+ ficl32test: $(F32TEST) libficl32test.a
+ 	$(CC) $(F32TEST) -o ficl32test -L. -lficl32test -lm
 -- 
 2.35.1
 
