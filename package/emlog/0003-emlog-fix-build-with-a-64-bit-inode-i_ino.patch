@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Fri, 18 Dec 2026 23:59:26 +0100
+Subject: [PATCH] emlog: fix build with a 64-bit inode->i_ino
+
+The i_ino field of struct inode is now a u64 on all architectures, so
+printing it with %ld fails to build:
+
+  emlog.c:216:16: error: format '%ld' expects argument of type 'long int', but argument 4 has type 'u64' {aka 'long long unsigned int'} [-Werror=format=]
+
+Print the inode numbers as u64, with a cast to support older kernels,
+where i_ino is an unsigned long. Store them as u64 too, otherwise they
+would be truncated on 32-bit architectures.
+
+Upstream: https://github.com/nicupavel/emlog/pull/18
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ emlog.c | 10 +++++-----
+ emlog.h |  2 +-
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/emlog.c b/emlog.c
+index b45c72d..a22d37d 100644
+--- a/emlog.c
++++ b/emlog.c
+@@ -148,7 +148,7 @@ static int create_einfo(const struct inode *inode, int minor,
+     emlog_info_list = einfo;
+ 
+     if (emlog_debug)
+-        pr_debug("allocating resources associated with inode %ld.\n", einfo->i_ino);
++        pr_debug("allocating resources associated with inode %llu.\n", einfo->i_ino);
+ 
+     /* pass the struct back */
+     *peinfo = einfo;
+@@ -177,7 +177,7 @@ static void free_einfo(struct emlog_info *einfo)
+     }
+ 
+     if (emlog_debug)
+-        pr_debug("freeing resources associated with inode %ld.\n", einfo->i_ino);
++        pr_debug("freeing resources associated with inode %llu.\n", einfo->i_ino);
+ 
+     vfree(einfo->data);
+ 
+@@ -213,7 +213,7 @@ static int emlog_open(struct inode *inode, struct file *file)
+     }
+ 
+     if (einfo == NULL) {
+-        pr_err("can not fetch einfo for inode %ld.\n", inode->i_ino);
++        pr_err("can not fetch einfo for inode %llu.\n", (u64)inode->i_ino);
+         return -EIO;
+     }
+ 
+@@ -234,7 +234,7 @@ static int emlog_release(struct inode *inode, struct file *file)
+ 
+     /* get the buffer info */
+     if ((einfo = get_einfo(inode)) == NULL) {
+-        pr_err("can not fetch einfo for inode %ld.\n", inode->i_ino);
++        pr_err("can not fetch einfo for inode %llu.\n", (u64)inode->i_ino);
+         retval = EIO; goto out;
+     }
+ 
+@@ -327,7 +327,7 @@ static ssize_t emlog_read(struct file *file, char __user *buffer,      /* The bu
+         pr_debug("\nLength: %zu\nOffset: %lld\n", length, *offset);
+     /* get the metadata about this emlog */
+     if ((einfo = get_einfo(file->f_path.dentry->d_inode)) == NULL) {
+-        pr_err("can not fetch einfo for inode %ld.\n", (long)(file->f_path.dentry->d_inode->i_ino));
++        pr_err("can not fetch einfo for inode %llu.\n", (u64)file->f_path.dentry->d_inode->i_ino);
+         return -EIO;
+     }
+ 
+diff --git a/emlog.h b/emlog.h
+index f67a4fd..97493f8 100644
+--- a/emlog.h
++++ b/emlog.h
+@@ -30,7 +30,7 @@
+ 
+ struct emlog_info {
+     wait_queue_head_t read_q;
+-    unsigned long i_ino;        /* Inode number of this emlog buffer */
++    u64 i_ino;                  /* Inode number of this emlog buffer */
+     dev_t i_rdev;               /* Device number of this emlog buffer */
+     char *data;                 /* The circular buffer data */
+     size_t size;                /* Size of the buffer pointed to by 'data' */
+-- 
+2.47.3
+
