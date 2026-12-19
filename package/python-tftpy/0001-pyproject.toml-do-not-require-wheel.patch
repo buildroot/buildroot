@@ -1,0 +1,39 @@
+From 9d001e346c3c03a3d6a9152d2af52179020d5fa9 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Sat, 19 Dec 2026 21:17:44 +0100
+Subject: [PATCH] pyproject.toml: do not require wheel
+
+setuptools.build_meta does not need wheel to be listed in the build
+requirements: setuptools < 70.1 adds it on its own through
+get_requires_for_build_wheel(), and newer versions ship their own
+bdist_wheel. Listing it makes the build fail in environments without
+wheel, e.g. "python -m build --no-isolation" in Buildroot:
+
+  ERROR Unmet dependencies (checked against .../host/bin/python3):
+          wheel
+                  wanted: any
+                  found: not installed
+
+See also https://setuptools.pypa.io/en/latest/build_meta.html.
+
+Upstream: https://github.com/msoulier/tftpy/pull/163
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index a4a274d..213ceea 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools>=61.0", "wheel"]
++requires = ["setuptools>=61.0"]
+ build-backend = "setuptools.build_meta"
+ 
+ [tool.setuptools.packages.find]
+-- 
+2.34.1
+
