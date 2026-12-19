@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Fri, 18 Dec 2026 23:57:51 +0100
+Subject: [PATCH] unix: use the bundled minizip crypt.h in tclZipfs.c
+
+tclZipfs.c includes "crypt.h" and expects to get the one of the bundled
+minizip, but the directory of minizip comes after CFLAGS in the include
+path. If CFLAGS points to a directory that holds the crypt.h of the
+system crypt library, for example the one of libxcrypt, that one is used
+instead and the build fails:
+
+  tclZipfs.c:3120:50: error: implicit declaration of function 'zencode' [-Wimplicit-function-declaration]
+  tclZipfs.c:4714:22: error: implicit declaration of function 'zdecode' [-Wimplicit-function-declaration]
+
+Search the minizip directory first.
+
+Upstream: https://core.tcl-lang.org/tcl/vinfo/afe6104d0ee26e08
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ unix/Makefile.in | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/unix/Makefile.in b/unix/Makefile.in
+index 53f7c28..3f9dcb8 100644
+--- a/unix/Makefile.in
++++ b/unix/Makefile.in
+@@ -1578,10 +1578,10 @@ tclZlib.o: $(GENERIC_DIR)/tclZlib.c
+ 	$(CC) -c $(CC_SWITCHES) $(ZLIB_INCLUDE) $(GENERIC_DIR)/tclZlib.c
+ 
+ tclZipfs.o: $(GENERIC_DIR)/tclZipfs.c
+-	$(CC) -c $(CC_SWITCHES) -D_GNU_SOURCE \
++	$(CC) -c -I$(ZLIB_DIR)/contrib/minizip $(CC_SWITCHES) -D_GNU_SOURCE \
+ 		-DCFG_RUNTIME_DLLFILE="\"$(TCL_LIB_FILE)\"" \
+ 		-DCFG_RUNTIME_LIBDIR="\"$(libdir)\"" \
+-		-I$(ZLIB_DIR) -I$(ZLIB_DIR)/contrib/minizip \
++		-I$(ZLIB_DIR) \
+ 		$(GENERIC_DIR)/tclZipfs.c
+ 
+ tclTest.o: $(GENERIC_DIR)/tclTest.c $(IOHDR) $(TCLREHDRS) tclUuid.h
+-- 
+2.47.3
+
