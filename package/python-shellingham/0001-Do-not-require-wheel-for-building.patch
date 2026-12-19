@@ -1,0 +1,28 @@
+From 333eba7476272c3b6aa9da07cc8e2d0ff3a0ccf6 Mon Sep 17 00:00:00 2001
+From: Andrea Ricchi <andrea.ricchi@amarulasolutions.com>
+Date: Sat, 19 Dec 2026 15:43:46 +0100
+Subject: [PATCH] Do not require wheel for building
+
+setuptools >= 70.1 builds wheels without the wheel package, and older
+versions request it themselves through get_requires_for_build_wheel().
+Listing it in the build-system requirements only makes builds without
+build isolation, as done by distributions, fail when wheel is not
+installed.
+
+Upstream: https://github.com/sarugaku/shellingham/pull/107
+Signed-off-by: Andrea Ricchi <andrea.ricchi@amarulasolutions.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index f195ab1..e18e76f 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools", "wheel"]
++requires = ["setuptools"]
+ 
+ [tool.black]
+ line-length = 79
