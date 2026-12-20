@@ -1,0 +1,37 @@
+From 6a1ab74c063812b76e23f4dd2e06030313b73d59 Mon Sep 17 00:00:00 2001
+From: alvin0319 <alvin7810@naver.com>
+Date: Wed, 7 Oct 2026 20:27:24 +0900
+Subject: [PATCH] PHP 8.6 compatibility
+
+Upstream: https://github.com/bukka/phpc/pull/6
+
+Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
+---
+ phpc/phpc.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/phpc/phpc.h b/phpc/phpc.h
+index 978902a..5d0bef1 100644
+--- a/phpc/phpc.h
++++ b/phpc/phpc.h
+@@ -992,7 +992,7 @@ typedef zend_resource * phpc_res_value_t;
+ 	PHPC_OBJ_STRUCT_MEMBER_LAST };
+ 
+ #define PHPC_OBJ_FROM_ZOBJ(_name, _object) \
+-	(PHPC_OBJ_STRUCT_NAME(_name) *)((char*)(_object) - XtOffsetOf(PHPC_OBJ_STRUCT_NAME(_name), std))
++	(PHPC_OBJ_STRUCT_NAME(_name) *)((char*)(_object) - offsetof(PHPC_OBJ_STRUCT_NAME(_name), std))
+ #define PHPC_OBJ_FROM_ZVAL(_name, _zv) \
+ 	PHPC_OBJ_FROM_ZOBJ(_name, Z_OBJ_P(_zv))
+ #if PHP_MAJOR_VERSION < 8
+@@ -1054,7 +1054,7 @@ typedef zend_resource * phpc_res_value_t;
+ 
+ /* handler setters */
+ #define PHPC_OBJ_SET_SPECIFIC_HANDLER_OFFSET(_handlers, _name) \
+-	(_handlers).offset = XtOffsetOf(PHPC_OBJ_STRUCT_NAME(_name), std)
++	(_handlers).offset = offsetof(PHPC_OBJ_STRUCT_NAME(_name), std)
+ #define PHPC_OBJ_SET_SPECIFIC_HANDLER_FREE(_handlers, _name) \
+ 	(_handlers).free_obj = PHPC_OBJ_GET_HANDLER_FCE(_name, free)
+ 
+-- 
+2.53.0
+
