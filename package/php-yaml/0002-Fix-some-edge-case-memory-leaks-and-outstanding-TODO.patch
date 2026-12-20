@@ -1,0 +1,147 @@
+From 0b61dfbd865748132d62976ef3a600077ef50500 Mon Sep 17 00:00:00 2001
+From: Rasmus Lerdorf <rasmus@php.net>
+Date: Sun, 5 Apr 2026 15:08:31 +0100
+Subject: [PATCH] Fix some edge-case memory leaks and outstanding TODOs (#103)
+
+* Fix some edge-case memory leaks and outstanding TODOs
+
+* get rid of the goto
+
+* Fix Windows CI and init retval
+
+Upstream: https://github.com/php/pecl-file_formats-yaml/commit/0b61dfbd865748132d62976ef3a600077ef50500
+
+Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
+---
+ .github/workflows/main.yml |  2 +-
+ emit.c                     | 11 ++++++++---
+ parse.c                    | 15 +++++++++------
+ yaml.c                     |  2 +-
+ 4 files changed, 19 insertions(+), 11 deletions(-)
+
+diff --git a/emit.c b/emit.c
+index ab7e46c..69b7f30 100644
+--- a/emit.c
++++ b/emit.c
+@@ -580,15 +580,14 @@ static int y_write_array(
+ 			/* emit key */
+ 			status = y_write_zval(state, &key_zval, NULL);
+ 			if (SUCCESS != status) {
+-				return FAILURE;
++				break;
+ 			}
+ 		}
+ 
+ 		status = y_write_zval(state, elm, NULL);
+ 
+-
+ 		if (SUCCESS != status) {
+-			return FAILURE;
++			break;
+ 		}
+ 	} ZEND_HASH_FOREACH_END();
+ 
+@@ -602,6 +601,10 @@ static int y_write_array(
+ 	}
+ #endif
+ 
++	if (FAILURE == status) {
++		return FAILURE;
++	}
++
+ 	if (Y_ARRAY_SEQUENCE == array_type) {
+ 		status = yaml_sequence_end_event_initialize(&event);
+ 	} else {
+@@ -747,6 +750,7 @@ y_write_object_callback (
+ 				" to contain a key named 'tag' with a string value",
+ 				clazz_name);
+ 		zend_string_release(str_key);
++		zval_ptr_dtor(&zret);
+ 		return FAILURE;
+ 	}
+ 	zend_string_release(str_key);
+@@ -758,6 +762,7 @@ y_write_object_callback (
+ 				" to contain a key named 'data'",
+ 				clazz_name);
+ 		zend_string_release(str_key);
++		zval_ptr_dtor(&zret);
+ 		return FAILURE;
+ 	}
+ 	zend_string_release(str_key);
+diff --git a/parse.c b/parse.c
+index 17f70ba..c504cb3 100644
+--- a/parse.c
++++ b/parse.c
+@@ -149,8 +149,7 @@ void php_yaml_read_all(parser_state_t *state, zend_long *ndocs, zval *retval)
+ 	}
+ 
+ 	if (Y_PARSER_FAILURE == code) {
+-		//TODO sdubois
+-		//zval_ptr_dtor(&retval);
++		zval_ptr_dtor(retval);
+ 		ZVAL_UNDEF(retval);
+ 	}
+ }
+@@ -165,6 +164,8 @@ void php_yaml_read_partial(
+ {
+ 	int code = Y_PARSER_CONTINUE;
+ 
++	ZVAL_UNDEF(retval);
++
+ 	while (Y_PARSER_CONTINUE == code) {
+ 
+ 		if (!NEXT_EVENT()) {
+@@ -201,8 +202,8 @@ void php_yaml_read_partial(
+ 	}
+ 
+ 	if (Y_PARSER_FAILURE == code) {
+-		//TODO sdubois
+ 		if (Z_TYPE_P(retval) != IS_UNDEF) {
++			zval_ptr_dtor(retval);
+ 			ZVAL_UNDEF(retval);
+ 		}
+ 	}
+@@ -401,6 +402,8 @@ void handle_mapping(parser_state_t *state, zval *retval)
+ 		get_next_element(state, &value);
+ 
+ 		if (Z_TYPE(value) == IS_UNDEF) {
++			zval_ptr_dtor(retval);
++			ZVAL_UNDEF(retval);
+ 			yaml_event_delete(&src_event);
+ 			yaml_event_delete(&key_event);
+ 			zval_ptr_dtor(&key);
+@@ -477,15 +480,15 @@ void handle_mapping(parser_state_t *state, zval *retval)
+ 	}
+ 
+ 	if (YAML_MAPPING_END_EVENT != state->event.type) {
+-		//TODO Sean-Der
++		zval_ptr_dtor(retval);
+ 		ZVAL_UNDEF(retval);
+ 	}
+ 
+-	if (NULL != retval && NULL != state->callbacks) {
++	if (Z_TYPE_P(retval) != IS_UNDEF && NULL != state->callbacks) {
+ 		/* apply callbacks to the collected node */
+ 		if (Y_FILTER_FAILURE == apply_filter(
+ 				retval, src_event, state->callbacks)) {
+-			//TODO Sean-Der
++			zval_ptr_dtor(retval);
+ 			ZVAL_UNDEF(retval);
+ 		}
+ 	}
+diff --git a/yaml.c b/yaml.c
+index a91d4f1..7fb0a02 100644
+--- a/yaml.c
++++ b/yaml.c
+@@ -528,7 +528,7 @@ PHP_FUNCTION(yaml_parse_url)
+ 
+ 	if (zndocs != NULL) {
+ 		/* copy document count to var user sent in */
+-		zval_dtor(zndocs);
++		zval_ptr_dtor(zndocs);
+ 		ZVAL_LONG(zndocs, ndocs);
+ 	}
+ 
+-- 
+2.53.0
+
