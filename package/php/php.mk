@@ -4,14 +4,14 @@
 #
 ################################################################################
 
-PHP_VERSION = 8.5.14
+PHP_VERSION = 8.6.1
 PHP_SITE = https://www.php.net/distributions
 PHP_SOURCE = php-$(PHP_VERSION).tar.xz
 PHP_INSTALL_STAGING = YES
 PHP_INSTALL_STAGING_OPTS = INSTALL_ROOT=$(STAGING_DIR) install
 PHP_INSTALL_TARGET_OPTS = INSTALL_ROOT=$(TARGET_DIR) install
 PHP_DEPENDENCIES = host-pkgconf pcre2
-PHP_LICENSE = PHP-3.01
+PHP_LICENSE = BSD-3-Clause
 PHP_LICENSE_FILES = LICENSE
 PHP_CPE_ID_VENDOR = php
 
