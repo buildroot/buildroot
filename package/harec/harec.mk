@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-HAREC_VERSION = 0.26.0
+HAREC_VERSION = 0.26.3
 HAREC_SITE = https://git.sr.ht/~sircmpwn/harec/archive
 HAREC_SOURCE = $(HAREC_VERSION).tar.gz
 HAREC_LICENSE = GPL-3.0
