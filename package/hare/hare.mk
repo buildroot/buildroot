@@ -10,7 +10,7 @@ HARE_SOURCE = $(HARE_VERSION).tar.gz
 HARE_LICENSE = MPL-2.0
 HARE_LICENSE_FILES = COPYING
 
-HOST_HARE_DEPENDENCIES = host-harec host-qbe host-scdoc
+HOST_HARE_DEPENDENCIES = host-harec host-qbe host-scdoc toolchain
 
 ifeq ($(BR2_aarch64),y)
 HOST_HARE_TARGET_ARCH = AARCH64
