@@ -1,0 +1,31 @@
+From 1c8e32843a4949486a29a16557baaa47e9a6239a Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Mon, 21 Dec 2026 05:58:03 +0100
+Subject: [PATCH] build: Do not require wheel
+
+setuptools.build_meta doesn't need wheel listed: setuptools < 70.1
+requests it itself, newer versions build wheels without it. Listing it
+breaks builds without build isolation where wheel isn't installed,
+e.g. in Buildroot.
+
+Upstream: https://github.com/canopen-python/canopen/pull/695
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 98529bc..32a2ace 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools>=69", "wheel", "setuptools_scm>=8"]
++requires = ["setuptools>=69", "setuptools_scm>=8"]
+ build-backend = "setuptools.build_meta"
+ 
+ [project]
+-- 
+2.34.1
+
