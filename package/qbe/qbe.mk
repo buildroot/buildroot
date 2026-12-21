@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-QBE_VERSION = 1.2
+QBE_VERSION = 1.3
 QBE_SITE = https://c9x.me/compile/release
 QBE_SOURCE = qbe-$(QBE_VERSION).tar.xz
 QBE_LICENSE = MIT
