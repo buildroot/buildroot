@@ -7,7 +7,7 @@
 # Generate version string using:
 #   git describe --match 'glibc-*' --abbrev=40 origin/release/MAJOR.MINOR/master | cut -d '-' -f 2-
 # When updating the version, please also update localedef
-GLIBC_VERSION = 2.41-182-g43be9fab8ec71b445bc4889a2a66d9c5509d8582
+GLIBC_VERSION = 2.41-194-ge9c59a2443274c9745ec8fee847601ceba682b8d
 GLIBC_SITE = https://gitlab.com/gnutools/glibc.git
 GLIBC_SITE_METHOD = git
 
@@ -107,6 +107,22 @@ GLIBC_IGNORE_CVES += CVE-2026-121758
 
 # Fixed by glibc-2.41-180-g8ce0d03441c00092fb8388be62a9f0138d7ec86a
 GLIBC_IGNORE_CVES += CVE-2026-126765
+
+# Fixed by glibc-2.41-183-gcc68b2840b1db99ea520f8a59232d854eb4ba28e
+GLIBC_IGNORE_CVES += CVE-2026-121757
+
+# Fixed by glibc-2.41-186-gd9087f90b8422f76ce07aec025668fb15b3e519b
+# and glibc-2.41-187-ge54d25883d80ecd66515fbbaeb6d64cf215d08eb
+GLIBC_IGNORE_CVES += CVE-2026-136270
+
+# Fixed by glibc-2.41-188-ge54d25883d80ecd66515fbbaeb6d64cf215d08eb
+GLIBC_IGNORE_CVES += CVE-2026-145112
+
+# Fixed by glibc-2.41-193-gb79b2b10f115556533021a9aa31e8bf9752e0d30
+GLIBC_IGNORE_CVES += CVE-2026-148716
+
+# Fixed by glibc-2.41-194-ge9c59a2443274c9745ec8fee847601ceba682b8d
+GLIBC_IGNORE_CVES += CVE-2026-146837
 
 # glibc is part of the toolchain so disable the toolchain dependency
 GLIBC_ADD_TOOLCHAIN_DEPENDENCY = NO
