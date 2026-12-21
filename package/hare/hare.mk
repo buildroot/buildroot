@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-HARE_VERSION = 0.26.0.1
+HARE_VERSION = 0.26.3
 HARE_SITE = https://git.sr.ht/~sircmpwn/hare/archive
 HARE_SOURCE = $(HARE_VERSION).tar.gz
 HARE_LICENSE = MPL-2.0
