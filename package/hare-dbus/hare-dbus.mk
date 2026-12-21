@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-HARE_DBUS_VERSION = e9a89f8bc5ce783fa25f0eb67d7d8932db90bcc2
+HARE_DBUS_VERSION = c4bb7a9222be98ef8b31e24a3ac684a8e9e1582c
 HARE_DBUS_SITE_METHOD = git
 HARE_DBUS_SITE = https://git.sr.ht/~whynothugo/hare-dbus
 HARE_DBUS_LICENSE = MIT

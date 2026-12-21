@@ -1,0 +1,41 @@
+From 03af16e148779a67829759cb5583830a65efa75f Mon Sep 17 00:00:00 2001
+From: Francois Perrad <francois.perrad.86@gmail.com>
+Date: Fri, 11 Dec 2026 20:30:12 +0100
+Subject: [PATCH hare-dbus] fix against hare 0.26.3
+
+Upstream: https://lists.sr.ht/~whynothugo/public-inbox/patches/73057
+Signed-off-by: Francois Perrad <francois.perrad.86@gmail.com>
+---
+ dbus/blocking/connection.ha | 2 +-
+ ev/dbus/read.ha             | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/dbus/blocking/connection.ha b/dbus/blocking/connection.ha
+index 1e354d6..7e0e618 100644
+--- a/dbus/blocking/connection.ha
++++ b/dbus/blocking/connection.ha
+@@ -284,7 +284,7 @@ fn recvall(
+ 		if (c.fd_passing) {
+ 			const nfds = received_fds(&c.rmsg);
+ 			if (nfds > 0) {
+-				append(c.fds, net::unix::recvfiles(&c.rmsg, nfds)...)?;
++				append(c.fds, net::unix::recvfiles(&c.rmsg, nfds)!...)?;
+ 			};
+ 			// Descriptors were dropped by the kernel: we're now out of sync.
+ 			if (net::getflags(&c.rmsg) & sys::MSG_CTRUNC != 0) {
+diff --git a/ev/dbus/read.ha b/ev/dbus/read.ha
+index bfa0ac5..2d2b7fe 100644
+--- a/ev/dbus/read.ha
++++ b/ev/dbus/read.ha
+@@ -75,7 +75,7 @@ fn on_recvmsg_ready(
+ 		if (conn.fd_passing) {
+ 			const nfds = received_fds(msg);
+ 			if (nfds > 0) {
+-				const files = net::unix::recvfiles(msg, nfds);
++				const files = net::unix::recvfiles(msg, nfds)!;
+ 				match (append(conn.fds, files...)) {
+ 				case nomem =>
+ 					for (let fd .. files) {
+-- 
+2.53.0
+

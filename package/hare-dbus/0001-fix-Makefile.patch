@@ -19,9 +19,9 @@ index a738e6a..8c4fe78 100644
  
 -install: build
 +install:
- 	install -Dm755 dbus-introspector	${DESTDIR}${BINDIR}/dbus-introspector
- 	install -Dm755 dbus-scanner		${DESTDIR}${BINDIR}/dbus-scanner
- 	install -Dm644 dbus/protocol/*.ha -t	$(DESTDIR)$(THIRDPARTYDIR)/dbus/protocol
+ 	install -Dm755 dbus-introspector	$(DESTDIR)$(BINDIR)/dbus-introspector
+ 	install -Dm755 dbus-scanner		$(DESTDIR)$(BINDIR)/dbus-scanner
+ 	install -Dm644 dbus/auth/*.ha		-t $(DESTDIR)$(THIRDPARTYDIR)/dbus/auth
 -- 
 2.43.0
 
