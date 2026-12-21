@@ -1,0 +1,33 @@
+From 1f7dd45d3f7189e05f50842baae278bbe938dcf5 Mon Sep 17 00:00:00 2001
+From: Mikhail Novosyolov <m.novosyolov@rosa.ru>
+Date: Mon, 19 Oct 2026 12:48:45 +0300
+Subject: [PATCH] Fix build on 6.6.157+ (6.6 series) and 6.1.188+ (6.1 series)
+
+drvwrap was removed from struct usb_driver in 49a78b05d5ca (6.8) and
+backported to the stable trees as 85c8cb5c0be4 (6.6.157) and 8b7648962d41
+(6.1.188). The 6.8.0 gate therefore misses the tail of those series; earlier
+point releases still have drvwrap and are unaffected. 5.10 and 5.15 were
+checked (through 5.10.272 and 5.15.223) and do not carry the backport.
+
+Assisted-by: Z.AI GLM
+Upstream: https://github.com/morrownr/8821cu-20210916/pull/215
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ os_dep/linux/usb_intf.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/os_dep/linux/usb_intf.c b/os_dep/linux/usb_intf.c
+index 2cb028c..33fa4b6 100644
+--- a/os_dep/linux/usb_intf.c
++++ b/os_dep/linux/usb_intf.c
+@@ -336,7 +336,9 @@ struct rtw_usb_drv usb_drv = {
+ 	.usbdrv.reset_resume   = rtw_resume,
+ #endif
+ 
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 19)) && (LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 19)) && (LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)) \
++	&& !(LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 188) && LINUX_VERSION_CODE < KERNEL_VERSION(6, 2, 0)) \
++	&& !(LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 157) && LINUX_VERSION_CODE < KERNEL_VERSION(6, 7, 0))
+ 	.usbdrv.drvwrap.driver.shutdown = rtw_dev_shutdown,
+ #else
+ 	.usbdrv.driver.shutdown = rtw_dev_shutdown,
