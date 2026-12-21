@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-SCDOC_VERSION = 1.11.4
+SCDOC_VERSION = 1.11.5
 SCDOC_SITE = https://git.sr.ht/~sircmpwn/scdoc/archive
 SCDOC_SOURCE = $(SCDOC_VERSION).tar.gz
 SCDOC_LICENSE = MIT
