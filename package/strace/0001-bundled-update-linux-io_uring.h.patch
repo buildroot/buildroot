@@ -1,0 +1,159 @@
+From e0eb94ad4580cbc28b1dd3fdb5a0a4f325f34a65 Mon Sep 17 00:00:00 2001
+From: "Dmitry V. Levin" <ldv@strace.io>
+Date: Thu, 12 Nov 2026 08:00:00 +0000
+Subject: [PATCH] bundled: update linux/io_uring.h
+
+* bundled/linux/include/uapi/linux/io_uring.h: Update to
+headers_install'ed Linux kernel v7.4-rc3.
+* src/io_uring.c (print_io_uring_update_rsrc): Replace resv with
+flags and print it unconditionally.
+* tests/io_uring_register.c
+(test_IORING_REGISTER_FILES_UPDATE2_BUFFERS_UPDATE): Likewise.
+
+Assisted-by: OpenCode:gpt-6.1-sol
+
+Upstream: https://github.com/strace/strace/commit/e0eb94ad4580cbc28b1dd3fdb5a0a4f325f34a65
+
+Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
+---
+ bundled/linux/include/uapi/linux/io_uring.h | 47 +++++++++++++++++----
+ src/io_uring.c                              |  8 ++--
+ tests/io_uring_register.c                   |  6 +--
+ 3 files changed, 45 insertions(+), 16 deletions(-)
+
+diff --git a/bundled/linux/include/uapi/linux/io_uring.h b/bundled/linux/include/uapi/linux/io_uring.h
+index 909fb7aea..cf1afd11b 100644
+--- a/bundled/linux/include/uapi/linux/io_uring.h
++++ b/bundled/linux/include/uapi/linux/io_uring.h
+@@ -121,14 +121,15 @@ struct io_uring_sqe {
+ 
+ /* sqe->attr_type_mask flags */
+ #define IORING_RW_ATTR_FLAG_PI	(1U << 0)
+-/* PI attribute information */
++
++/* PI attribute information in sqe->attr_ptr for IORING_RW_ATTR_FLAG_PI: */
+ struct io_uring_attr_pi {
+-		__u16	flags;
+-		__u16	app_tag;
+-		__u32	len;
+-		__u64	addr;
+-		__u64	seed;
+-		__u64	rsvd;
++	__u16	flags;
++	__u16	app_tag;
++	__u32	len;
++	__u64	addr;
++	__u64	seed;
++	__u64	rsvd;
+ };
+ 
+ /*
+@@ -645,6 +646,7 @@ struct io_uring_params {
+ #define IORING_FEAT_MIN_TIMEOUT		(1U << 15)
+ #define IORING_FEAT_RW_ATTR		(1U << 16)
+ #define IORING_FEAT_NO_IOWAIT		(1U << 17)
++#define IORING_FEAT_REGBUF_TYPES	(1U << 18)
+ 
+ /*
+  * io_uring_register(2) opcodes and arguments
+@@ -790,13 +792,42 @@ struct io_uring_rsrc_update {
+ 
+ struct io_uring_rsrc_update2 {
+ 	__u32 offset;
+-	__u32 resv;
++	__u32 flags;
+ 	__aligned_u64 data;
+ 	__aligned_u64 tags;
+ 	__u32 nr;
+ 	__u32 resv2;
+ };
+ 
++/* struct io_uring_rsrc_update2::flags */
++enum io_uring_rsrc_reg_flags {
++	/*
++	 * Use the extended descriptor format for buffer updates,
++	 * see struct io_uring_regbuf_desc
++	 */
++	IORING_RSRC_UPDATE_EXTENDED		= 1U << 1,
++};
++
++/* Buffer registration type, passed in struct io_uring_regbuf_desc::type */
++enum io_uring_regbuf_type {
++	IO_REGBUF_TYPE_EMPTY,
++	IO_REGBUF_TYPE_UADDR,
++	IO_REGBUF_TYPE_DMABUF,
++
++	__IO_REGBUF_TYPE_MAX,
++};
++
++struct io_uring_regbuf_desc {
++	__u32 type; /* enum io_uring_regbuf_type */
++	__u32 flags;
++	__u64 size;
++	__u64 uaddr;
++
++	__s32 dmabuf_fd;
++	__s32 target_fd;
++	__u64 __resv[6];
++};
++
+ /* Skip updating fd indexes set to this value in the fd table */
+ #define IORING_REGISTER_FILES_SKIP	(-2)
+ 
+diff --git a/src/io_uring.c b/src/io_uring.c
+index b670bc728..6b4448fee 100644
+--- a/src/io_uring.c
++++ b/src/io_uring.c
+@@ -508,7 +508,7 @@ print_io_uring_update_rsrc(struct tcb *tcp, const kernel_ulong_t addr,
+ {
+ 	struct io_uring_rsrc_update2 arg;
+ 	CHECK_TYPE_SIZE(arg, 32);
+-	CHECK_TYPE_SIZE(arg.resv, sizeof(uint32_t));
++	CHECK_TYPE_SIZE(arg.flags, sizeof(uint32_t));
+ 	CHECK_TYPE_SIZE(arg.resv2, sizeof(uint32_t));
+ 
+ 	if (size < 32) {
+@@ -522,10 +522,8 @@ print_io_uring_update_rsrc(struct tcb *tcp, const kernel_ulong_t addr,
+ 	tprint_struct_begin();
+ 	PRINT_FIELD_U(arg, offset);
+ 
+-	if (arg.resv) {
+-		tprint_struct_next();
+-		PRINT_FIELD_X(arg, resv);
+-	}
++	tprint_struct_next();
++	PRINT_FIELD_X(arg, flags);
+ 
+ 	print_io_uring_rsrc_data(tcp, arg.data, arg.nr, opcode);
+ 
+diff --git a/tests/io_uring_register.c b/tests/io_uring_register.c
+index a1cd45d2c..dea3b1247 100644
+--- a/tests/io_uring_register.c
++++ b/tests/io_uring_register.c
+@@ -767,7 +767,7 @@ test_IORING_REGISTER_FILES_UPDATE2_BUFFERS_UPDATE(int fd_null,
+ 			rsrc_upd->nr += !!(j & 16);
+ 			rsrc_upd->nr &= ~-!(j & 32);
+ 
+-			rsrc_upd->resv = j & 64 ? 0xbadc0ded : 0;
++			rsrc_upd->flags = j & 64 ? 0xbadc0ded : 0;
+ 			rsrc_upd->resv2 = j & 128 ? 0xfacecafe : 0;
+ 
+ 			rsrc_upd->offset = j % 3 ? 0 : 0xdeadface;
+@@ -782,12 +782,12 @@ test_IORING_REGISTER_FILES_UPDATE2_BUFFERS_UPDATE(int fd_null,
+ 						      sizeof(*rsrc_upd)
+ 						      + (k / 2) * 8);
+ 				printf("io_uring_register(%u<%s>, " XLAT_FMT
+-				       ", {offset=%s%s",
++				       ", {offset=%s, flags=%s",
+ 				       fd_null, path_null,
+ 				       XLAT_SEL(rsrc_upd_ops[i].val,
+ 						rsrc_upd_ops[i].str),
+ 				       j % 3 ? "0" : "3735943886",
+-				       j & 64 ? ", resv=0xbadc0ded" : "");
++				       j & 64 ? "0xbadc0ded" : "0");
+ 				print_rsrc_data(arg_iov, iov, arg_fds, fds,
+ 						i, j, endptr, true);
+ 				print_rsrc_tags(arg_tags, tags, i, j,
+-- 
+2.53.0
+
