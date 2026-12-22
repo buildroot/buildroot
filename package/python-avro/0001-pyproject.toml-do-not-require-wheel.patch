@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Tue, 22 Dec 2026 09:52:24 +0100
+Subject: [PATCH] MINOR: [python] Do not require wheel to build
+
+setuptools >= 70.1 builds wheels without the wheel package, so listing
+wheel in the build-system requirements is not needed.
+
+With it, PEP 517 builds without build isolation, as done by
+distributions and embedded build systems like Buildroot, fail unless
+wheel happens to be installed:
+
+  ERROR Unmet dependencies (checked against .../host/bin/python3):
+          wheel
+                  wanted: any
+                  found: not installed
+
+Upstream: https://github.com/apache/avro/pull/4151
+Assisted-by: Claude Code
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 5f67c54..5711a93 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -43,7 +43,7 @@ Repository = "https://github.com/apache/avro.git"
+ Issues = "https://github.com/apache/avro/issues"
+ 
+ [build-system]
+-requires = ["setuptools>=78.1.0", "wheel"]
++requires = ["setuptools>=78.1.0"]
+ build-backend = "setuptools.build_meta"
+ 
+ [project.scripts]
