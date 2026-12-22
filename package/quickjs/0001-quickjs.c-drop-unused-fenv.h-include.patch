@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Tue, 22 Dec 2026 09:33:42 +0100
+Subject: [PATCH] quickjs.c: drop unused fenv.h include
+
+Nothing in quickjs.c uses <fenv.h>, but the include breaks the build
+with C libraries that don't always provide it, like uClibc-ng built
+without UCLIBC_HAS_FENV (e.g. for soft-float targets):
+
+  quickjs.c:33:10: fatal error: fenv.h: No such file or directory
+
+Upstream: https://github.com/bellard/quickjs/pull/671
+Assisted-by: Claude Code
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ quickjs.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/quickjs.c b/quickjs.c
+index fa5a7a9..3bc6283 100644
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -30,7 +30,6 @@
+ #include <assert.h>
+ #include <sys/time.h>
+ #include <time.h>
+-#include <fenv.h>
+ #include <math.h>
+ #if defined(__APPLE__)
+ #include <malloc/malloc.h>
