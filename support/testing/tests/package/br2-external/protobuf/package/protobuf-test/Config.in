@@ -1,0 +1,5 @@
+config BR2_PACKAGE_PROTOBUF_TEST
+	bool "protobuf-test"
+	depends on BR2_PACKAGE_PROTOBUF
+	help
+	  Test host protoc and the target protobuf-lite library.

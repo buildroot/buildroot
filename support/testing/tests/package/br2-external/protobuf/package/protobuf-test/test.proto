@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+option optimize_for = LITE_RUNTIME;
+
+message TestMessage {
+  string name = 1;
+  int32 id = 2;
+  repeated int32 scores = 3;
+}
