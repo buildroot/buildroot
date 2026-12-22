@@ -18,6 +18,12 @@ RATPOISON_CONF_OPTS = \
 
 RATPOISON_DEPENDENCIES = xlib_libX11
 
+# The bundled getopt implementation predates C23: it declares getopt()
+# without a prototype and uses old-style function definitions
+ifeq ($(BR2_TOOLCHAIN_GCC_AT_LEAST_15),y)
+RATPOISON_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -std=gnu17"
+endif
+
 ifeq ($(BR2_PACKAGE_XLIB_LIBXRANDR),y)
 RATPOISON_DEPENDENCIES += xlib_libXrandr
 RATPOISON_CONF_OPTS += --with-xrandr
