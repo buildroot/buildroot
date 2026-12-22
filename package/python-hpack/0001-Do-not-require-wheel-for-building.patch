@@ -1,0 +1,32 @@
+From 7b16611f8f0a039ab0a5d6e838e7fd638f263f0d Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Tue, 22 Dec 2026 11:48:48 +0100
+Subject: [PATCH] Do not require wheel for building
+
+setuptools >= 70.1 builds wheels without the wheel package, and
+setuptools >= 82 is already required. Listing wheel only breaks builds
+without build isolation where it isn't installed, e.g. in Buildroot.
+
+Upstream: https://github.com/python-hyper/hpack/pull/310
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 2bcca5f..e36f20b 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -2,7 +2,7 @@
+ # https://packaging.python.org/en/latest/specifications/pyproject-toml/
+ 
+ [build-system]
+-requires = ["setuptools>=82", "wheel>=0.46.3"]
++requires = ["setuptools>=82"]
+ build-backend = "setuptools.build_meta"
+ 
+ [project]
+-- 
+2.34.1
+
