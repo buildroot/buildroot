@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Tue, 22 Dec 2026 09:33:51 +0100
+Subject: [PATCH] dyncallback: fix mips thunk build with GCC >= 14
+
+hi16() and lo16() are old-style definitions whose parameter type
+defaults to int, which GCC >= 14 rejects:
+
+  dyncall_thunk_mips.c:28:23: error: type of 'x' defaults to 'int' [-Wimplicit-int]
+
+They are called with pointers, so turn them into macros that cast their
+argument to an integer explicitly.
+
+Upstream: https://github.com/MoarVM/dyncall/pull/11
+Assisted-by: Claude Code
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ 3rdparty/dyncall/dyncallback/dyncall_thunk_mips.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/3rdparty/dyncall/dyncallback/dyncall_thunk_mips.c b/3rdparty/dyncall/dyncallback/dyncall_thunk_mips.c
+index 2f0789d..9e10d15 100644
+--- a/3rdparty/dyncall/dyncallback/dyncall_thunk_mips.c
++++ b/3rdparty/dyncall/dyncallback/dyncall_thunk_mips.c
+@@ -25,8 +25,8 @@
+ 
+ #include "dyncall_thunk.h"
+ 
+-static unsigned short hi16(x) { return ( (unsigned short) (((unsigned int)x)>>16UL) ); }
+-static unsigned short lo16(x) { return ( (unsigned short)  ((unsigned int)x)        ); }
++#define hi16(x) ( (unsigned short) (((unsigned long)(x))>>16UL) )
++#define lo16(x) ( (unsigned short)  ((unsigned long)(x))        )
+ 
+ void dcbInitThunk(DCThunk* p, void (*entry)())
+ {
