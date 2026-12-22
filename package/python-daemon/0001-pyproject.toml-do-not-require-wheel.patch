@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Mon, 21 Dec 2026 01:05:39 +0100
+Subject: [PATCH] pyproject.toml: do not require wheel
+
+setuptools >= 70.1 builds wheels without the wheel package, so listing
+wheel in the build-system requirements is not needed.
+
+With it, PEP 517 builds without build isolation, as done by
+distributions and embedded build systems like Buildroot, fail unless
+wheel happens to be installed:
+
+  ERROR Unmet dependencies (checked against .../host/bin/python3):
+          wheel
+                  wanted: any
+                  found: not installed
+
+Also raise the minimum setuptools version to 70.1 accordingly.
+
+Upstream: N/A, upstream repository on pagure.io is a read-only archive since pagure.io was shut down
+Assisted-by: Claude Code
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ pyproject.toml | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 63693d0..1ef855e 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -151,13 +151,9 @@ devel = [
+ # Minimum requirements for the build system.
+ requires = [
+ 
+-    # Reference implementation of Python wheel packaging standard (PEP 427).
+-    # Documentation: <URL:https://wheel.readthedocs.io/>.
+-    "wheel",
+-
+     # Framework for working with Python packages.
+     # Documentation: <URL:https://setuptools.pypa.io/>.
+-    "setuptools >= 62.4.0",
++    "setuptools >= 70.1",
+ 
+     # Python Documentation Utilities.
+     # Documentation: <URL:https://docutils.sourceforge.io/docs/>.
