@@ -17,6 +17,9 @@ BLUEZ5_UTILS_CPE_ID_PRODUCT = bluez
 # modifies Makefile.am
 BLUEZ5_UTILS_AUTORECONF = YES
 
+# 0005-monitor-validate-return-link-keys-length.patch
+BLUEZ5_UTILS_IGNORE_CVES += CVE-2026-105460
+
 BLUEZ5_UTILS_DEPENDENCIES = \
 	$(if $(BR2_PACKAGE_BLUEZ5_UTILS_HEADERS),bluez5_utils-headers) \
 	dbus \
