@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 22:10:15 +0100
+Subject: [PATCH] ihpm: include stdlib.h on all platforms
+
+The declarations for malloc, free and atoi are also needed on Unix.
+Move the include out of the Windows-specific block to fix the build
+with musl and GCC 14 or newer.
+
+Upstream: https://github.com/arcress0/ipmiutil/pull/27
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ util/ihpm.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/util/ihpm.c b/util/ihpm.c
+index 740ab74..f476b28 100644
+--- a/util/ihpm.c
++++ b/util/ihpm.c
+@@ -45,7 +45,6 @@
+ #ifdef WIN32
+ #include <windows.h>
+ #include <winsock.h>
+-#include <stdlib.h>
+ #define uint8_t   unsigned char
+ #define uint16_t  unsigned short
+ #define uint32_t  unsigned int
+@@ -67,6 +66,7 @@ typedef uint32_t    socklen_t;
+ #endif
+ #endif
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <stdarg.h>
+ #include <string.h>
+ #include <time.h>
+-- 
+2.47.3
+
