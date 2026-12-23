@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 22:10:15 +0100
+Subject: [PATCH] multicall: include mount-constants.h
+
+The generator strips the local includes from s6-mount.c. Include
+mount-constants.h in the generated source as well, so MS_LAZYTIME
+and MS_NOSYMFOLLOW are available with uClibc-ng.
+
+Upstream: N/A, upstream rejects LLM-generated contributions (https://github.com/skarnet/s6-linux-utils/blob/main/CONTRIBUTING)
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ tools/gen-multicall.sh | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tools/gen-multicall.sh b/tools/gen-multicall.sh
+index 7f820c3..7631ab4 100644
+--- a/tools/gen-multicall.sh
++++ b/tools/gen-multicall.sh
+@@ -18,6 +18,7 @@ cat <<EOF
+ #include <skalibs/skalibs.h>
+ 
+ #include <$P/config.h>
++#include "mount-constants.h"
+ #include "s6ps.h"
+ 
+ typedef int main_func (int, char const *const *, char const *const *) ;
+-- 
+2.47.3
+
