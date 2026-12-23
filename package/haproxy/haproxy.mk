@@ -77,6 +77,11 @@ HAPROXY_MAKE_OPTS += ADDLIB="$(HAPROXY_LIBS)"
 
 HAPROXY_CFLAGS = $(TARGET_CFLAGS)
 
+# GCC cannot always inline the bundled xxHash functions at -Og.
+ifeq ($(BR2_OPTIMIZE_G),y)
+HAPROXY_CFLAGS += -DXXH_NO_INLINE_HINTS
+endif
+
 ifeq ($(BR2_TOOLCHAIN_HAS_GCC_BUG_90620),y)
 HAPROXY_CFLAGS += -O0
 endif
