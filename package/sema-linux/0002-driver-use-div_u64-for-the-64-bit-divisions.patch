@@ -1,0 +1,74 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Sat, 19 Dec 2026 00:17:32 +0100
+Subject: [PATCH] driver: use div_u64() for the 64-bit divisions
+
+On 32-bit architectures the kernel doesn't provide the libgcc helpers
+for 64-bit divisions, so the build fails:
+
+  ERROR: modpost: "__udivdi3" [driver/adl-bmc-boardinfo.ko] undefined!
+  ERROR: modpost: "__udivdi3" [driver/adl-bmc-vm.ko] undefined!
+
+Use div_u64() instead.
+
+Upstream: https://github.com/ADLINK/sema-linux/pull/3
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ driver/adl-bmc-boardinfo.c | 3 ++-
+ driver/adl-bmc-vm.c        | 5 +++--
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/driver/adl-bmc-boardinfo.c b/driver/adl-bmc-boardinfo.c
+index e988a46..0313e27 100755
+--- a/driver/adl-bmc-boardinfo.c
++++ b/driver/adl-bmc-boardinfo.c
+@@ -1,6 +1,7 @@
+ /* SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause) */
+ #include <linux/module.h>
+ #include <linux/kernel.h>
++#include <linux/math64.h>
+ #include <linux/init.h>
+ #include <linux/platform_device.h>
+ #include <linux/fs.h>
+@@ -259,7 +260,7 @@ static int get_voltage_value_bmc(unsigned char ch, int *pValue)
+ 	gain = (buff_gain[ch * 2] << 8) | buff_gain[(ch * 2) + 1];
+ 	vol_val_fl = 3223 * gain;
+ 	vol_val = vol_val_fl * (buff[0] << 8 | buff[1]);
+-	vol_val = vol_val / 1000000;
++	vol_val = div_u64(vol_val, 1000000);
+ 	*pValue = vol_val;
+ 
+ 	return 0;
+diff --git a/driver/adl-bmc-vm.c b/driver/adl-bmc-vm.c
+index 18d0c01..3532990 100755
+--- a/driver/adl-bmc-vm.c
++++ b/driver/adl-bmc-vm.c
+@@ -10,6 +10,7 @@
+ #include <linux/regulator/machine.h>
+ #include <linux/module.h>
+ #include <linux/kernel.h>
++#include <linux/math64.h>
+ #include <linux/slab.h>
+ #include <linux/cdev.h>
+ #include <linux/version.h>
+@@ -124,7 +125,7 @@ static int adl_bmc_vm_get_voltage(struct data *vm)
+         	gain = (buff_gain[vm->id * 2] << 8) | buff_gain[(vm->id * 2) + 1];
+         	vol_val_fl = 3223 * gain;
+         	vol_val = vol_val_fl * (buff_hm[0] << 8 | buff_hm[1]);
+-        	vol_val = vol_val / 1000000;
++        	vol_val = div_u64(vol_val, 1000000);
+         	vm->volt=vol_val;
+ 		strcpy(vm->volt_desc,bmc_volt_desc[vm->id]);
+ 	}
+@@ -246,7 +247,7 @@ static ssize_t sysfs_show_voltage_log(struct kobject *kobj, struct kobj_attribut
+         gain = (buff_gain[voltagenum * 2] << 8) | buff_gain[(voltagenum * 2) + 1];
+ 	vol_val_fl = 3223 * gain;
+         vol_val = vol_val_fl * (buff_hm[0] << 8 | buff_hm[1]);
+-        vol_val = vol_val / 1000000;
++        vol_val = div_u64(vol_val, 1000000);
+ 
+         return sprintf(buf,"%llu\n", vol_val);
+ }
+-- 
+2.47.3
+
