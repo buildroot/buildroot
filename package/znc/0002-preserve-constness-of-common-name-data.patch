@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 13:17:25 +0100
+Subject: [PATCH] SSLVerifyHost: preserve the type of the common name data
+
+With LibreSSL the compatibility macro for ASN1_STRING_get0_data
+calls ASN1_STRING_data, which expects a mutable ASN1_STRING.
+Let the compiler infer the pointer type from X509_NAME_ENTRY_get_data
+so it is const on OpenSSL 4 and mutable on LibreSSL.
+
+Upstream: N/A, fixed differently in https://github.com/znc/znc/commit/5bd5ecc5b8212f71dbda6934f6baf3510d96768b
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ src/SSLVerifyHost.cpp | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/src/SSLVerifyHost.cpp b/src/SSLVerifyHost.cpp
+index f110baa..c6c8ecf 100644
+--- a/src/SSLVerifyHost.cpp
++++ b/src/SSLVerifyHost.cpp
+@@ -307,7 +307,6 @@ static HostnameValidationResult matches_common_name(const char* hostname,
+                                                     const X509* server_cert) {
+     int common_name_loc = -1;
+     const X509_NAME_ENTRY* common_name_entry = nullptr;
+-    const ASN1_STRING* common_name_asn1 = nullptr;
+     CONST_ASN1_STRING_DATA char* common_name_str = nullptr;
+ 
+     // Find the position of the CN field in the Subject field of the certificate
+@@ -325,7 +324,7 @@ static HostnameValidationResult matches_common_name(const char* hostname,
+     }
+ 
+     // Convert the CN field to a C string
+-    common_name_asn1 = X509_NAME_ENTRY_get_data(common_name_entry);
++    auto* common_name_asn1 = X509_NAME_ENTRY_get_data(common_name_entry);
+     if (common_name_asn1 == nullptr) {
+         return Error;
+     }
+-- 
+2.47.3
+
