@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Tue, 22 Dec 2026 20:44:16 +0100
+Subject: [PATCH] pyproject.toml: drop the wheel build requirement
+
+Setuptools provides bdist_wheel since 70.1.0. This project already
+requires setuptools >= 77.0.1, so a separate wheel installation is
+unnecessary and breaks builds without isolation when wheel is absent.
+
+Upstream: https://github.com/grpc/grpc/pull/44338
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ pyproject.toml | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 5eddbc9..c9c005a 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -15,7 +15,6 @@
+ [build-system]
+ requires = [
+     "setuptools>=77.0.1",
+-    "wheel",
+ ]
+ build-backend = "setuptools.build_meta"
+ 
+-- 
+2.47.3
+
