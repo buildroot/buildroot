@@ -1,0 +1,108 @@
+From 80720eba6b83285defda0da5f4be2b556a33b952 Mon Sep 17 00:00:00 2001
+From: Frank Heimes <frank.heimes@canonical.com>
+Date: Wed, 18 Nov 2026 08:40:23 +0000
+Subject: [PATCH] kbuffer: Fix out-of-bounds write of missed events in
+ kbuffer_read_buffer()
+
+kbuffer_read_buffer() stores the number of missed events after the
+copied events, if the buffer has room for it. But the check for the
+room is wrong:
+
+	if (len + kbuf->start <= word_size + buf_len)
+
+It is true whenever the copied sub-buffer header and events fit into
+the buffer, which is always the case at this point. If the events fill
+up the buffer (which is common, as callers pass a buffer of the
+sub-buffer size), the missed events count is written up to 8 bytes
+beyond the end of the buffer, and the MISSING_STORED flag is set,
+which makes kbuffer_load_subbuffer() read the count beyond the end of
+the buffer as well.
+
+For example, libtracefs tracefs_cpu_read() and tracefs_cpu_write()
+use kbuffer_read_buffer() for memory mapped ring buffers with a buffer
+of the sub-buffer size (in tracefs_cpu_write() on the stack). Running
+the libtracefs unit tests under valgrind shows:
+
+  Test: trace cpu pipe ...missed events -1
+  ==6341== Invalid read of size 8
+  ==6341==    at 0x48A5F34: ??? (in /usr/lib/x86_64-linux-gnu/libtraceevent.so.1.9.0)
+  ==6341==    by 0x48A9177: kbuffer_load_subbuffer (in /usr/lib/x86_64-linux-gnu/libtraceevent.so.1.9.0)
+  ==6341==    by 0x400D82C: read_trace_cpu_file (tracefs-utest.c:2015)
+  [..]
+  ==6341==  Address 0x8676a90 is 0 bytes after a block of size 4,096 alloc'd
+  missed events 796093548
+
+Fix the check to only store the count when the header, the events and
+the count fit into the buffer.
+
+In addition, the flags were OR'ed into the int "len". As MISSING_EVENTS
+is bit 31, this makes len negative and sets the upper 32 bits of the
+8 byte commit field due to the sign extension. Use an unsigned long
+long for the commit value instead.
+
+Cc: Benjamin Drung <benjamin.drung@canonical.com>
+Cc: Jamie Dolan <jldolan@us.ibm.com>
+Link: https://lore.kernel.org/f9679ddfe2224258445c592e53d605b3a317d31f.1794988946.git.frank.heimes@canonical.com
+Fixes: b3f5849527ae ("libtraceevent: Save missed events in kbuffer_read_buffer()")
+Link: https://bugs.launchpad.net/bugs/2172071
+Signed-off-by: Frank Heimes <frank.heimes@canonical.com>
+Signed-off-by: Steven Rostedt <rostedt@goodmis.org>
+
+Upstream: https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git/commit/?id=72713edce03979072ad52d4ed969d761bcac6f05
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ src/kbuffer-parse.c | 14 +++++++++-----
+ 1 file changed, 9 insertions(+), 5 deletions(-)
+
+diff --git a/src/kbuffer-parse.c b/src/kbuffer-parse.c
+index 4a38408..f5d3c38 100644
+--- a/src/kbuffer-parse.c
++++ b/src/kbuffer-parse.c
+@@ -955,6 +955,7 @@ kbuffer_raw_get(struct kbuffer *kbuf, void *subbuf, struct kbuffer_raw_info *inf
+  */
+ int kbuffer_read_buffer(struct kbuffer *kbuf, void *buffer, int len)
+ {
++	unsigned long long commit;
+ 	unsigned long long ts;
+ 	unsigned int type_len_ts;
+ 	bool do_swap = false;
+@@ -1010,6 +1011,8 @@ int kbuffer_read_buffer(struct kbuffer *kbuf, void *buffer, int len)
+ 
+ 	write_4(do_swap, buffer + kbuf->start, type_len_ts);
+ 
++	commit = len;
++
+ 	/*
+ 	 * If reading the first event and there are lost events, add it
+ 	 * to the buffer.
+@@ -1024,7 +1027,8 @@ int kbuffer_read_buffer(struct kbuffer *kbuf, void *buffer, int len)
+ 		else
+ 			word_size = sizeof(cnt_4);
+ 
+-		if (len + kbuf->start <= word_size + buf_len) {
++		/* Only store the count if there's room for it */
++		if (kbuf->start + len + word_size <= buf_len) {
+ 			if (word_size == sizeof(cnt_8)) {
+ 				cnt_8 = kbuf->lost_events;
+ 				write_8(do_swap, buffer + len + kbuf->start, cnt_8);
+@@ -1032,16 +1036,16 @@ int kbuffer_read_buffer(struct kbuffer *kbuf, void *buffer, int len)
+ 				cnt_4 = kbuf->lost_events;
+ 				write_4(do_swap, buffer + len + kbuf->start, cnt_4);
+ 			}
+-			len |= MISSING_STORED;
++			commit |= MISSING_STORED;
+ 		}
+-		len |= MISSING_EVENTS;
++		commit |= MISSING_EVENTS;
+ 	}
+ 
+ 	/* Update the size */
+ 	if (kbuf->read_long == __read_long_8)
+-		write_8(do_swap, buffer + 8, len);
++		write_8(do_swap, buffer + 8, commit);
+ 	else
+-		write_4(do_swap, buffer + 8, len);
++		write_4(do_swap, buffer + 8, commit);
+ 
+ 	return last_next;
+ }
