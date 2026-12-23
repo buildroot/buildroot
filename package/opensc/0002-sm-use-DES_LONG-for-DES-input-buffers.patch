@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 13:23:21 +0100
+Subject: [PATCH] sm: use DES_LONG for DES input buffers
+
+LibreSSL defines DES_LONG as unsigned long on i386, where it is
+the same size as unsigned int but has a different pointer type.
+Declare the buffers with the type required by DES_encrypt1() and
+DES_encrypt3() and pass them without casts.
+
+Upstream: https://github.com/OpenSC/OpenSC/pull/4031
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ src/sm/sm-common.c | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/sm/sm-common.c b/src/sm/sm-common.c
+index faa9107..3f75323 100644
+--- a/src/sm/sm-common.c
++++ b/src/sm/sm-common.c
+@@ -137,7 +137,7 @@ DES_cbc_cksum_3des_emv96(struct sc_context *ctx,
+ 	const unsigned char *iv = &(*ivec)[0];
+ #if OPENSSL_VERSION_NUMBER < 0x30000000L
+ 	register unsigned int tout0,tout1,tin0,tin1;
+-	unsigned int tin[2];
++	DES_LONG tin[2];
+ 	sm_des_cblock kk, k2;
+ 	DES_key_schedule ks,ks2;
+ 
+@@ -160,7 +160,7 @@ DES_cbc_cksum_3des_emv96(struct sc_context *ctx,
+ 
+ 		tin0^=tout0; tin[0]=tin0;
+ 		tin1^=tout1; tin[1]=tin1;
+-		DES_encrypt1((unsigned int *)tin, &ks, DES_ENCRYPT);
++		DES_encrypt1(tin, &ks, DES_ENCRYPT);
+ 		tout0=tin[0];
+ 		tout1=tin[1];
+ 	}
+@@ -174,7 +174,7 @@ DES_cbc_cksum_3des_emv96(struct sc_context *ctx,
+ 
+ 	tin0^=tout0; tin[0]=tin0;
+ 	tin1^=tout1; tin[1]=tin1;
+-	DES_encrypt3((unsigned int *)tin, &ks, &ks2, &ks);
++	DES_encrypt3(tin, &ks, &ks2, &ks);
+ 	tout1=tin[1];
+ 	if (out != NULL)
+ 		{
+@@ -277,7 +277,7 @@ DES_cbc_cksum_3des(struct sc_context *ctx,
+ 	const unsigned char *iv = &(*ivec)[0];
+ #if OPENSSL_VERSION_NUMBER < 0x30000000L
+ 	register unsigned int tout0,tout1,tin0,tin1;
+-	unsigned int tin[2];
++	DES_LONG tin[2];
+ 	sm_des_cblock kk, k2;
+ 	DES_key_schedule ks,ks2;
+ 
+@@ -301,7 +301,7 @@ DES_cbc_cksum_3des(struct sc_context *ctx,
+ 
+ 		tin0^=tout0; tin[0]=tin0;
+ 		tin1^=tout1; tin[1]=tin1;
+-		DES_encrypt3((unsigned int *)tin, &ks, &ks2, &ks);
++		DES_encrypt3(tin, &ks, &ks2, &ks);
+ 		/* fix 15/10/91 eay - thanks to keithr@sco.COM */
+ 		tout0=tin[0];
+ 		tout1=tin[1];
+-- 
+2.47.3
+
