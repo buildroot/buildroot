@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Tue, 22 Dec 2026 20:44:16 +0100
+Subject: [PATCH] gowin: avoid a name clash with bswap_32
+
+On uClibc-ng bswap_32 can expand to __bswap_32, which is already
+defined by the system headers. Use a private name for the local helper.
+
+Upstream: https://github.com/trabucayre/openFPGALoader/commit/53ac08ce1ec750f56b361dc37d6c76eb3f932e9e
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ src/gowin.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/gowin.cpp b/src/gowin.cpp
+index 1383494..53195ca 100644
+--- a/src/gowin.cpp
++++ b/src/gowin.cpp
+@@ -578,7 +578,7 @@ bool Gowin::pollFlag(uint32_t mask, uint32_t value)
+ 	return true;
+ }
+ 
+-inline uint32_t bswap_32(uint32_t x)
++static inline uint32_t gowin_bswap_32(uint32_t x)
+ {
+ 	return  ((x << 24) & 0xff000000) |
+ 		((x <<  8) & 0x00ff0000) |
+@@ -734,7 +734,7 @@ bool Gowin::writeFLASH(uint32_t page, const uint8_t *data, int length, bool inve
+ 		sendClkUs(16);
+ 		for (int y = 0; y < 64; ++y) {
+ 			memcpy(&w, &xpage[y * 4], 4);
+-			w = bswap_32(w);
++			w = gowin_bswap_32(w);
+ 			_jtag->shiftDR((uint8_t *)&w, nullptr, 32);
+ 			sendClkUs((is_gw1n1) ? 32 : 16);
+ 		}
+-- 
+2.47.3
+
