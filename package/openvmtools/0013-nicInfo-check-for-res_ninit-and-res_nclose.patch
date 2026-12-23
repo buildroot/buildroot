@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 22:22:46 +0100
+Subject: [PATCH] nicInfo: check for res_ninit and res_nclose
+
+musl lacks the per-state resolver API. Use the existing USE_RESOLVE
+guard to skip collecting resolver details when these interfaces are
+missing. Keep collecting interface and routing information.
+
+Check declarations with resolv.h included since glibc can redirect
+these names to internal symbols.
+
+Upstream: https://github.com/vmware/open-vm-tools/pull/822
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ configure.ac               | 1 +
+ lib/nicInfo/nicInfoPosix.c | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/configure.ac b/configure.ac
+index 342a221..4eb0736 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -1153,6 +1153,7 @@ AC_CHECK_FUNCS(
+ AC_CHECK_FUNCS([ecvt])
+ AC_CHECK_FUNCS([fcvt])
+ AC_CHECK_FUNCS([getifaddrs getauxval issetugid __secure_getenv])
++AC_CHECK_DECLS([res_ninit, res_nclose], [], [], [[#include <resolv.h>]])
+ 
+ AC_CHECK_FUNC([mkdtemp], [have_mkdtemp=yes])
+ 
+diff --git a/lib/nicInfo/nicInfoPosix.c b/lib/nicInfo/nicInfoPosix.c
+index a387e37..61065e5 100644
+--- a/lib/nicInfo/nicInfoPosix.c
++++ b/lib/nicInfo/nicInfoPosix.c
+@@ -66,6 +66,10 @@
+ #include <arpa/nameser.h>
+ #include <resolv.h>
+ 
++#if !HAVE_DECL_RES_NINIT || !HAVE_DECL_RES_NCLOSE
++# undef USE_RESOLVE
++#endif
++
+ #ifdef __linux__
+ #   include <net/if.h>
+ #endif
+-- 
+2.47.3
+
