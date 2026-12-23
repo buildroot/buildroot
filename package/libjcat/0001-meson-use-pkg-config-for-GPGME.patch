@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 22:21:53 +0100
+Subject: [PATCH] meson: use pkg-config for GPGME
+
+Looking up libgpgme with find_library() only adds -lgpgme to the
+link command. For static builds we also need libassuan, otherwise
+linking jcat-tool fails with undefined references to assuan_write_line
+and other assuan functions.
+
+Use gpgme.pc to pull in the private dependencies. Keep the library
+lookup as a fallback for older versions without pkg-config metadata.
+
+Upstream: https://github.com/hughsie/libjcat/pull/237
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ meson.build | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/meson.build b/meson.build
+index d664ac4..171329a 100644
+--- a/meson.build
++++ b/meson.build
+@@ -148,7 +148,10 @@ if get_option('ed25519')
+ endif
+ 
+ if get_option('gpg')
+-  gpgme = cc.find_library('gpgme')
++  gpgme = dependency('gpgme', method : 'pkg-config', required : false)
++  if not gpgme.found()
++    gpgme = cc.find_library('gpgme')
++  endif
+   gpgerror = cc.find_library('gpg-error')
+   conf.set('ENABLE_GPG', '1')
+   libjcat_deps += gpgme
+-- 
+2.47.3
+
