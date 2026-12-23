@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 13:12:44 +0100
+Subject: [PATCH] exec_lua: support Lua 5.5
+
+Lua 5.5 adds a hash seed argument to lua_newstate(). Generate a seed
+with luaL_makeseed(), as luaL_newstate() does, while keeping the
+custom allocator.
+
+Upstream: Sent to the author by email on 2026-12-23, Message-ID <20261223203114.3772063-1-giulio.benetti@benettiengineering.com>
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ tek/lib/exec_lua.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/tek/lib/exec_lua.c b/tek/lib/exec_lua.c
+index 666c808..5444b48 100644
+--- a/tek/lib/exec_lua.c
++++ b/tek/lib/exec_lua.c
+@@ -803,7 +803,11 @@ static int tek_lib_exec_run(lua_State *L)
+ 	ctx->args = tek_lib_exec_getargs(L, TExecBase, 2, ctx->numargs++, 1);
+ 	lua_pop(L, 1);
+ 	
++#if LUA_VERSION_NUM >= 505
++	ctx->L = lua_newstate(tek_lib_exec_allocf, TExecBase, luaL_makeseed(NULL));
++#else
+ 	ctx->L = lua_newstate(tek_lib_exec_allocf, TExecBase);
++#endif
+ 	if (ctx->L == TNULL)
+ 	{
+ 		tek_lib_exec_freeargs(TExecBase, ctx->args, ctx->numargs);
+-- 
+2.47.3
+
