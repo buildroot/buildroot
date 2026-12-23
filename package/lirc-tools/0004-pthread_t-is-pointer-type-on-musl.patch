@@ -1,0 +1,45 @@
+From f7dfb99e657e0bd8cec891d0ac397f12a01405bb Mon Sep 17 00:00:00 2001
+From: Sean Young <sean@mess.org>
+Date: Tue, 21 Mar 2023 12:40:35 +0000
+Subject: [PATCH] pthread_t is pointer type on musl
+
+A pointer cannot be assigned or compared with -1 without a cast. However,
+C does allow comparison or assignment with 0.
+Upstream: https://sourceforge.net/p/lirc/git/ci/f7dfb99e657e0bd8cec891d0ac397f12a01405bb/
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ plugins/mplay.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/plugins/mplay.c b/plugins/mplay.c
+index 9d86f39..e649480 100644
+--- a/plugins/mplay.c
++++ b/plugins/mplay.c
+@@ -197,7 +197,7 @@ static struct {
+ 	.latest_button			= MPLAY_CODE_ERROR,
+ 	.fd				= -1,
+ 	.pipefd				= { -1,	     -1	  },
+-	.tid				= -1
++	.tid				= 0
+ };
+ 
+ /**
+@@ -782,13 +782,13 @@ int mplay2_init(void)
+ int mplayfamily_deinit(void)
+ {
+ 	log_trace("Entering mplayfamily_deinit()");
+-	if (mplayfamily_local_data.tid != -1) {
++	if (mplayfamily_local_data.tid) {
+ 		if (pthread_cancel(mplayfamily_local_data.tid) < 0) {
+ 			log_perror_err("mplay could not cancel listener");
+ 			return 0;
+ 		}
+ 		pthread_join(mplayfamily_local_data.tid, NULL);
+-		mplayfamily_local_data.tid = -1;
++		mplayfamily_local_data.tid = 0;
+ 	}
+ 	if (mplayfamily_local_data.pipefd[0] != -1) {
+ 		close(mplayfamily_local_data.pipefd[0]);
+-- 
+2.47.3
+
