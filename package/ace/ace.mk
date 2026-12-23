@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-ACE_VERSION = 7.1.1
+ACE_VERSION = 8.0.5
 ACE_SOURCE = ACE-$(ACE_VERSION).tar.bz2
-ACE_SITE = http://download.dre.vanderbilt.edu/previous_versions
+ACE_SITE = https://github.com/DOCGroup/ACE_TAO/releases/download/ACE%2BTAO-$(subst .,_,$(ACE_VERSION))
 ACE_LICENSE = DOC
 ACE_LICENSE_FILES = COPYING
 ACE_INSTALL_STAGING = YES
@@ -17,7 +17,7 @@ ACE_CPE_ID_PRODUCT = adaptive_communication_environment
 # Only compiling ACE libraries (no TAO)
 ACE_LIBRARIES = ace ACEXML Kokyu netsvcs protocols/ace
 
-ACE_CPPFLAGS = $(TARGET_CPPFLAGS) -std=c++14
+ACE_CPPFLAGS = $(TARGET_CPPFLAGS) -std=c++17
 
 ifeq ($(BR2_TOOLCHAIN_HAS_GCC_BUG_101915),y)
 ACE_CPPFLAGS += -O0
