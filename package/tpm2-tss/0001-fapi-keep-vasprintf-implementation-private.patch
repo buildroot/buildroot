@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 22:13:07 +0100
+Subject: [PATCH] FAPI: keep the vasprintf implementation private
+
+The local vasprintf definition conflicts with the always_inline
+wrapper from glibc when building with _FORTIFY_SOURCE. Use a private
+name and internal linkage since only ifapi_asprintf calls it.
+
+Upstream: https://github.com/tpm2-software/tpm2-tss/pull/3230
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ src/tss2-fapi/ifapi_helpers.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/tss2-fapi/ifapi_helpers.c b/src/tss2-fapi/ifapi_helpers.c
+index 4d14c1d..d135cc7 100644
+--- a/src/tss2-fapi/ifapi_helpers.c
++++ b/src/tss2-fapi/ifapi_helpers.c
+@@ -555,8 +555,8 @@ ifapi_TPMT_PUBLIC_cmp(TPMT_PUBLIC *in1, TPMT_PUBLIC *in2) {
+  * @retval int The size of the string ff the printing was successful.
+  * @retval -1 if not enough memory can be allocated.
+  */
+-int
+-vasprintf(char **str, const char *fmt, va_list args) {
++static int
++ifapi_vasprintf(char **str, const char *fmt, va_list args) {
+     int     size = 0;
+     va_list tmpa;
+     char   *dmy = NULL;
+@@ -591,7 +591,7 @@ ifapi_asprintf(char **str, const char *fmt, ...) {
+     int     size = 0;
+     va_list args;
+     va_start(args, fmt);
+-    size = vasprintf(str, fmt, args);
++    size = ifapi_vasprintf(str, fmt, args);
+     va_end(args);
+     if (size == -1)
+         return TSS2_FAPI_RC_MEMORY;
+-- 
+2.47.3
+
