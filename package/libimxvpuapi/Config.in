@@ -2,10 +2,15 @@ comment "libimxvpuapi needs an i.MX platform with VPU support"
 	depends on BR2_arm
 	depends on !BR2_PACKAGE_FREESCALE_IMX_HAS_VPU
 
+comment "libimxvpuapi needs a toolchain w/ threads"
+	depends on BR2_PACKAGE_FREESCALE_IMX_HAS_VPU
+	depends on !BR2_TOOLCHAIN_HAS_THREADS
+
 config BR2_PACKAGE_LIBIMXVPUAPI
 	bool "libimxvpuapi"
 	depends on BR2_arm # Only relevant for i.MX
 	depends on BR2_PACKAGE_FREESCALE_IMX_HAS_VPU
+	depends on BR2_TOOLCHAIN_HAS_THREADS # imx-vpu
 	select BR2_PACKAGE_IMX_VPU
 	help
 	  This library provides an API for using the iMX6 VPU video
