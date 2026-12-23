@@ -1,0 +1,32 @@
+From 330def37bebf3e725e2debf008d1cef7bc5454d7 Mon Sep 17 00:00:00 2001
+From: Rasmus Munk Larsen <4643818-rmlarsen1@users.noreply.gitlab.com>
+Date: Sat, 14 Nov 2026 17:42:45 -0800
+Subject: [PATCH] CMake: respect EIGEN_BUILD_SHARED_LIBS=OFF
+
+Only use the platform default if the user did not explicitly specify
+whether shared libraries should be built.
+
+Upstream: https://gitlab.com/libeigen/eigen/-/commit/330def37bebf3e725e2debf008d1cef7bc5454d7
+[Giulio: keep only the shared library option fix]
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -93,9 +93,13 @@ option(EIGEN_LEAVE_TEST_IN_ALL_TARGET "Leaves tests in the all target, needed by
+ option(EIGEN_BUILD_BLAS "Toggles the building of the Eigen Blas library" ${PROJECT_IS_TOP_LEVEL})
+ option(EIGEN_BUILD_LAPACK "Toggles the building of the included Eigen LAPACK library" ${PROJECT_IS_TOP_LEVEL})
+ if (EIGEN_BUILD_BLAS OR EIGEN_BUILD_LAPACK)
+-  # Determine if we should build shared libraries for BLAS/LAPACK on this platform.
+-  if (NOT EIGEN_BUILD_SHARED_LIBS)
+-    get_cmake_property(EIGEN_BUILD_SHARED_LIBS TARGET_SUPPORTS_SHARED_LIBS)
++  # Build shared libraries for BLAS/LAPACK where the platform supports them, unless the user
++  # chose otherwise.  The static libraries are always built.
++  get_cmake_property(eigen_platform_supports_shared TARGET_SUPPORTS_SHARED_LIBS)
++  if (NOT DEFINED EIGEN_BUILD_SHARED_LIBS)
++    set(EIGEN_BUILD_SHARED_LIBS ${eigen_platform_supports_shared})
++  elseif (NOT eigen_platform_supports_shared)
++    set(EIGEN_BUILD_SHARED_LIBS OFF)
+   endif()
+ endif()
+ 
