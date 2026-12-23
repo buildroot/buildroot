@@ -1,0 +1,13 @@
+config BR2_PACKAGE_BINWALK
+	bool "binwalk"
+	depends on BR2_ARCH_IS_64
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	select BR2_PACKAGE_BZIP2
+	select BR2_PACKAGE_FONTCONFIG
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_XZ
+	help
+	  Binwalk is a firmware analysis tool for scanning binary images
+	  and identifying embedded files and data.
+
+	  https://github.com/ReFirmLabs/binwalk
