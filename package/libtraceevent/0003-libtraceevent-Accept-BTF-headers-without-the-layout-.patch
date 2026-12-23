@@ -1,0 +1,88 @@
+From 932028716fdb90bb9064b66d073aa43e3aa36377 Mon Sep 17 00:00:00 2001
+From: Frank Heimes <frank.heimes@canonical.com>
+Date: Wed, 25 Nov 2026 06:41:51 +0000
+Subject: [PATCH] libtraceevent: Accept BTF headers without the layout section
+
+tep_load_btf() rejects BTF if the header length is smaller than
+sizeof(struct btf_header). But the size of that structure depends on the
+version of the kernel headers libtraceevent is built with: newer headers
+added the layout_off and layout_len fields (32 bytes in total), while the
+BTF of kernels without a layout section has the 24 bytes header.
+
+So if libtraceevent is built against newer kernel headers, it can not load
+the BTF of such kernels at all:
+
+  Header (24) smaller than expected header 32
+
+This also makes the "read BTF" unit test fail, for example on amd64 with
+linux-libc-dev 7.3 and a 6.17 kernel, or on ppc64el with a 7.3 kernel
+whose BTF has no layout section:
+
+  Test: read BTF ...FAILED
+    1. traceevent-utest.c:692  - tep_load_btf(test_tep, buf, st.st_size) == 0
+    2. traceevent-utest.c:715  - strcmp(s->buffer, expected) == 0
+
+The check is there since the BTF support was added (first released in
+1.9.0), but with 1.9.1 it also hits build environments where mmap() of the
+BTF file fails, like chroots: since 5b44859765fc ("libtraceevent utest: Read
+btf file in utest if mmap fails") the test no longer skips in that case, but
+loads the file. In Ubuntu this made the build of libtraceevent 1.9.1 fail on
+arm64, armhf, ppc64el and s390x, as the unit tests are run during the build.
+
+Only the fields up to str_len are used, so only require these, no matter
+how the kernel headers define struct btf_header.
+
+Cc: Benjamin Drung <benjamin.drung@canonical.com>
+Cc: Jamie Dolan <jldolan@us.ibm.com>
+Link: https://lore.kernel.org/20261125064151.2219-1-frank.heimes@canonical.com
+Fixes: 87f30d98e3cd ("libtraceevent: Add loading of BTF to the tep handle")
+Link: https://bugs.launchpad.net/bugs/2172071
+Signed-off-by: Frank Heimes <frank.heimes@canonical.com>
+Signed-off-by: Steven Rostedt <rostedt@goodmis.org>
+
+Upstream: https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git/commit/?id=3df8e7e6bfb9b5b7670a6f34c30457d6f99a8c16
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ src/trace-btf.c | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/src/trace-btf.c b/src/trace-btf.c
+index 82ee785..06eaba4 100644
+--- a/src/trace-btf.c
++++ b/src/trace-btf.c
+@@ -6,6 +6,7 @@
+  */
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <stddef.h>
+ #include <stdbool.h>
+ 
+ #include "event-parse.h"
+@@ -39,6 +40,15 @@ static void print_raw_args(struct trace_seq *s, void *args, int nmem, int size)
+ struct btf_header;
+ struct btf_type;
+ 
++/*
++ * Minimum length of a BTF header: all the fields that are used here.
++ * More fields can be added at the end of struct btf_header (the kernel
++ * added layout_off and layout_len), and the BTF of kernels that do not have
++ * them has a smaller header. Do not use sizeof(struct btf_header), as it
++ * depends on the version of the kernel headers this is built with.
++ */
++#define BTF_HDR_MIN_LEN	(offsetof(struct btf_header, str_len) + sizeof(__u32))
++
+ struct tep_btf {
+ 	struct btf_header	*hdr;
+ 	const char		*strings;
+@@ -283,9 +293,9 @@ static struct tep_btf *btf_init(void *raw_data, size_t data_size)
+ 		goto fail;
+ 	}
+ 
+-	if (btf->hdr->hdr_len < sizeof(*btf->hdr)) {
++	if (btf->hdr->hdr_len < BTF_HDR_MIN_LEN) {
+ 		tep_warning("Header (%d) smaller than expected header %zd",
+-			    btf->hdr->hdr_len, sizeof(*btf->hdr));
++			    btf->hdr->hdr_len, BTF_HDR_MIN_LEN);
+ 		goto fail;
+ 	}
+ 
