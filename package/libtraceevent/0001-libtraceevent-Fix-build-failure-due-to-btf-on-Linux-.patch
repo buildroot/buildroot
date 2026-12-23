@@ -1,0 +1,251 @@
+From e822c7ed621bdf8eff12ba063cca29be5345c071 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 22:22:18 +0100
+Subject: [PATCH] libtraceevent: Fix build failure due to btf on Linux < 6.0
+
+The enum BTF_KIND_ENUM64 was first introduced by the Linux kernel commit
+6089fb325cf7 ("bpf: Add btf enum64 support") in Linux 6.0, so building
+trace-btf.c against older kernel headers fails with:
+
+  trace-btf.c:83:10: error: 'BTF_KIND_ENUM64' undeclared here (not in a function)
+  trace-btf.c:139:38: error: invalid application of 'sizeof' to incomplete type 'struct btf_enum64'
+
+Check at build time, both in the Makefile and in meson, what linux/btf.h
+provides:
+
+- If BTF_KIND_ENUM64 or struct btf_enum64 is missing, define NO_BTF_ENUM64.
+  BTF is still supported, except for the ENUM64 kind.
+
+- If linux/btf.h is missing, or is older than Linux 5.17 and so lacks other
+  kinds that trace-btf.c needs (BTF_KIND_TYPE_TAG, BTF_KIND_DECL_TAG), define
+  NO_BTF. The BTF functions are still part of the library, but
+  tep_load_btf() and tep_btf_list_args() return -1, and
+  tep_btf_print_args() prints the arguments as raw numbers, as it already
+  does when no BTF is loaded.
+
+Move the printing of raw arguments to print_raw_args() to share it between
+the two cases, and skip the BTF unit test when built with NO_BTF.
+
+This is based on code by Steven Rostedt.
+
+Link: https://lore.kernel.org/all/20260208172234.3a181553@robin/
+Fixes: 87f30d98e3cd ("libtraceevent: Add loading of BTF to the tep handle")
+
+Upstream: https://lore.kernel.org/linux-trace-devel/20261223230235.1323490-1-giulio.benetti@benettiengineering.com/
+
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ Makefile                 | 10 ++++++
+ src/meson.build          | 18 ++++++++++
+ src/trace-btf.c          | 77 +++++++++++++++++++++++++++++++---------
+ utest/traceevent-utest.c |  5 +++
+ 4 files changed, 94 insertions(+), 16 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index 8a7a1dd..fe3c8cd 100644
+--- a/Makefile
++++ b/Makefile
+@@ -130,6 +130,15 @@ else
+   CFLAGS := -g -Wall
+ endif
+ 
++# BTF needs a <linux/btf.h> that has at least BTF_KIND_TYPE_TAG (Linux 5.17).
++# BTF_KIND_ENUM64 is newer (Linux 6.0) and is optional.
++BTF_CHECK_FLAGS = $(CPPFLAGS) $(CFLAGS) -c -include linux/btf.h
++ifneq ($(call try-cc,int x = sizeof(struct btf_decl_tag) + BTF_KIND_TYPE_TAG;,$(BTF_CHECK_FLAGS)),y)
++  BTF_FLAGS := -DNO_BTF
++else ifneq ($(call try-cc,int x = sizeof(struct btf_enum64) + BTF_KIND_ENUM64;,$(BTF_CHECK_FLAGS)),y)
++  BTF_FLAGS := -DNO_BTF_ENUM64
++endif
++
+ LIBS ?= -ldl
+ export LIBS
+ 
+@@ -163,6 +172,7 @@ endif
+ override CFLAGS += -fPIC
+ override CFLAGS += $(CONFIG_FLAGS) $(INCLUDES) $(PLUGIN_DIR_SQ)
+ override CFLAGS += $(udis86-flags) -D_GNU_SOURCE
++override CFLAGS += $(BTF_FLAGS)
+ 
+ # Make sure 32 bit stat() works on large file systems
+ override CFLAGS += -D_FILE_OFFSET_BITS=64
+diff --git a/src/meson.build b/src/meson.build
+index 3a7a082..c66ef89 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -17,6 +17,24 @@ sources= [
+ cc = meson.get_compiler('c')
+ dl_dep = cc.find_library('dl')
+ 
++# BTF needs a <linux/btf.h> that has at least BTF_KIND_TYPE_TAG (Linux 5.17).
++# BTF_KIND_ENUM64 is newer (Linux 6.0) and is optional.
++btf_test_code = '''
++#include <linux/btf.h>
++int x = sizeof(struct btf_decl_tag) + BTF_KIND_TYPE_TAG;
++'''
++
++btf_enum64_test_code = '''
++#include <linux/btf.h>
++int x = sizeof(struct btf_enum64) + BTF_KIND_ENUM64;
++'''
++
++if not cc.compiles(btf_test_code, name : 'BTF support')
++    add_project_arguments('-DNO_BTF', language : 'c')
++elif not cc.compiles(btf_enum64_test_code, name : 'BTF_KIND_ENUM64 support')
++    add_project_arguments('-DNO_BTF_ENUM64', language : 'c')
++endif
++
+ libtraceevent = library(
+     'traceevent',
+     sources,
+diff --git a/src/trace-btf.c b/src/trace-btf.c
+index 2d66e01..82ee785 100644
+--- a/src/trace-btf.c
++++ b/src/trace-btf.c
+@@ -8,12 +8,34 @@
+ #include <stdlib.h>
+ #include <stdbool.h>
+ 
+-#include <linux/btf.h>
+-
+ #include "event-parse.h"
+ #include "event-utils.h"
+ #include "event-parse-local.h"
+ 
++static void assign_arg(unsigned long long *arg, void *args, int size, int a)
++{
++	*arg = size == 4 ?
++		*(unsigned int *)(args + a * sizeof(int)) :
++		*(unsigned long long *)(args + a * sizeof(long long));
++}
++
++/* Print the arguments as raw numbers, for when there is no BTF info for them */
++static void print_raw_args(struct trace_seq *s, void *args, int nmem, int size)
++{
++	unsigned long long arg;
++
++	for (int i = 0; args && i < nmem; i++) {
++		assign_arg(&arg, args, size, i);
++		trace_seq_printf(s, "%llx", arg);
++		if (i + 1 < nmem)
++			trace_seq_puts(s, ", ");
++	}
++}
++
++#ifndef NO_BTF
++
++#include <linux/btf.h>
++
+ struct btf_header;
+ struct btf_type;
+ 
+@@ -70,7 +92,9 @@ static const char * const btf_kind_str[NR_BTF_KINDS] = {
+ 	[BTF_KIND_FLOAT]	= "FLOAT",
+ 	[BTF_KIND_DECL_TAG]	= "DECL_TAG",
+ 	[BTF_KIND_TYPE_TAG]	= "TYPE_TAG",
++#ifndef NO_BTF_ENUM64
+ 	[BTF_KIND_ENUM64]	= "ENUM64",
++#endif
+ };
+ 
+ static const char *btf_type_str(const struct btf_type *t)
+@@ -125,8 +149,10 @@ static int btf_type_size(struct btf_type *type)
+ 		return size + sizeof(struct btf_decl_tag);
+ 	case BTF_KIND_ENUM:
+ 		return size + sizeof(struct btf_enum) * BTF_INFO_VLEN(type->info);
++#ifndef NO_BTF_ENUM64
+ 	case BTF_KIND_ENUM64:
+ 		return size + sizeof(struct btf_enum64) * BTF_INFO_VLEN(type->info);
++#endif
+ 	case BTF_KIND_STRUCT:
+ 	case BTF_KIND_UNION:
+ 		return size + sizeof(struct btf_member) * BTF_INFO_VLEN(type->info);
+@@ -416,19 +442,11 @@ static void btf_add_type(struct tep_btf *btf, struct trace_seq *s, int id)
+ 	}
+ }
+ 
+-static void assign_arg(unsigned long long *arg, void *args, int size, int a)
+-{
+-	*arg = size == 4 ?
+-		*(unsigned int *)(args + a * sizeof(int)) :
+-		*(unsigned long long *)(args + a * sizeof(long long));
+-}
+-
+ static int init_btf_func(struct tep_btf *btf, struct trace_seq *s,
+ 			 void *args, int nmem, int size,
+ 			 const char *func, struct btf_type **p_type)
+ {
+ 	struct btf_type *type = tep_btf_find_func(btf, func);
+-	unsigned long long arg;
+ 	const char *fp;
+ 
+ 	if (args && (size != 4 && size != 8))
+@@ -446,12 +464,7 @@ static int init_btf_func(struct tep_btf *btf, struct trace_seq *s,
+ 	}
+ 
+ 	if (!type) {
+-		for (int i = 0; args && i < nmem; i++) {
+-			assign_arg(&arg, args, size, i);
+-			trace_seq_printf(s, "%llx", arg);
+-			if (i + 1 < nmem)
+-				trace_seq_puts(s, ", ");
+-		}
++		print_raw_args(s, args, nmem, size);
+ 		*p_type = NULL;
+ 		return 0;
+ 	}
+@@ -665,3 +678,35 @@ int tep_btf_print_args(struct tep_handle *tep, struct trace_seq *s, void *args,
+ 	}
+ 	return 0;
+ }
++
++#else /* NO_BTF */
++
++/* Built without a usable <linux/btf.h>: BTF can never be loaded */
++
++__hidden void btf_free(struct tep_btf *btf)
++{
++}
++
++int tep_load_btf(struct tep_handle *tep, void *raw_data, size_t data_size)
++{
++	tep_warning("libtraceevent was built without BTF support");
++	return -1;
++}
++
++int tep_btf_list_args(struct tep_handle *tep, struct trace_seq *s, const char *func)
++{
++	return -1;
++}
++
++int tep_btf_print_args(struct tep_handle *tep, struct trace_seq *s, void *args,
++		       int nmem, int size, const char *func)
++{
++	if (!func || (args && (size != 4 && size != 8)))
++		return -1;
++
++	/* Same as when there's no BTF loaded */
++	print_raw_args(s, args, nmem, size);
++	return 0;
++}
++
++#endif /* NO_BTF */
+diff --git a/utest/traceevent-utest.c b/utest/traceevent-utest.c
+index 25dceb5..b56941f 100644
+--- a/utest/traceevent-utest.c
++++ b/utest/traceevent-utest.c
+@@ -664,6 +664,11 @@ static void test_btf_read(void)
+ 	int fd, nr = 6;
+ 	bool malloced = false;
+ 
++#ifdef NO_BTF
++	printf("[BUILT WITHOUT BTF SUPPORT] ...");
++	return;
++#endif
++
+ 	fd = open("/sys/kernel/btf/vmlinux", O_RDONLY);
+ 	if (fd < 0) {
+ 		printf("[KERNEL DOES NOT HAVE BTF] ...");
+-- 
+2.47.3
+
