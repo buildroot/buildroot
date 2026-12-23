@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 13:20:20 +0100
+Subject: [PATCH] makedumpfile: avoid PAGESIZE conflict with musl
+
+On musl, limits.h can define PAGESIZE as an integer constant. If
+makedumpfile.c includes limits.h after makedumpfile.h, PAGESIZE()
+then tries to call that constant as a function. Whether this happens
+depends on which headers zlib.h includes.
+
+Include limits.h first and discard the libc definition before defining
+PAGESIZE() for the kernel dump.
+
+Upstream: https://lists.infradead.org/pipermail/kexec/2026-December/042941.html
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ makedumpfile.h | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/makedumpfile.h b/makedumpfile.h
+index 9cf59a8..29bd66f 100644
+--- a/makedumpfile.h
++++ b/makedumpfile.h
+@@ -16,6 +16,7 @@
+ #ifndef _MAKEDUMPFILE_H
+ #define _MAKEDUMPFILE_H
+ 
++#include <limits.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <fcntl.h>
+@@ -169,6 +170,7 @@ test_bit(int nr, unsigned long addr)
+ #define PTOB(X)			(((unsigned long long)(X)) << PAGESHIFT())
+ #define BTOP(X)			(((unsigned long long)(X)) >> PAGESHIFT())
+ 
++#undef PAGESIZE
+ #define PAGESIZE()		(info->page_size)
+ #define PAGESHIFT()		(info->page_shift)
+ #define PAGEOFFSET(X)		(((unsigned long long)(X)) & (PAGESIZE() - 1))
+-- 
+2.47.3
+
