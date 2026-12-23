@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 13:12:44 +0100
+Subject: [PATCH] checksum: limit the AVX2 implementation to x86-64
+
+The AVX2 implementation uses _mm_extract_epi64(), which is only
+available in 64-bit mode. Use the existing generic checksum code
+on 32-bit x86 even when the target supports AVX2.
+
+Upstream: https://archives.passt.top/passt-dev/20261223203113.3771982-1-giulio.benetti@benettiengineering.com/
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ checksum.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/checksum.c b/checksum.c
+index 7c62e42..27b739d 100644
+--- a/checksum.c
++++ b/checksum.c
+@@ -282,7 +282,7 @@ void csum_icmp6(struct icmp6hdr *icmp6hr,
+ 	icmp6hr->icmp6_cksum = csum(payload, dlen, psum);
+ }
+ 
+-#if defined(__AVX2__)
++#if defined(__AVX2__) && defined(__x86_64__)
+ #include <immintrin.h>
+ 
+ /**
+@@ -584,7 +584,7 @@ uint32_t csum_unfolded(const void *buf, size_t len, uint32_t init)
+ {
+ 	return csum_vsx(buf, len, init);
+ }
+-#else /* !__AVX2__ && !__POWER9_VECTOR__ && !__POWER8_VECTOR__ */
++#else /* generic implementation */
+ /**
+  * csum_unfolded() - Calculate the unfolded checksum of a data buffer.
+  *
+@@ -600,7 +600,7 @@ uint32_t csum_unfolded(const void *buf, size_t len, uint32_t init)
+ {
+ 	return sum_16b(buf, len) + init;
+ }
+-#endif /* !__AVX2__ && !__POWER9_VECTOR__ && !__POWER8_VECTOR__ */
++#endif /* checksum implementation */
+ 
+ /**
+  * csum_iov_tail() - Calculate unfolded checksum for the tail of an IO vector
+-- 
+2.47.3
+
