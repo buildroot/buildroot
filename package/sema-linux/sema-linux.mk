@@ -10,6 +10,13 @@ SEMA_LINUX_LICENSE = BSD-3-Clause or GPL-2.0
 SEMA_LINUX_LICENSE_FILES = LICENSE.BSD3 LICENSE.GPLv2 LICENSE.dual
 SEMA_LINUX_DEPENDENCIES = util-linux
 
+# This file has CRLF line endings. Convert it before patching, so that
+# the patches don't need them too.
+define SEMA_LINUX_FIX_LINE_ENDINGS
+	$(SED) 's/\r$$//' $(@D)/driver/adl-bmc-nvmem-sec.c
+endef
+SEMA_LINUX_POST_EXTRACT_HOOKS += SEMA_LINUX_FIX_LINE_ENDINGS
+
 define SEMA_LINUX_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(MAKE) $(TARGET_CONFIGURE_OPTS) -C $(@D) app_build
 endef
