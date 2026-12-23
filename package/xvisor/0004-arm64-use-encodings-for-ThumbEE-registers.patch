@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Tue, 22 Dec 2026 20:44:16 +0100
+Subject: [PATCH] ARM64: use generic register names for the ThumbEE registers
+
+Recent assemblers no longer recognise the names TEECR32_EL1 and
+TEEHBR32_EL1. Use their architectural encodings in both the context
+switch code and the trapped register handlers. The instructions are
+unchanged.
+
+Upstream: https://github.com/xvisor/xvisor/pull/226
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ arch/arm/cpu/arm64/cpu_vcpu_switch.S  | 8 ++++----
+ arch/arm/cpu/arm64/cpu_vcpu_sysregs.c | 8 ++++----
+ 2 files changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/arch/arm/cpu/arm64/cpu_vcpu_switch.S b/arch/arm/cpu/arm64/cpu_vcpu_switch.S
+index e4b9c8b..fb47a6d 100644
+--- a/arch/arm/cpu/arm64/cpu_vcpu_switch.S
++++ b/arch/arm/cpu/arm64/cpu_vcpu_switch.S
+@@ -82,9 +82,9 @@ cpu_vcpu_sysregs_regs_save:
+ 	and	x1, x1, #ID_PFR0_THUMBEE_MASK
+ 	cmp	x1, #0
+ 	beq	save_skip_thumbee
+-	mrs	x1, teecr32_el1		/* teecr32_el1 */
++	mrs	x1, S2_2_C0_C0_0		/* teecr32_el1 */
+ 	str	w1, [x0, #ARM_PRIV_SYSREGS_teecr32_el1]
+-	mrs	x1, teehbr32_el1	/* teehbr32_el1 */
++	mrs	x1, S2_2_C1_C0_0	/* teehbr32_el1 */
+ 	str	w1, [x0, #ARM_PRIV_SYSREGS_teehbr32_el1]
+ save_skip_thumbee:
+ 	ldr	x1, [sp], #8
+@@ -154,9 +154,9 @@ cpu_vcpu_sysregs_regs_restore:
+ 	cmp	x1, #0
+ 	beq	restore_skip_thumbee
+ 	ldr	w1, [x0, #ARM_PRIV_SYSREGS_teecr32_el1]
+-	msr	teecr32_el1, x1		/* teecr32_el1 */
++	msr	S2_2_C0_C0_0, x1		/* teecr32_el1 */
+ 	ldr	w1, [x0, #ARM_PRIV_SYSREGS_teehbr32_el1]
+-	msr	teehbr32_el1, x1	/* teehbr32_el1 */
++	msr	S2_2_C1_C0_0, x1	/* teehbr32_el1 */
+ restore_skip_thumbee:
+ 	ldr	x1, [sp], #8
+ 	ret
+diff --git a/arch/arm/cpu/arm64/cpu_vcpu_sysregs.c b/arch/arm/cpu/arm64/cpu_vcpu_sysregs.c
+index 3e15cb3..1bec090 100644
+--- a/arch/arm/cpu/arm64/cpu_vcpu_sysregs.c
++++ b/arch/arm/cpu/arm64/cpu_vcpu_sysregs.c
+@@ -180,11 +180,11 @@ bool cpu_vcpu_cp14_read(struct vmm_vcpu *vcpu,
+ 			goto bad_reg;
+ 		switch (CRn) {
+ 		case 0:	/* TEECR */
+-			s->teecr32_el1 = mrs(teecr32_el1);
++			s->teecr32_el1 = mrs(S2_2_C0_C0_0);
+ 			*data = s->teecr32_el1;
+ 			break;
+ 		case 1:	/* TEEHBR */
+-			s->teehbr32_el1 = mrs(teehbr32_el1);
++			s->teehbr32_el1 = mrs(S2_2_C1_C0_0);
+ 			*data = s->teehbr32_el1;
+ 			break;
+ 		default:
+@@ -219,11 +219,11 @@ bool cpu_vcpu_cp14_write(struct vmm_vcpu *vcpu,
+ 			goto bad_reg;
+ 		switch (CRn) {
+ 		case 0:	/* TEECR */
+-			msr(teecr32_el1, data);
++			msr(S2_2_C0_C0_0, data);
+ 			s->teecr32_el1 = data;
+ 			break;
+ 		case 1:	/* TEEHBR */
+-			msr(teehbr32_el1, data);
++			msr(S2_2_C1_C0_0, data);
+ 			s->teehbr32_el1 = data;
+ 			break;
+ 		default:
+-- 
+2.47.3
+
