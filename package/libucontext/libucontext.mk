@@ -14,4 +14,10 @@ LIBUCONTEXT_CONF_OPTS = \
 	-Dfreestanding=false \
 	-Dexport_unprefixed=true
 
+# swapcontext.S branches to __retfromsyscall assuming a TOC-based
+# calling convention, just like the powerpc64 assembly in musl.
+ifeq ($(BR2_powerpc_power10)$(BR2_powerpc_power11),y)
+LIBUCONTEXT_CFLAGS = $(TARGET_CFLAGS) -mno-pcrel
+endif
+
 $(eval $(meson-package))
