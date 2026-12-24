@@ -36,4 +36,11 @@ LIBSTROPHE_CONF_OPTS += --with-gnutls --without-tls
 LIBSTROPHE_DEPENDENCIES += gnutls
 endif
 
+ifeq ($(BR2_PACKAGE_ZLIB),y)
+LIBSTROPHE_CONF_OPTS += --enable-zlib
+LIBSTROPHE_DEPENDENCIES += zlib
+else
+LIBSTROPHE_CONF_OPTS += --disable-zlib
+endif
+
 $(eval $(autotools-package))
