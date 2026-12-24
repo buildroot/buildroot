@@ -16,4 +16,10 @@ SYSREPO_CPP_CONF_OPTS += \
 	-DWITH_DOCS=OFF \
 	-DWITH_EXAMPLES=OFF
 
+# Debug builds enable -Werror, which makes the conversion from chrono
+# counts to 32-bit timespec fields fatal.
+ifeq ($(BR2_ENABLE_RUNTIME_DEBUG),y)
+SYSREPO_CPP_CONF_OPTS += -DCMAKE_CXX_FLAGS_DEBUG="-Wno-error"
+endif
+
 $(eval $(cmake-package))
