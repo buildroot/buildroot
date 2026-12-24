@@ -1,0 +1,46 @@
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Subject: [PATCH] lib: allow iconv_t to be an integer
+
+Some versions of uClibc-ng define iconv_t as long. Assigning NULL
+to an iconv_t then converts a void pointer to an integer, which GCC
+14 rejects.
+
+Use the integer constant 0 for an unused descriptor. This is also a
+null pointer constant when iconv_t is a pointer.
+
+Upstream: https://sourceforge.net/p/libcddb/patches/10/
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+diff --git a/lib/cddb_conn.c b/lib/cddb_conn.c
+--- a/lib/cddb_conn.c
++++ b/lib/cddb_conn.c
+@@ -115,8 +115,8 @@
+         c->sites_data = list_new((elem_destroy_cb*)cddb_site_destroy);
+ 
+         c->charset = malloc(sizeof(struct cddb_iconv_s));
+-        c->charset->cd_to_freedb = NULL;
+-        c->charset->cd_from_freedb = NULL;
++        c->charset->cd_to_freedb = 0;
++        c->charset->cd_from_freedb = 0;
+ 
+         c->srch.fields = SEARCH_ARTIST | SEARCH_TITLE;
+         c->srch.cats = SEARCH_ALL;
+@@ -175,15 +175,15 @@
+     cddb_close_iconv(c);
+     c->charset->cd_to_freedb = iconv_open(SERVER_CHARSET, charset);
+     if (c->charset->cd_to_freedb == (iconv_t)-1) {
+-        c->charset->cd_to_freedb = NULL;
++        c->charset->cd_to_freedb = 0;
+         cddb_errno_set(c, CDDB_ERR_INVALID_CHARSET);
+         return FALSE;
+     }
+     c->charset->cd_from_freedb = iconv_open(charset, SERVER_CHARSET);
+     if (c->charset->cd_from_freedb == (iconv_t)-1) {
+         iconv_close(c->charset->cd_to_freedb);
+-        c->charset->cd_to_freedb = NULL;
+-        c->charset->cd_from_freedb = NULL;
++        c->charset->cd_to_freedb = 0;
++        c->charset->cd_from_freedb = 0;
+         cddb_errno_set(c, CDDB_ERR_INVALID_CHARSET);
+         return FALSE;
+     }
