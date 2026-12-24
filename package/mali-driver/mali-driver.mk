@@ -11,5 +11,10 @@ MALI_DRIVER_LICENSE = GPL-2.0
 MALI_DRIVER_LICENSE_FILES = LICENSE
 MALI_DRIVER_MODULE_SUBDIRS = r8p0/drivers/gpu/arm/midgard
 
+# Panfrost drives the same GPUs
+define MALI_DRIVER_LINUX_CONFIG_FIXUPS
+	$(call KCONFIG_DISABLE_OPT,CONFIG_DRM_PANFROST)
+endef
+
 $(eval $(kernel-module))
 $(eval $(generic-package))
