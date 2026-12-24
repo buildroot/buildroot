@@ -1,0 +1,221 @@
+From c522c9bbf6fb94da1f2a0c3296b80027c16f08b2 Mon Sep 17 00:00:00 2001
+From: Leo Denieul <leo.denieul.yoshino@gmail.com>
+Date: Fri, 27 Nov 2026 15:15:33 +0100
+Subject: [PATCH] create_hdr: allow a single PRI_KEY for the KEY_SELECT SRK
+
+With several public keys in PUB_KEY, create_hdr requires PRI_KEY to
+list as many private keys, and stops otherwise:
+
+  PUB_KEY=srk1.pub,srk2.pub
+  KEY_SELECT=2
+  PRI_KEY=srk2.pri
+
+  Public and Private Key Count Mismatch
+
+However only the private key at the KEY_SELECT position is used to
+sign. Requiring all of them is a security issue: every SRK private
+key, including the spare ones meant to stay offline, has to be copied
+to the build machine, which raises the risk of a leak. A leaked spare
+key can no longer be used to replace a compromised one.
+
+Accept either a single PRI_KEY, used as the private key of the
+KEY_SELECT public key, or the full list as before. Any other count is
+still rejected.
+
+Check that each private key matches its public key (same RSA modulus),
+so that a wrong PRI_KEY or KEY_SELECT fails when the header is created
+instead of at boot. Add smoke tests for both cases.
+
+Signed-off-by: Leo Denieul <leo.denieul.yoshino@gmail.com>
+Upstream: https://github.com/nxp-qoriq/cst/pull/13/commits/2a88d34d619118e5f79aa0d67c547270d774afda
+---
+ common/crypto_utils.c                       | 64 +++++++++++++++++++++
+ common/include/crypto_utils.h               |  1 +
+ tests/smoke.sh                              | 25 ++++++++
+ tools/header_generation/create_hdr_common.c | 25 +++++++-
+ 4 files changed, 112 insertions(+), 3 deletions(-)
+
+diff --git a/common/crypto_utils.c b/common/crypto_utils.c
+index 0882cd0..c20a094 100644
+--- a/common/crypto_utils.c
++++ b/common/crypto_utils.c
+@@ -278,6 +278,70 @@ out:
+ 	return ret;
+ }
+ 
++/***************************************************************************
++ * Function	:	crypto_pri_matches_pub
++ * Arguments	:	fname_pri - Private Key File Name
++ *			key_ptr - Public key as filled by crypto_extract_pub_key
++ *			len - Length of key_ptr (modulus then exponent)
++ * Return	:	SUCCESS if the private key has the same modulus, else
++ *			FAILURE
++ * Description	:	Check that a private key belongs to a public key.
++ ***************************************************************************/
++int crypto_pri_matches_pub(char *fname_pri, uint8_t *key_ptr, uint32_t len)
++{
++	FILE *fp;
++	EVP_PKEY *pri_key;
++	BIGNUM *n_pub;
++	int ret = FAILURE;
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++	BIGNUM *n_pri = NULL;
++#else
++	RSA *rsa;
++	const BIGNUM *n_pri;
++#endif
++
++	fp = fopen(fname_pri, "r");
++	if (fp == NULL) {
++		fprintf(stderr, "Error in file opening %s:\n", fname_pri);
++		return FAILURE;
++	}
++
++	pri_key = PEM_read_PrivateKey(fp, NULL, NULL, NULL);
++	fclose(fp);
++	if (pri_key == NULL) {
++		fprintf(stderr, "Error in key reading %s:\n", fname_pri);
++		return FAILURE;
++	}
++
++	n_pub = BN_bin2bn(key_ptr, len / 2, NULL);
++	if (n_pub == NULL)
++		goto out;
++
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++	if (EVP_PKEY_get_bn_param(pri_key, OSSL_PKEY_PARAM_RSA_N,
++				  &n_pri) == 1 &&
++	    BN_cmp(n_pri, n_pub) == 0)
++		ret = SUCCESS;
++	BN_free(n_pri);
++#else
++	rsa = EVP_PKEY_get1_RSA(pri_key);
++	if (rsa != NULL) {
++#if OPENSSL_VERSION_NUMBER < 0x10100000L
++		n_pri = rsa->n;
++#else
++		RSA_get0_key(rsa, &n_pri, NULL, NULL);
++#endif
++		if (BN_cmp(n_pri, n_pub) == 0)
++			ret = SUCCESS;
++		RSA_free(rsa);
++	}
++#endif
++	BN_free(n_pub);
++out:
++	EVP_PKEY_free(pri_key);
++	return ret;
++}
++
+ /***************************************************************************
+  * Function	:	crypto_print_attribution
+  * Arguments	:	None
+diff --git a/common/include/crypto_utils.h b/common/include/crypto_utils.h
+index df0f568..67b78db 100644
+--- a/common/include/crypto_utils.h
++++ b/common/include/crypto_utils.h
+@@ -42,6 +42,7 @@
+ #define CRYPTO_HASH_CTX_SIZE	0x400
+ 
+ int crypto_extract_pub_key(char *fname_pub, uint32_t *len, uint8_t *key_ptr);
++int crypto_pri_matches_pub(char *fname_pri, uint8_t *key_ptr, uint32_t len);
+ void crypto_hash_init(void *ctx);
+ void crypto_hash_update(void *ctx, void *data, uint32_t len);
+ void crypto_hash_final(void *hash, void *ctx);
+diff --git a/tests/smoke.sh b/tests/smoke.sh
+index f719c41..8a7635a 100755
+--- a/tests/smoke.sh
++++ b/tests/smoke.sh
+@@ -92,6 +92,31 @@ if openssl version | grep -qE '^OpenSSL ([3-9]|[1-9][0-9])\.'; then
+ 	pass "SubjectPublicKeyInfo public key accepted"
+ fi
+ 
++for i in 1 2 3; do
++        ./gen_keys -k srk$i.pub -p srk$i.pri 2048 > /dev/null
++done
++srk_input() {
++        sed -e 's/^PUB_KEY=.*/PUB_KEY=srk1.pub,srk2.pub,srk3.pub/' \
++            -e 's/^KEY_SELECT=.*/KEY_SELECT=2/' \
++            -e "s/^PRI_KEY=.*/PRI_KEY=$1/" \
++                input_files/uni_pbi/lx2160/input_pbi_flexspi_nor_secure > input_srk
++}
++srk_input srk2.pri
++./uni_pbi input_srk > srk_sel.log 2>&1 || { cat srk_sel.log; fail "single PRI_KEY at KEY_SELECT"; }
++pass "single PRI_KEY at KEY_SELECT=2 of 3 SRKs"
++srk_input srk1.pri
++if ./uni_pbi input_srk > srk_bad.log 2>&1; then
++        fail "PRI_KEY not matching KEY_SELECT was accepted"
++fi
++grep -q "does not match" srk_bad.log || { cat srk_bad.log; fail "no mismatch error"; }
++pass "PRI_KEY not matching KEY_SELECT rejected"
++srk_input srk2.pri,srk1.pri,srk3.pri
++if ./uni_pbi input_srk > srk_nn.log 2>&1; then
++        fail "swapped PRI_KEY list was accepted"
++fi
++grep -q "does not match" srk_nn.log || { cat srk_nn.log; fail "no mismatch error for swapped list"; }
++pass "swapped PRI_KEY list rejected"
++
+ # Other tools
+ ./gen_fusescr input_files/gen_fusescr/ls104x_1012/input_fuse_file > fuse.log 2>&1 || { cat fuse.log; fail "gen_fusescr"; }
+ [ -s fuse_scr.bin ] || fail "fuse_scr.bin not created"
+diff --git a/tools/header_generation/create_hdr_common.c b/tools/header_generation/create_hdr_common.c
+index 6df563e..81b31a2 100644
+--- a/tools/header_generation/create_hdr_common.c
++++ b/tools/header_generation/create_hdr_common.c
+@@ -394,7 +394,7 @@ int create_hdr(int argc, char **argv)
+  ***************************************************************************/
+ int create_srk_calc_hash(uint32_t max_keys)
+ {
+-	int i, ret;
++	int i, pri, ret;
+ 	uint32_t key_len;
+ 	uint8_t ctx[CRYPTO_HASH_CTX_SIZE];
+ 
+@@ -415,7 +415,8 @@ int create_srk_calc_hash(uint32_t max_keys)
+ 	}
+ 
+ 	if (gd.option_img_hash == 0 && gd.option_srk_hash == 0) {
+-		if (gd.num_srk_entries != gd.num_pri_key) {
++		if (gd.num_pri_key != 1 &&
++		    gd.num_pri_key != gd.num_srk_entries) {
+ 			printf("Public and Private Key Count Mismatch\n");
+ 			return FAILURE;
+ 		}
+@@ -433,6 +434,22 @@ int create_srk_calc_hash(uint32_t max_keys)
+ 			gd.key_table[i].key_len = htonl(key_len);
+ 		if (ret != SUCCESS)
+ 			break;
++		if (gd.num_pri_key == gd.num_srk_entries)
++			pri = i;
++		else if (i == gd.srk_sel - 1)
++			pri = 0;
++		else
++			pri = -1;
++
++		if (gd.option_img_hash == 0 && gd.option_srk_hash == 0 &&
++		    pri >= 0 &&
++		    crypto_pri_matches_pub(gd.pri_fname[pri],
++					   gd.key_table[i].pkey,
++					   key_len) != SUCCESS) {
++			printf("PRI_KEY %s does not match PUB_KEY %s (key %d)\n",
++			       gd.pri_fname[pri], gd.pub_fname[i], i + 1);
++			return FAILURE;
++		}
+ 	}
+ 
+ 	/* Update the size of SRK Table */
+@@ -497,8 +514,10 @@ int parse_input_file(char **list, uint32_t num_list)
+ int calculate_signature(void)
+ {
+ 	int ret;
++	uint32_t pri = (gd.num_pri_key == 1) ? 0 : gd.srk_sel - 1;
++
+ 	ret = crypto_rsa_sign(gd.img_hash, SHA256_DIGEST_LENGTH,
+-		gd.rsa_sign, &gd.rsa_size, gd.pri_fname[gd.srk_sel - 1]);
++		gd.rsa_sign, &gd.rsa_size, gd.pri_fname[pri]);
+ 	if (ret != SUCCESS)
+ 		printf("Error in Signing\n");
+ 
+-- 
+2.53.0
+

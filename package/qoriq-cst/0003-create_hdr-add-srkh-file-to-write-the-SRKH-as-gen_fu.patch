@@ -1,0 +1,218 @@
+From 39360b136b98a570824400a7b292fd755b649468 Mon Sep 17 00:00:00 2001
+From: Vincent <vjardin@free.fr>
+Date: Sun, 6 Dec 2026 22:47:20 +0100
+Subject: [PATCH] create_hdr: add --srkh-file to write the SRKH as gen_fusescr
+ fields
+
+The SRK table hash is the value to fuse in the SFP SRKH registers and
+cannot be changed afterwards.
+
+The header tools print it as 8 SFP_SRKHR words that the user then
+copies into the SRKH_0 to SRKH_7 fields of the gen_fusescr input file
+by hand, a step where a typo, a wrong word order or a stale value fuses
+an SRKH that matches no image.
+
+The printed words are not always the ones to fuse. TF-A fuse_prov
+writes each SRKH_n field with a 32 bit core write, so on a little
+endian SFP (LX2160A, LS1028A, LS1088A, LS2088A) each word has to be
+byte swapped for the fused SRKH to match the hash.
+On a big endian SFP (LS1043A, LS1046A, LS1012A) the printed words
+are used as they are.
+
+--srkh-file <file> writes those 8 fields directly, in the byte
+order of the SFP of PLATFORM, with the le: or be: prefix that
+gen_fusescr checks against its own PLATFORM. A PLATFORM without a
+known SFP byte order is refused. It works with or without --hash.
+
+The smoke test feeds both byte orders to gen_fusescr: on a little
+endian SFP the SRKH of fuse_scr.bin is the SRK hash itself, and words
+made for the other SFP are refused.
+
+Reported-by: Leo Denieul <leo.denieul.yoshino@gmail.com>
+Signed-off-by: Vincent Jardin <vjardin@free.fr>
+Upstream: https://github.com/nxp-qoriq/cst/pull/10/commits/a6b3cfcfe0e56fc8b24124eb9af448a7cbaa4b2f
+Signed-off-by: Leo Denieul <leo.denieul.yoshino@gmail.com>
+---
+ common/include/global.h                       |  3 +
+ tests/smoke.sh                                | 23 ++++++++
+ tools/header_generation/create_hdr_common.c   | 59 +++++++++++++++++++
+ .../create_hdr_pbi/create_hdr_pbi_main.c      |  1 +
+ 4 files changed, 86 insertions(+)
+
+diff --git a/common/include/global.h b/common/include/global.h
+index 9f8edd3..0e673b8 100644
+--- a/common/include/global.h
++++ b/common/include/global.h
+@@ -37,6 +37,7 @@ int create_srk_calc_hash(uint32_t max_keys);
+ int parse_input_file(char **list, uint32_t num_list);
+ int calculate_signature(void);
+ int create_img_hash_file(void);
++int create_srkh_file(void);
+ int append_signature(void);
+ int create_ie_file(char *file_name);
+ int read_file_in_buffer(uint8_t *ptr, char *file_name);
+@@ -150,6 +151,7 @@ struct g_data_t {
+ 	uint8_t srk_hash_flag;
+ 	uint8_t hdr_file_flag;
+ 	uint8_t entry1_flag;
++	uint8_t srkh_file_flag;
+ 	uint8_t rcw_file_flag;
+ 	uint8_t rcw_opfile_flag;
+ 	char pub_fname[MAX_NUM_KEY][MAX_FNAME_LEN];
+@@ -179,6 +181,7 @@ struct g_data_t {
+ 
+ 	char hdr_file_name[MAX_FNAME_LEN];
+ 	char img_hash_file_name[MAX_FNAME_LEN];
++	char srkh_file_name[MAX_FNAME_LEN];
+ 	char rsa_sign_file_name[MAX_FNAME_LEN];
+ 	char sg_file_name[MAX_FNAME_LEN];
+ 
+diff --git a/tests/smoke.sh b/tests/smoke.sh
+index 8a7635a..e48d634 100755
+--- a/tests/smoke.sh
++++ b/tests/smoke.sh
+@@ -67,6 +67,29 @@ run_hdr pbi_ta3   rcw_sec.bin    uni_pbi    input_files/uni_pbi/lx2160/input_pbi
+ grep -qE '^[0-9a-f]{64}$' srk_hash.log || fail "--hash did not print a 64 hex digit SRK hash"
+ pass "--hash prints SRK hash"
+ 
++# --srkh-file writes the SRKH fields for the SFP of PLATFORM, gen_fusescr checks them
++srkh_fuse() {
++	local input=$1 template=$2
++	./uni_sign --hash --srkh-file srkh.txt "$input" > srkh.log 2>&1 || { cat srkh.log; fail "--srkh-file $input"; }
++	grep -v '^SRKH_' "input_files/gen_fusescr/$template/input_fuse_file" > input_fuse_srkh
++	cat srkh.txt >> input_fuse_srkh
++	rm -f fuse_scr.bin
++	./gen_fusescr input_fuse_srkh > fuse_srkh.log 2>&1
++}
++srkh_fuse input_files/uni_sign/lx2160/input_kernel_secure ls2088_1088 || { cat fuse_srkh.log; fail "gen_fusescr with little endian SRKH words"; }
++[ "$(grep -cE '^SRKH_[0-7]=le:[0-9a-f]{8}$' srkh.txt)" = 8 ] || fail "srkh.txt: 8 le: words expected"
++hash=$(grep -E '^[0-9a-f]{64}$' srkh.log)
++[ "$(od -An -tx1 -j44 -N32 fuse_scr.bin | tr -d ' \n')" = "$hash" ] || fail "fuse_scr.bin SRKH is not the SRK hash"
++pass "--srkh-file, little endian SFP: fuse_scr.bin carries the SRK hash"
++srkh_fuse input_files/uni_sign/ls104x_1012/input_bootscript_secure ls104x_1012 || { cat fuse_srkh.log; fail "gen_fusescr with big endian SRKH words"; }
++for i in 0 1 2 3 4 5 6 7; do
++	want=$(grep -oE "SFP SRKHR$i = [0-9a-f]{8}" srkh.log | cut -d' ' -f4)
++	grep -qx "SRKH_$i=be:$want" srkh.txt || fail "srkh.txt: SRKH_$i differs from be: SFP SRKHR$i"
++done
++pass "--srkh-file, big endian SFP: the words as printed"
++srkh_fuse input_files/uni_sign/lx2160/input_kernel_secure ls104x_1012 && fail "gen_fusescr took little endian SRKH words for a big endian SFP"
++pass "gen_fusescr refuses SRKH words made for another SFP"
++
+ # Two step flow: --img_hash, gen_sign, sign_embed
+ cp hdr_bs.out hdr_bs.ref
+ ./uni_sign --img_hash input_files/uni_sign/ls104x_1012/input_bootscript_secure > two_step.log 2>&1
+diff --git a/tools/header_generation/create_hdr_common.c b/tools/header_generation/create_hdr_common.c
+index 81b31a2..b8d85cd 100644
+--- a/tools/header_generation/create_hdr_common.c
++++ b/tools/header_generation/create_hdr_common.c
+@@ -50,6 +50,7 @@ static struct option long_options[] = {
+ 	{"in", required_argument, 0, 'i'},
+ 	{"app", required_argument, 0, 'a'},
+ 	{"app_off", required_argument, 0, 'o'},
++	{"srkh-file", required_argument, 0, 'k'},
+ 	{"help", no_argument, &gd.help_flag, 1},
+ 	{0, 0, 0, 0}
+ };
+@@ -58,6 +59,9 @@ static void print_usage(char *tool)
+ {
+ 	printf("\t--verbose          Display header Info after Creation\n");
+ 	printf("\t--hash             Print the SRK(Public key) hash.\n");
++	printf("\t--srkh-file <file> Write the SRK hash as the SRKH_0..SRKH_7\n");
++	printf("\t                   fields of a gen_fusescr input file, in\n");
++	printf("\t                   the byte order of the SFP of PLATFORM\n");
+ 	printf("\t--img_hash         Header is generated without Signature.\n");
+ 	printf("\t                   Image Hash is stored in separate file.\n");
+ 	printf("\t--help             Show the Help for Tool Usage.\n");
+@@ -256,6 +260,11 @@ int create_hdr(int argc, char **argv)
+ 				printf("offset is %d\n", offset);
+ 				append_flag = true;
+ 				break;
++			case 'k':
++				strncpy(gd.srkh_file_name, optarg,
++					MAX_FNAME_LEN - 1);
++				gd.srkh_file_flag = 1;
++				break;
+ 			default:
+ 				 printf("?? getopt returned character code 0%o ??\n", c);
+ 		}
+@@ -373,8 +382,20 @@ int create_hdr(int argc, char **argv)
+ 		srk = (uint32_t *)gd.srk_hash;
+ 		for (i = 0; i < SHA256_DIGEST_LENGTH / sizeof(uint32_t); i++)
+ 			printf("\n\t SFP SRKHR%i = %08x", i, htonl(srk[i]));
++		if (gd.srkh_file_flag) {
++			gd.srkh_order = sfp_order_of(cfg_taal);
++			ret = create_srkh_file();
++			if (ret != SUCCESS)
++				return ret;
++			printf("\n\t SRKH fields written to %s",
++			       gd.srkh_file_name);
++		}
+ 	} else {
+ 		printf("\nSRK (Public Key) Hash Not Available");
++		if (gd.srkh_file_flag) {
++			printf("\nError: --srkh-file needs the SRK hash\n");
++			return FAILURE;
++		}
+ 	}
+ 	ret = get_apnd_img(gd.input_file);
+ 	if (ret != SUCCESS)
+@@ -554,6 +575,44 @@ int append_signature(void)
+ 	return SUCCESS;
+ }
+ 
++/***************************************************************************
++ * Function	:	create_srkh_file
++ * Arguments	:	NONE
++ * Return	:	SUCCESS or FAILURE
++ * Description	:	Writes the SRK hash as SRKH_0..SRKH_7 gen_fusescr fields
++ ***************************************************************************/
++int create_srkh_file(void)
++{
++	int i;
++	FILE *fp;
++	const uint8_t *b;
++
++	if (gd.srkh_order != SFP_ORDER_LE && gd.srkh_order != SFP_ORDER_BE) {
++		printf("\nError: --srkh-file: SFP byte order of PLATFORM unknown\n");
++		return FAILURE;
++	}
++
++	fp = fopen(gd.srkh_file_name, "w");
++	if (fp == NULL) {
++		printf("Error in opening the file: %s\n", gd.srkh_file_name);
++		return FAILURE;
++	}
++	for (i = 0; i < SHA256_DIGEST_LENGTH / sizeof(uint32_t); i++) {
++		b = gd.srk_hash + i * sizeof(uint32_t);
++		if (gd.srkh_order == SFP_ORDER_LE)
++			fprintf(fp, "SRKH_%d=le:%02x%02x%02x%02x\n", i,
++				b[3], b[2], b[1], b[0]);
++		else
++			fprintf(fp, "SRKH_%d=be:%02x%02x%02x%02x\n", i,
++				b[0], b[1], b[2], b[3]);
++	}
++	if (fclose(fp) != 0) {
++		printf("Error in Writing to file %s\n", gd.srkh_file_name);
++		return FAILURE;
++	}
++	return SUCCESS;
++}
++
+ /***************************************************************************
+  * Function	:	create_img_hash_file
+  * Arguments	:	NONE
+diff --git a/tools/header_generation/create_hdr_pbi/create_hdr_pbi_main.c b/tools/header_generation/create_hdr_pbi/create_hdr_pbi_main.c
+index 0f725ec..1ed76b6 100644
+--- a/tools/header_generation/create_hdr_pbi/create_hdr_pbi_main.c
++++ b/tools/header_generation/create_hdr_pbi/create_hdr_pbi_main.c
+@@ -45,6 +45,7 @@ static struct option long_options[] = {
+ 	{"out", required_argument, 0, 'h'},
+ 	{"in", required_argument, 0, 'i'},
+ 	{"sben", no_argument, &gd.option_sb_en, 1},
++	{"srkh-file", required_argument, 0, 'k'},
+ 	{"help", no_argument, &gd.help_flag, 1},
+ 	{0, 0, 0, 0}
+ };
+-- 
+2.53.0
+
