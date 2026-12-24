@@ -1,0 +1,9 @@
+config BR2_PACKAGE_LSB_RELEASE_MINIMAL
+	bool "lsb-release-minimal"
+	select BR2_PACKAGE_COREUTILS if !BR2_PACKAGE_BUSYBOX # runtime (cat, cut, tr)
+	select BR2_PACKAGE_UTIL_LINUX if !BR2_PACKAGE_BUSYBOX
+	select BR2_PACKAGE_UTIL_LINUX_BINARIES if !BR2_PACKAGE_BUSYBOX # runtime (getopt)
+	help
+	  Minimal fake lsb-release that uses os-release.
+
+	  https://codeberg.org/gioele/lsb-release-minimal

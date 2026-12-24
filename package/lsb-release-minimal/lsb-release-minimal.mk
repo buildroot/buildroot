@@ -1,0 +1,38 @@
+################################################################################
+#
+# lsb-release-minimal
+#
+################################################################################
+
+LSB_RELEASE_MINIMAL_VERSION = 12.1
+LSB_RELEASE_MINIMAL_SOURCE = v$(LSB_RELEASE_MINIMAL_VERSION).tar.gz
+LSB_RELEASE_MINIMAL_SITE = https://codeberg.org/gioele/lsb-release-minimal/archive
+LSB_RELEASE_MINIMAL_LICENSE = ISC
+LSB_RELEASE_MINIMAL_LICENSE_FILES = LICENSE.txt
+
+define LSB_RELEASE_MINIMAL_INSTALL_TARGET_CMDS
+	$(INSTALL) -m 0755 $(@D)/lsb_release \
+		$(TARGET_DIR)/usr/bin/lsb_release
+endef
+
+ifeq ($(BR2_PACKAGE_COREUTILS),)
+define LSB_RELEASE_MINIMAL_NO_COREUTILS_BUSYBOX_CONFIG_FIXUPS
+	$(call KCONFIG_ENABLE_OPT,CONFIG_CAT)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_CUT)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_TR)
+endef
+endif
+
+ifeq ($(BR2_PACKAGE_UTIL_LINUX_BINARIES),)
+define LSB_RELEASE_MINIMAL_NO_UTIL_LINUX_BUSYBOX_CONFIG_FIXUPS
+	$(call KCONFIG_ENABLE_OPT,CONFIG_GETOPT)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_FEATURE_GETOPT_LONG)
+endef
+endif
+
+define LSB_RELEASE_MINIMAL_BUSYBOX_CONFIG_FIXUPS
+	$(LSB_RELEASE_MINIMAL_NO_COREUTILS_BUSYBOX_CONFIG_FIXUPS)
+	$(LSB_RELEASE_MINIMAL_NO_UTIL_LINUX_BUSYBOX_CONFIG_FIXUPS)
+endef
+
+$(eval $(generic-package))
