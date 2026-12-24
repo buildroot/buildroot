@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 22:14:56 +0100
+Subject: [PATCH] pjlib: use the barrier fallback with uClibc LinuxThreads
+
+uClibc-ng advertises _POSIX_BARRIERS even with LinuxThreads, where
+pthread_barrier_init and related functions are not implemented.
+Use the existing mutex and condition variable implementation in
+that case. Keep native barriers with NPTL.
+
+Upstream: Temporary workaround for uClibc-ng LinuxThreads.
+    Drop when supported toolchains no longer advertise _POSIX_BARRIERS
+    without barrier support. The libc fix was sent to wbx@uclibc-ng.org
+    on 2026-12-24, Message-ID:
+    <179812561820.2374092.8458175240848770446.uclibc-ng@benettiengineering.com>
+    https://github.com/pjsip/pjproject/pull/5600
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ pjlib/src/pj/os_core_unix.c | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/pjlib/src/pj/os_core_unix.c b/pjlib/src/pj/os_core_unix.c
+index d3c0ee6..8c181ce 100644
+--- a/pjlib/src/pj/os_core_unix.c
++++ b/pjlib/src/pj/os_core_unix.c
+@@ -165,8 +165,13 @@ struct pj_event_t
+ };
+ #endif  /* PJ_HAS_EVENT_OBJ */
+ 
++#if defined(_POSIX_BARRIERS) && _POSIX_BARRIERS >= 200112L && \
++    !defined(__UCLIBC_HAS_LINUXTHREADS__)
++#  define PJ_USE_PTHREAD_BARRIER 1
++#endif
++
+ struct pj_barrier_t {
+-#if defined(_POSIX_BARRIERS) && _POSIX_BARRIERS >= 200112L
++#ifdef PJ_USE_PTHREAD_BARRIER
+     /* pthread_barrier is supported. */
+     pthread_barrier_t barrier;
+ #else
+@@ -2260,7 +2265,7 @@ PJ_DEF(pj_status_t) pj_event_destroy(pj_event_t *event)
+ #endif  /* PJ_HAS_EVENT_OBJ */
+ 
+ ///////////////////////////////////////////////////////////////////////////////
+-#if defined(_POSIX_BARRIERS) && _POSIX_BARRIERS >= 200112L
++#ifdef PJ_USE_PTHREAD_BARRIER
+     /* pthread_barrier is supported. */
+ 
+ /**
+@@ -2308,7 +2313,7 @@ PJ_DEF(pj_status_t) pj_barrier_destroy(pj_barrier_t *barrier)
+     return PJ_STATUS_FROM_OS(status);
+ }
+ 
+-#else   // _POSIX_BARRIERS
++#else   // PJ_USE_PTHREAD_BARRIER
+     /* pthread_barrier is not supported. */
+ 
+ /**
+@@ -2374,7 +2379,7 @@ PJ_DEF(pj_status_t) pj_barrier_destroy(pj_barrier_t *barrier)
+     return pj_mutex_destroy(&barrier->mutex);
+ }
+ 
+-#endif  // _POSIX_BARRIERS
++#endif  // PJ_USE_PTHREAD_BARRIER
+ 
+ 
+ ///////////////////////////////////////////////////////////////////////////////
+-- 
+2.47.3
+
