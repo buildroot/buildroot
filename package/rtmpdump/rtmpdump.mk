@@ -5,7 +5,8 @@
 ################################################################################
 
 RTMPDUMP_VERSION = 6f6bb1353fc84f4cc37138baa99f586750028a01
-RTMPDUMP_SITE = https://git.ffmpeg.org/rtmpdump
+# The FFmpeg repository advertises null object IDs for several refs.
+RTMPDUMP_SITE = https://github.com/mirror/rtmpdump.git
 RTMPDUMP_SITE_METHOD = git
 RTMPDUMP_INSTALL_STAGING = YES
 # Note that rtmpdump is GPL-2.0 but librtmp has its own license and since we only
