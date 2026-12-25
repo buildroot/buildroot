@@ -34,6 +34,10 @@ endif
 REDIS_BUILDOPTS = $(TARGET_CONFIGURE_OPTS) \
 	PREFIX=$(TARGET_DIR)/usr MALLOC=libc WARNINGS=
 
+# The test modules are not installed and their Makefile invokes ld
+# directly, bypassing the compiler's ABI selection.
+REDIS_BUILDOPTS += TEST_MODULES=
+
 ifeq ($(BR2_PACKAGE_SYSTEMD),y)
 REDIS_DEPENDENCIES += systemd
 REDIS_BUILDOPTS += USE_SYSTEMD=yes
