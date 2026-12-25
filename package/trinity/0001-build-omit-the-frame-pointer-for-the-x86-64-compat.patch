@@ -1,0 +1,43 @@
+From dd70f9c718814b1390ac44d2ea9645229eb01fc3 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Fri, 25 Dec 2026 16:49:35 +0100
+Subject: [PATCH] build: omit the frame pointer for the x86-64 compat syscall
+ wrapper
+
+With CFLAGS=-O0, GCC reserves %rbp for the frame pointer and rejects
+the clobber in DO_32_SYSCALL:
+
+  error: bp cannot be used in 'asm' here
+
+Allow GCC to use %rbp for the sixth argument when compiling
+syscall.o. Leave the other objects and architectures alone.
+
+[Giulio: use syscall.o as this version predates the split into
+dispatch/syscall-exec.c.]
+
+Fixes: 85e96c85f3ab ("support user CFLAGS in Makefiles")
+Upstream: https://github.com/kernelslacker/trinity/pull/66
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ Makefile | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/Makefile b/Makefile
+index 88520a9..507b517 100644
+--- a/Makefile
++++ b/Makefile
+@@ -109,6 +109,11 @@ trinity: test $(OBJS) $(HEADERS)
+ 
+ df = $(DEPDIR)/$(*D)/$(*F)
+ 
++# The x86-64 compat syscall wrapper needs %rbp for the sixth argument.
++ifneq ($(filter x86_64%,$(MACHINE)),)
++syscall.o: private CFLAGS += -fomit-frame-pointer
++endif
++
+ %.o : %.c | $(VERSION_H)
+ 	$(QUIET_CC)$(CC) $(CFLAGS) -o $@ -c $<
+ 	@mkdir -p $(DEPDIR)/$(*D)
+-- 
+2.47.3
+
