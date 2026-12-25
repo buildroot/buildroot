@@ -1,0 +1,17 @@
+config BR2_PACKAGE_CPCD
+	bool "cpcd"
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_4_8 # linux/gpio.h
+	# libcpc is installed as a shared library: the upstream install()
+	# rule has no ARCHIVE destination.
+	depends on !BR2_STATIC_LIBS
+	help
+	  Co-Processor Communication Daemon (CPCd) lets several
+	  protocol stacks share one physical link (UART, SPI or
+	  SDIO) to a Silicon Labs secondary processor.
+
+	  https://github.com/SiliconLabsSoftware/cpc-daemon
+
+comment "cpcd needs a toolchain w/ threads, headers >= 4.8, dynamic library"
+	depends on !BR2_TOOLCHAIN_HAS_THREADS || \
+		!BR2_TOOLCHAIN_HEADERS_AT_LEAST_4_8 || BR2_STATIC_LIBS
