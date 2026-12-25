@@ -171,12 +171,12 @@ GDB_CONF_OPTS += --without-mpfr
 endif
 
 ifeq ($(BR2_PACKAGE_GDB_SERVER),y)
+# gdbserver does not use readline. Keep --with-system-readline to skip
+# the bundled copy, which fails to build with GCC 15 on GDB < 16.
 GDB_CONF_OPTS += \
 	--enable-gdbserver \
 	--with-system-readline
-GDB_DEPENDENCIES += \
-	$(TARGET_NLS_DEPENDENCIES) \
-	readline
+GDB_DEPENDENCIES += $(TARGET_NLS_DEPENDENCIES)
 else
 GDB_CONF_OPTS += --disable-gdbserver
 endif
