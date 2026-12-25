@@ -1,0 +1,19 @@
+[product]
+version = "100"
+machine = "buildroot"
+
+[target]
+boot_clock = 1008
+dcdc2_vol = 1400
+power_start = 0
+
+[uart_para]
+uart_debug_port = 0
+uart_debug_tx = port:PB22<2><1><default><default>
+uart_debug_rx = port:PB23<2><1><default><default>
+
+[dram_para]
+dram_baseaddr = 0x40000000
+dram_clk = 408
+dram_type = 3
+dram_size = 512
