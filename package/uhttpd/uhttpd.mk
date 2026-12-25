@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-UHTTPD_VERSION = 506e24987b97fbc866005bfb71316bd63601a1ef
+UHTTPD_VERSION = 93b05e0b65d91c23c5aa8fdde378df1f174ec71d
 UHTTPD_SITE = https://git.openwrt.org/project/uhttpd.git
 UHTTPD_SITE_METHOD = git
 UHTTPD_LICENSE = ISC
