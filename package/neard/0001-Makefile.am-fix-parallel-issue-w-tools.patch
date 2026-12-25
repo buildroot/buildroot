@@ -1,0 +1,36 @@
+From f7fc9ae8a97182499133cd6f34a8185f857acfd7 Mon Sep 17 00:00:00 2001
+From: Nicolas PARLANT <nicolas.parlant@parhuet.fr>
+Date: Thu, 2 Jul 2026 18:32:23 +0200
+Subject: [PATCH] Makefile.am: fix parallel issue w/ tools
+
+nciattach requires generated local_headers too
+
+In file included from tools/nciattach.c:47:
+./src/near.h:41:10: fatal error: near/dbus.h: No such file or directory
+   41 | #include <near/dbus.h>
+         |          ^~~~~~~~~~~~~
+	 compilation terminated.
+
+Signed-off-by: Nicolas PARLANT <nicolas.parlant@parhuet.fr>
+Signed-off-by: Krzysztof Kozlowski <krzk@kernel.org>
+Upstream: https://git.kernel.org/pub/scm/network/nfc/neard.git/commit/?id=f7fc9ae8a97182499133cd6f34a8185f857acfd7
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ Makefile.am | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Makefile.am b/Makefile.am
+index 592fb7c..1f6fbaa 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -263,6 +263,7 @@ $(se_seeld_OBJECTS) \
+ $(unit_test_ndef_parse_OBJECTS) \
+ $(unit_test_ndef_build_OBJECTS) \
+ $(unit_test_snep-read_OBJECTS) \
++$(tools_nciattach_OBJECTS) \
+ $(tools_snep_send_OBJECTS): $(local_headers)
+ 
+ include/near/version.h: include/version.h
+-- 
+2.47.3
+
