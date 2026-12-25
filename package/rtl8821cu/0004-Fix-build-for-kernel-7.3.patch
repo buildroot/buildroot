@@ -1,0 +1,84 @@
+From 747d9586cd7c2caaf74d7f2caa1415e446e7432b Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 11 Nov 2026 11:56:01 +0100
+Subject: [PATCH] Fix build for kernel 7.3
+
+With commits:
+https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=996753804410e1eb6dee4a1481b8eb6bc389e337
+https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=914781c72813989b512609a51f8abb68417f722d
+the cookie is pre-assigned by cfg80211 and remain_on_channel() and
+mgmt_tx() take it as u64 input argument instead of u64 pointer. So let's
+take the cookie by value and stop generating it in remain_on_channel()
+and mgmt_tx() according to linux version >= 7.3.
+
+Upstream: https://github.com/morrownr/8821cu-20210916/pull/218
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ os_dep/linux/ioctl_cfg80211.c | 20 +++++++++++++++++++-
+ 1 file changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/os_dep/linux/ioctl_cfg80211.c b/os_dep/linux/ioctl_cfg80211.c
+index 2dca989..1fa748b 100644
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -7681,12 +7681,18 @@ static s32 cfg80211_rtw_remain_on_channel(struct wiphy *wiphy,
+ #if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 8, 0))
+ 	enum nl80211_channel_type channel_type,
+ #endif
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
++	unsigned int duration, u64 cookie_val, const u8 *rx_addr)
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0))
+ 	unsigned int duration, u64 *cookie, const u8 *rx_addr)
+ #else
+ 	unsigned int duration, u64 *cookie)
+ #endif
+ {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
++	/* cookie is pre-assigned by cfg80211 */
++	u64 *cookie = &cookie_val;
++#endif
+ 	s32 err = 0;
+ 	u8 remain_ch = (u8) ieee80211_frequency_to_channel(channel->center_freq);
+ 	_adapter *padapter = NULL;
+@@ -7731,7 +7737,9 @@ static s32 cfg80211_rtw_remain_on_channel(struct wiphy *wiphy,
+ #endif
+ #endif
+ 
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0))
+ 	*cookie = ATOMIC_INC_RETURN(&prochinfo->ro_ch_cookie_gen);
++#endif
+ 
+ 	RTW_INFO(FUNC_ADPT_FMT"%s ch:%u duration:%d, cookie:0x%llx\n"
+ 		, FUNC_ADPT_ARG(padapter), wdev == wiphy_to_pd_wdev(wiphy) ? " PD" : ""
+@@ -8273,8 +8281,16 @@ static int cfg80211_rtw_mgmt_tx(struct wiphy *wiphy,
+ #else
+ 	struct cfg80211_mgmt_tx_params *params,
+ #endif
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
++	u64 cookie_val)
++#else
+ 	u64 *cookie)
++#endif
+ {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
++	/* cookie is pre-assigned by cfg80211 */
++	u64 *cookie = &cookie_val;
++#endif
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 14, 0)) || defined(COMPAT_KERNEL_RELEASE)
+ 	struct ieee80211_channel *chan = params->chan;
+ 	const u8 *buf = params->buf;
+@@ -8349,8 +8365,10 @@ static int cfg80211_rtw_mgmt_tx(struct wiphy *wiphy,
+ 	dvobj = adapter_to_dvobj(padapter);
+ 	pwdev_priv = adapter_wdev_data(padapter);
+ 
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0))
+ 	/* cookie generation */
+ 	*cookie = pwdev_priv->mgmt_tx_cookie++;
++#endif
+ 
+ #ifdef CONFIG_DEBUG_CFG80211
+ 	RTW_INFO(FUNC_ADPT_FMT"%s len=%zu, ch=%d"
+-- 
+2.47.3
+

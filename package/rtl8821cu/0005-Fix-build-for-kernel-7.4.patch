@@ -1,0 +1,119 @@
+From 052b08f66d217080c5499432588d8509f090f581 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Fri, 25 Dec 2026 13:58:54 +0100
+Subject: [PATCH] Fix build for kernel 7.4
+
+With commit:
+https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=3191dfbf0779337292526bacb53ac442650099da
+add/get/del_key() take enum nl80211_key_type type instead of bool
+pairwise. So let's take the key type and retrieve pairwise from it
+according to linux version >= 7.4.
+
+With commit:
+https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=d98a52ae914e9fef700047f1eca486087abb13db
+ndo_do_ioctl() has been removed, since nothing calls it anymore. So let's
+not set it and make is_rtw_ndev() recognize the driver's interfaces by
+ndo_start_xmit() instead according to linux version >= 7.4.
+
+Upstream: https://github.com/morrownr/8821cu-20210916/pull/218
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ os_dep/linux/ioctl_cfg80211.c | 18 +++++++++++++++---
+ os_dep/linux/os_intfs.c       |  9 ++++++++-
+ 2 files changed, 23 insertions(+), 4 deletions(-)
+
+diff --git a/os_dep/linux/ioctl_cfg80211.c b/os_dep/linux/ioctl_cfg80211.c
+index 1fa748b..480cc48 100644
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -1932,13 +1932,18 @@ static int cfg80211_rtw_add_key(struct wiphy *wiphy,
+ 	, int link_id
+ #endif
+ 	, u8 key_index
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++	, enum nl80211_key_type type
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+ 	, bool pairwise
+ #endif
+ 	, const u8 *mac_addr, struct key_params *params)
+ {
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
+ 	struct net_device *ndev = wdev->netdev;
++#endif
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++	bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
+ #endif
+ 	char *alg_name;
+ 	u32 param_len;
+@@ -2105,7 +2110,9 @@ static int cfg80211_rtw_get_key(struct wiphy *wiphy,
+ 	, int link_id
+ #endif
+ 	, u8 keyid
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++	, enum nl80211_key_type type
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+ 	, bool pairwise
+ #endif
+ 	, const u8 *mac_addr, void *cookie
+@@ -2114,6 +2121,9 @@ static int cfg80211_rtw_get_key(struct wiphy *wiphy,
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
+ 	struct net_device *ndev = wdev->netdev;
+ #endif
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++	bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
++#endif
+ #define GET_KEY_PARAM_FMT_S " keyid=%d"
+ #define GET_KEY_PARAM_ARG_S , keyid
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+@@ -2303,7 +2313,9 @@ static int cfg80211_rtw_del_key(struct wiphy *wiphy,
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+ 	int link_id,
+ #endif
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++				u8 key_index, enum nl80211_key_type type, const u8 *mac_addr)
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+ 				u8 key_index, bool pairwise, const u8 *mac_addr)
+ #else	/* (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) */
+ 				u8 key_index, const u8 *mac_addr)
+diff --git a/os_dep/linux/os_intfs.c b/os_dep/linux/os_intfs.c
+index 89a27b6..b340cd1 100644
+--- a/os_dep/linux/os_intfs.c
++++ b/os_dep/linux/os_intfs.c
+@@ -1764,7 +1764,10 @@ u16 rtw_os_recv_select_queue(u8 *msdu, enum rtw_rx_llc_hdl llc_hdl)
+ 
+ static u8 is_rtw_ndev(struct net_device *ndev)
+ {
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 29))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++	return ndev->netdev_ops
++		&& ndev->netdev_ops->ndo_start_xmit == rtw_xmit_entry;
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 29))
+ 	return ndev->netdev_ops
+ 		&& ndev->netdev_ops->ndo_do_ioctl
+ 		&& ndev->netdev_ops->ndo_do_ioctl == rtw_ioctl;
+@@ -1861,7 +1864,9 @@ static const struct net_device_ops rtw_netdev_ops = {
+ #endif
+ 	.ndo_set_mac_address = rtw_net_set_mac_address,
+ 	.ndo_get_stats = rtw_net_get_stats,
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0))
+ 	.ndo_do_ioctl = rtw_ioctl,
++#endif
+ #if ((LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)) && defined(CONFIG_MP_INCLUDED))
+ 	.ndo_siocdevprivate = rtw_siocdevprivate,
+ #endif
+@@ -3362,7 +3367,9 @@ static const struct net_device_ops rtw_netdev_vir_if_ops = {
+ 	.ndo_start_xmit = rtw_xmit_entry,
+ 	.ndo_set_mac_address = rtw_net_set_mac_address,
+ 	.ndo_get_stats = rtw_net_get_stats,
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0))
+ 	.ndo_do_ioctl = rtw_ioctl,
++#endif
+ #if ((LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)) && defined(CONFIG_MP_INCLUDED))
+ 	.ndo_siocdevprivate = rtw_siocdevprivate,
+ #endif
+-- 
+2.47.3
+

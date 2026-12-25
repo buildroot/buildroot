@@ -1,0 +1,86 @@
+From 5d59a55f91f9f55b4b5c4ef36cfaf2d7002b11a3 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 11 Nov 2026 11:55:56 +0100
+Subject: [PATCH] Fix build for kernel 7.2
+
+With commit:
+https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=079a028d6327e68cfa5d38b36123637b321c19a7
+strncpy() has been removed from the kernel. strscpy_pad() can't be used
+as a drop-in replacement since it always NUL-terminates and some callers
+rely on copying exactly n bytes (i.e. strncpy(path, szLine + 5, 1)). So
+let's provide a local rtw_strncpy() with the very same semantics of
+strncpy() and map strncpy to it according to linux version >= 7.2.
+
+With commit:
+https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=4dbd1829045ee4146ae16b0e1ad122d855a694cb
+remain_on_channel() gains argument rx_addr to filter by MAC address. So
+let's add that argument according to linux version >= 7.2.
+
+With commit:
+https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=1a15bf9708ba3bf80410065e113aa17cd6a18dcf
+WIPHY_FLAG_SUPPORTS_5_10_MHZ has been removed along with 5/10 MHz
+channel support. So let's set it only according to linux version < 7.2.
+
+Upstream: https://github.com/morrownr/8821cu-20210916/pull/218
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ include/osdep_service_linux.h | 17 +++++++++++++++++
+ os_dep/linux/ioctl_cfg80211.c |  6 +++++-
+ 2 files changed, 22 insertions(+), 1 deletion(-)
+
+diff --git a/include/osdep_service_linux.h b/include/osdep_service_linux.h
+index c25f6a2..5ab5cec 100644
+--- a/include/osdep_service_linux.h
++++ b/include/osdep_service_linux.h
+@@ -214,6 +214,23 @@ typedef void *timer_hdl_context;
+ #define from_timer     timer_container_of
+ #endif
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0))
++/*
++ * strncpy() has been removed from the kernel. Provide a local replacement
++ * with the very same semantics (no forced NUL-termination, zero padding up
++ * to n) since some callers rely on copying exactly n bytes.
++ */
++static inline char *rtw_strncpy(char *dest, const char *src, size_t n)
++{
++	size_t len = strnlen(src, n);
++
++	memcpy(dest, src, len);
++	memset(dest + len, 0, n - len);
++	return dest;
++}
++#define strncpy		rtw_strncpy
++#endif
++
+ #if (LINUX_VERSION_CODE > KERNEL_VERSION(2, 5, 41))
+ 	typedef struct work_struct _workitem;
+ #else
+diff --git a/os_dep/linux/ioctl_cfg80211.c b/os_dep/linux/ioctl_cfg80211.c
+index b6d2dfc..2dca989 100644
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -7681,7 +7681,11 @@ static s32 cfg80211_rtw_remain_on_channel(struct wiphy *wiphy,
+ #if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 8, 0))
+ 	enum nl80211_channel_type channel_type,
+ #endif
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0))
++	unsigned int duration, u64 *cookie, const u8 *rx_addr)
++#else
+ 	unsigned int duration, u64 *cookie)
++#endif
+ {
+ 	s32 err = 0;
+ 	u8 remain_ch = (u8) ieee80211_frequency_to_channel(channel->center_freq);
+@@ -10368,7 +10372,7 @@ static int rtw_cfg80211_init_wiphy(_adapter *adapter, struct wiphy *wiphy)
+ 	#endif
+ #endif
+ 
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 11, 0))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 11, 0)) && (LINUX_VERSION_CODE < KERNEL_VERSION(7, 2, 0))
+ #ifdef CONFIG_WIFI_MONITOR
+ 	/* Currently only for Monitor debugging */
+ 	wiphy->flags |= WIPHY_FLAG_SUPPORTS_5_10_MHZ;
+-- 
+2.47.3
+
