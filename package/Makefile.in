@@ -264,6 +264,12 @@ export PERL=$(shell which perl)
 # finds this perl module by exporting the proper value for PERL5LIB.
 export PERL5LIB=$(HOST_DIR)/lib/perl
 
+# msgfmt from host-gettext-gnu looks for ITS rules in the HOST_DIR it
+# was configured with. With per-package directories, that is the one of
+# host-gettext-gnu, which doesn't contain the rules installed by other
+# packages (e.g. polkit), so add the HOST_DIR of the current package.
+export GETTEXTDATADIRS=$(HOST_DIR)/share/gettext
+
 TARGET_MAKE_ENV = \
 	GIT_DIR=. \
 	PATH=$(BR_PATH)
