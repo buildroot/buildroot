@@ -12,6 +12,7 @@ PYTHON_PILLOW_LICENSE_FILES = LICENSE
 PYTHON_PILLOW_CPE_ID_VENDOR = python
 PYTHON_PILLOW_CPE_ID_PRODUCT = pillow
 PYTHON_PILLOW_SETUP_TYPE = setuptools
+PYTHON_PILLOW_INSTALL_STAGING = YES
 
 PYTHON_PILLOW_DEPENDENCIES = host-pkgconf python-pybind
 PYTHON_PILLOW_BUILD_OPTS = \
@@ -82,5 +83,14 @@ PYTHON_PILLOW_BUILD_OPTS += -Czlib=enable
 else
 PYTHON_PILLOW_BUILD_OPTS += -Czlib=disable
 endif
+
+# Used by python-rgbmatrix. The headers have generic names, so keep them
+# in their own directory.
+define PYTHON_PILLOW_INSTALL_LIBIMAGING_HEADERS
+	$(INSTALL) -d -m 0755 $(STAGING_DIR)/usr/include/libImaging
+	$(INSTALL) -m 0644 $(@D)/src/libImaging/*.h \
+		$(STAGING_DIR)/usr/include/libImaging/
+endef
+PYTHON_PILLOW_POST_INSTALL_STAGING_HOOKS += PYTHON_PILLOW_INSTALL_LIBIMAGING_HEADERS
 
 $(eval $(python-package))
