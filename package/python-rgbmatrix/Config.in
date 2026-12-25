@@ -5,6 +5,7 @@ config BR2_PACKAGE_PYTHON_RGBMATRIX
 	depends on BR2_TOOLCHAIN_HAS_THREADS  # rpi-rgb-led-matrix
 	depends on !BR2_STATIC_LIBS  # rpi-rgb-led-matrix
 	select BR2_PACKAGE_HOST_PYTHON_CYTHON
+	select BR2_PACKAGE_PYTHON_PILLOW
 	select BR2_PACKAGE_RPI_RGB_LED_MATRIX
 
 comment "python-rgbmatrix needs a toolchain w/ C++, threads, dynamic libraries"
