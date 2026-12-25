@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-USTREAM_SSL_VERSION = b73250808101955484ac77f542909503a31043cc
+USTREAM_SSL_VERSION = 52fb242b17e0aa797833bf59a63f496c1ad266bb
 USTREAM_SSL_SITE = https://git.openwrt.org/project/ustream-ssl.git
 USTREAM_SSL_SITE_METHOD = git
 USTREAM_SSL_LICENSE = ISC
