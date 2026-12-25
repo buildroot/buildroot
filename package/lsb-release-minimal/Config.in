@@ -1,5 +1,7 @@
 config BR2_PACKAGE_LSB_RELEASE_MINIMAL
 	bool "lsb-release-minimal"
+	depends on BR2_PACKAGE_BUSYBOX || BR2_USE_MMU # coreutils, util-linux binaries
+	depends on BR2_PACKAGE_BUSYBOX || BR2_USE_WCHAR # coreutils
 	select BR2_PACKAGE_COREUTILS if !BR2_PACKAGE_BUSYBOX # runtime (cat, cut, tr)
 	select BR2_PACKAGE_UTIL_LINUX if !BR2_PACKAGE_BUSYBOX
 	select BR2_PACKAGE_UTIL_LINUX_BINARIES if !BR2_PACKAGE_BUSYBOX # runtime (getopt)
@@ -7,3 +9,7 @@ config BR2_PACKAGE_LSB_RELEASE_MINIMAL
 	  Minimal fake lsb-release that uses os-release.
 
 	  https://codeberg.org/gioele/lsb-release-minimal
+
+comment "lsb-release-minimal needs a toolchain w/ wchar"
+	depends on !BR2_PACKAGE_BUSYBOX && BR2_USE_MMU
+	depends on !BR2_USE_WCHAR
