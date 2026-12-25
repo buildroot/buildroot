@@ -1,0 +1,27 @@
+From 1f0df3220214cab68fa9f75d788a222fa0ebe72b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?P=C3=A1draig=20Brady?= <P@draigBrady.com>
+Date: Fri, 18 Dec 2026 08:56:16 +0000
+Subject: [PATCH] setup.cfg: remove wheel from setup_requires
+
+Upstream: https://github.com/pixelb/crudini/commit/1f0df3220214cab68fa9f75d788a222fa0ebe72b
+Signed-off-by: Marcus Hoffmann <buildroot@bubu1.eu>
+---
+ setup.cfg | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/setup.cfg b/setup.cfg
+index e2c4c18..4d5baae 100644
+--- a/setup.cfg
++++ b/setup.cfg
+@@ -20,7 +20,7 @@ classifiers =
+ [options]
+ install_requires = iniparse>=0.5
+ py_modules = crudini
+-setup_requires = setuptools>=44; wheel; setuptools_scm[toml]>=3.4.3
++setup_requires = setuptools>=44; setuptools_scm[toml]>=3.4.3
+ 
+ [bdist_wheel]
+ universal = 1
+-- 
+2.56.1
+

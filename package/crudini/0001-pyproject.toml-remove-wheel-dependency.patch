@@ -1,0 +1,34 @@
+From ae3be577f64523e13453b6efa61a546e8ba1c203 Mon Sep 17 00:00:00 2001
+From: Marcus Hoffmann <bubu@bubu1.eu>
+Date: Fri, 18 Dec 2026 00:32:04 +0100
+Subject: [PATCH] pyproject.toml: remove wheel dependency
+
+The wheel is not required for building crudini. It was only ever
+required for building a wheel/bdist, never for the sdist. And since
+setuptools 70.1 (released Jun 19, 2024) it's also no longer required for
+that (as setuptools vendored the necessary code for building wheels).
+
+This fixes a build error when not building with 'python -m build --no-isolation'
+i.e. in a distro build and not providing the wheel package (because it's
+never going to be used).
+
+Upstream: https://github.com/pixelb/crudini/commit/ae3be577f64523e13453b6efa61a546e8ba1c203
+Signed-off-by: Marcus Hoffmann <buildroot@bubu1.eu>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 66ddafd..03bdffd 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools>=44", "wheel", "setuptools_scm[toml]>=3.4.3"]
++requires = ["setuptools>=44", "setuptools_scm[toml]>=3.4.3"]
+ build-backend = "setuptools.build_meta"
+ 
+ [tool.setuptools_scm]
+-- 
+2.56.1
+
