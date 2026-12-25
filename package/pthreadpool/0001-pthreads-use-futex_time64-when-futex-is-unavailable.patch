@@ -1,0 +1,29 @@
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Subject: [PATCH] pthreads: use futex_time64 when futex is unavailable
+
+Linux on RV32 provides only the time64 variant of futex. The wait
+operation passes a null timeout and wake takes no timeout, so neither
+call depends on the layout of struct timespec. Keep using the original
+system call wherever it is available.
+
+Fixes: fc793bc6d7ea ("Refactor pthreadpool implementation")
+
+Upstream: https://github.com/Maratyszcza/pthreadpool/pull/58
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+diff --git a/src/pthreads.c b/src/pthreads.c
+--- a/src/pthreads.c
++++ b/src/pthreads.c
+@@ -21,7 +21,11 @@
+ 
+ 		/* Old Android NDKs do not define SYS_futex and FUTEX_PRIVATE_FLAG */
+ 		#ifndef SYS_futex
+-			#define SYS_futex __NR_futex
++			#if defined(__NR_futex)
++				#define SYS_futex __NR_futex
++			#else
++				#define SYS_futex __NR_futex_time64
++			#endif
+ 		#endif
+ 		#ifndef FUTEX_PRIVATE_FLAG
+ 			#define FUTEX_PRIVATE_FLAG 128
