@@ -1,0 +1,37 @@
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Subject: [PATCH] test: skip keysym-unicode when fork() is unavailable
+
+The Unicode test distributes the work among child processes.
+On systems without an MMU, fork() is not available. Use the same
+skip path as on Windows.
+
+Fixes: bc3e464b1e87 ("keysyms: Fix Unicode handling")
+
+Upstream: https://github.com/xkbcommon/libxkbcommon/pull/1154
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+diff --git a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -111,6 +111,9 @@
+ endif
+ if cc.links('int main(){if(__builtin_expect(1<0,0)){}}', name: '__builtin_expect')
+     configh_data.set('HAVE___BUILTIN_EXPECT', 1)
++endif
++if cc.has_function('fork', prefix: '#include <unistd.h>')
++    configh_data.set('HAVE_FORK', 1)
+ endif
+ if cc.has_header_symbol('unistd.h', 'eaccess', prefix: system_ext_define)
+     configh_data.set('HAVE_EACCESS', 1)
+diff --git a/test/keysym-unicode.c b/test/keysym-unicode.c
+--- a/test/keysym-unicode.c
++++ b/test/keysym-unicode.c
+@@ -6,7 +6,7 @@
+ 
+ #include "test.h"
+ 
+-#ifdef _WIN32
++#ifndef HAVE_FORK
+ 
+ int
+ main(void)
