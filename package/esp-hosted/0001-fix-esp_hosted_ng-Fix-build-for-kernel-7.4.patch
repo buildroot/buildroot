@@ -1,0 +1,73 @@
+From 89492d9e90dbb9c87abe4fbdca83e34fed213fad Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Fri, 25 Dec 2026 13:58:55 +0100
+Subject: [PATCH] fix(esp_hosted_ng): Fix build for kernel 7.4
+
+With commit:
+https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=3191dfbf0779337292526bacb53ac442650099da
+add/del_key() take enum nl80211_key_type type instead of bool
+pairwise. So let's take the key type and retrieve pairwise from it
+according to linux version >= 7.4.
+
+Upstream: https://github.com/espressif/esp-hosted-linux/pull/12
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ host/esp_cfg80211.c | 24 +++++++++++++++++++++---
+ 1 file changed, 21 insertions(+), 3 deletions(-)
+
+diff --git a/host/esp_cfg80211.c b/host/esp_cfg80211.c
+index dffaeef..4a49577 100644
+--- a/host/esp_cfg80211.c
++++ b/host/esp_cfg80211.c
+@@ -1293,9 +1293,17 @@ static int esp_cfg80211_del_key(struct wiphy *wiphy, struct wireless_dev *wdev,
+ #else
+ static int esp_cfg80211_del_key(struct wiphy *wiphy, struct net_device *dev,
+ #endif
+-				INT_LINK_ID u8 key_index, bool pairwise,
++				INT_LINK_ID u8 key_index,
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++				enum nl80211_key_type type,
++#else
++				bool pairwise,
++#endif
+ 				const u8 *mac_addr)
+ {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++	bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
++#endif
+ 	struct esp_wifi_device *priv = NULL;
+ 
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
+@@ -1319,9 +1327,17 @@ static int esp_cfg80211_del_key(struct wiphy *wiphy, struct net_device *dev,
+ 
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
+ static int esp_cfg80211_add_key(struct wiphy *wiphy, struct wireless_dev *wdev,
+-				INT_LINK_ID u8 key_index, bool pairwise,
++				INT_LINK_ID u8 key_index,
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++				enum nl80211_key_type type,
++#else
++				bool pairwise,
++#endif
+ 				const u8 *mac_addr, struct key_params *params)
+ {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++	bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
++#endif
+ 	struct net_device *dev = wdev->netdev;
+ #else
+ static int esp_cfg80211_add_key(struct wiphy *wiphy, struct net_device *dev,
+@@ -1346,7 +1362,9 @@ static int esp_cfg80211_add_key(struct wiphy *wiphy, struct net_device *dev,
+ 	esp_dbg("\n");
+ 
+ 	if (params->key_len == 0) {
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
++		return esp_cfg80211_del_key(wiphy, wdev, ZERO_LINK_ID key_index, type, mac_addr);
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
+ 		return esp_cfg80211_del_key(wiphy, wdev, ZERO_LINK_ID key_index, pairwise, mac_addr);
+ #else
+ 		return esp_cfg80211_del_key(wiphy, dev, ZERO_LINK_ID key_index, pairwise, mac_addr);
+-- 
+2.47.3
+
