@@ -20,6 +20,12 @@ LIBGLVND_LICENSE_FILES = \
 
 LIBGLVND_INSTALL_STAGING = YES
 
+# LinuxThreads uses emulated TLS. The assembly dispatch stubs need
+# native TLS, so use the pthread_getspecific() stubs instead.
+ifeq ($(BR2_TOOLCHAIN_HAS_THREADS_NPTL),)
+LIBGLVND_CONF_OPTS += -Ddispatch-tls=false
+endif
+
 ifeq ($(BR2_PACKAGE_XLIB_LIBX11),y)
 LIBGLVND_DEPENDENCIES += xlib_libX11
 LIBGLVND_CONF_OPTS += -Dx11=enabled
