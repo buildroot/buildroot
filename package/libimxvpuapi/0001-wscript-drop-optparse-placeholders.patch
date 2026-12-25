@@ -1,0 +1,26 @@
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Subject: [PATCH] wscript: drop optparse placeholders in option help
+
+Waf uses argparse, which treats %default as a %d conversion. Python
+3.14 validates the format string as soon as the option is registered
+and raises ValueError. Drop the placeholders for these two opt-in
+flags.
+
+Upstream: N/A, these options were removed in https://github.com/Freescale/libimxvpuapi/commit/1e9a5ed380f1db90b8e0bd5fe8bff8c737ea2370
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+diff --git a/wscript b/wscript
+--- a/wscript
++++ b/wscript
+@@ -47,9 +47,9 @@
+ 
+ 
+ def options(opt):
+-	opt.add_option('--enable-debug', action = 'store_true', default = False, help = 'enable debug build [default: %default]')
++	opt.add_option('--enable-debug', action = 'store_true', default = False, help = 'enable debug build')
+ 	opt.add_option('--enable-static', action = 'store_true', default = False, help = 'build static library [default: build shared library]')
+-	opt.add_option('--use-fslwrapper-backend', action = 'store_true', default = False, help = 'use the Freescale VPU wrapper (= libfslvpuwrap) backend instead of the vpulib (= imx-vpu) one [default: %default]')
++	opt.add_option('--use-fslwrapper-backend', action = 'store_true', default = False, help = 'use the Freescale VPU wrapper (= libfslvpuwrap) backend instead of the vpulib (= imx-vpu) one')
+ 	opt.load('compiler_c')
+ 	opt.load('gnu_dirs')
+ 
