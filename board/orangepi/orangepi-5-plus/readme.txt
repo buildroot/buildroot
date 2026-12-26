@@ -11,17 +11,14 @@ Orangepi 5 Plus links:
 Upstream support
 ================
 
-Linux v6.12.x provides a good starting point for experiments with this board.
-All the basic features are already enabled including all the basic low-speed
-I2C/SPI/PWM peripherals, ethernet networking, USB 2.0, PCIe, eMMC, Audio.
-However advanced features such as graphics, display controllers, multimedia
-codecs, camera and image processing units are still in work. For details and
+Recent mainline Linux kernels provide good support for this board. In addition
+to basic peripherals such as I2C/SPI/PWM, 2.5GbE networking, USB 2.0/3.0, PCIe,
+eMMC, and Audio, upstream support now covers the Mali-G610 GPU via the panthor
+driver, HDMI output, and some VPU codecs via the hantro driver. Some advanced
+multimedia and camera features remain a work in progress. For details and
 updates check RK3588 hardware enablement status at Collabora gitlab, see:
 
 - https://gitlab.collabora.com/hardware-enablement/rockchip-3588/notes-for-rockchip-3588/-/blob/main/mainline-status.md
-
-Also keep an eye on RK3588 updates in kernel release announcements, e.g.
-- https://kernelnewbies.org/Linux_6.12
 
 How to Build
 ============
