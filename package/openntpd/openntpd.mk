@@ -4,14 +4,23 @@
 #
 ################################################################################
 
-OPENNTPD_VERSION = 6.8p1
+OPENNTPD_VERSION = 7.9p1
 OPENNTPD_SITE = http://ftp.openbsd.org/pub/OpenBSD/OpenNTPD
 OPENNTPD_LICENSE = MIT-like, BSD-2-Clause, BSD-3-Clause
 OPENNTPD_LICENSE_FILES = COPYING
 OPENNTPD_CPE_ID_VENDOR = openntpd
 OPENNTPD_DEPENDENCIES = host-bison
-# Need to autoreconf for our libtool patch to apply properly
+# 0001 patches configure.ac, and we need to autoreconf for our
+# libtool patch to apply properly
 OPENNTPD_AUTORECONF = YES
+
+# Buildroot handles the hardening flags (SSP, RELRO, FORTIFY_SOURCE).
+# Keep the drift file in /var/db and the control socket in /var/run,
+# as with previous versions.
+OPENNTPD_CONF_OPTS = \
+	--disable-hardening \
+	--localstatedir=/var/db \
+	--runstatedir=/var/run
 
 # Openntpd searches for tls_config_set_ca_mem which is only available
 # in LibreSSL

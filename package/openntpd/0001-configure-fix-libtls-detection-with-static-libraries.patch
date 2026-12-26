@@ -1,0 +1,38 @@
+From 18308d6b893d4d845ab65108aa19fd67a8793f63 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Tue, 17 Nov 2026 09:24:31 +0100
+Subject: [PATCH] configure: fix libtls detection with static libraries
+
+Commit 0d0290c ("we shouldn't need -lssl/crypto explicitly defined
+here") only links the libtls check against -ltls. This works with a
+shared libtls, but a static libtls also needs -lssl and -lcrypto, so
+the check fails and HTTPS constraints are silently disabled:
+
+  tls_config.c:(.text+0xa94): undefined reference to `SSLv23_method'
+
+If linking with -ltls alone fails, retry with -ltls -lssl -lcrypto.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream: https://github.com/openntpd-portable/openntpd-portable/pull/93
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ configure.ac | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/configure.ac b/configure.ac
+index 2f38e74..115f784 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -68,6 +68,12 @@ AM_CONDITIONAL([HAVE_CLOCK_GETTIME], [test "x$ac_cv_func_clock_gettime" = xyes])
+ saved_LIBS="$LIBS"
+ LIBS="$LIBS -ltls"
+ AC_CHECK_FUNCS([tls_config_set_ca_mem])
++if test "x$ac_cv_func_tls_config_set_ca_mem" = xno; then
++	# a static libtls needs its dependencies to be listed explicitly
++	AS_UNSET([ac_cv_func_tls_config_set_ca_mem])
++	LIBS="$saved_LIBS -ltls -lssl -lcrypto"
++	AC_CHECK_FUNCS([tls_config_set_ca_mem])
++fi
+ if test "x$ac_cv_func_tls_config_set_ca_mem" = xno; then
+ 	LIBS="$saved_LIBS"
+ fi
