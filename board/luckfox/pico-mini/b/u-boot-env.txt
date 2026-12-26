@@ -1,0 +1,2 @@
+bootargs=console=ttyS2,115200 mtdparts=spi2.0:256K(env),1M(idblock)ro,1M(uboot),8M(boot),119552K(ubi) ubi.mtd=ubi,0,0,0,1 ubi.fm_autoconvert=1 root=ubi0:rootfs rootfstype=ubifs rootwait
+bootcmd=mtd read boot 0x2000000 && bootm 0x2000000
