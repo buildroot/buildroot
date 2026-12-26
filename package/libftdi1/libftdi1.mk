@@ -32,7 +32,11 @@ endif
 
 ifeq ($(BR2_PACKAGE_LIBFTDI1_PYTHON_BINDINGS),y)
 LIBFTDI1_DEPENDENCIES += python3 host-swig
-LIBFTDI1_CONF_OPTS += -DPYTHON_BINDINGS=ON
+# Pass the host interpreter explicitly, otherwise CMake >= 4.4.3 rejects
+# it when its pointer size differs from the target's.
+LIBFTDI1_CONF_OPTS += \
+	-DPYTHON_BINDINGS=ON \
+	-DPython3_EXECUTABLE=$(HOST_DIR)/bin/python3
 else
 LIBFTDI1_CONF_OPTS += -DPYTHON_BINDINGS=OFF
 endif
