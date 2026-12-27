@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-UFTRACE_VERSION = 0.14
+UFTRACE_VERSION = 0.20
 UFTRACE_SITE = $(call github,namhyung,uftrace,v$(UFTRACE_VERSION))
 UFTRACE_LICENSE = GPL-2.0
 UFTRACE_LICENSE_FILES = COPYING
@@ -13,7 +13,10 @@ UFTRACE_CONFIGURE_OPTS = \
 	--without-libpython \
 	--without-libluajit \
 	--without-libncurses \
-	--without-capstone
+	--without-libunwind \
+	--without-capstone \
+	--without-libtraceevent \
+	--without-liblzma
 
 ifeq ($(BR2_i386),y)
 UFTRACE_ARCH = i386
