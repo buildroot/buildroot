@@ -1,0 +1,169 @@
+From c5479ae6416b8c53cd568ac506ae4b0846473114 Mon Sep 17 00:00:00 2001
+From: Namhyung Kim <namhyung@gmail.com>
+Date: Tue, 9 Apr 2024 23:04:33 -0700
+Subject: [PATCH] utils: Use uftrace_basename() consistently
+
+It should be straight-forward to replace basename(3) with
+uftrace_basename().
+
+Signed-off-by: Namhyung Kim <namhyung@gmail.com>
+Upstream: https://github.com/namhyung/uftrace/commit/f1acd94067b9b31afa27044bb3d4e937ea58beb3
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ utils/argspec.c       | 2 +-
+ utils/data-file.c     | 2 +-
+ utils/debug.c         | 2 +-
+ utils/dwarf.c         | 8 ++++----
+ utils/script-python.c | 2 +-
+ utils/session.c       | 4 ++--
+ utils/symbol.c        | 6 +++---
+ 7 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/utils/argspec.c b/utils/argspec.c
+index f382e549..2835a0ba 100644
+--- a/utils/argspec.c
++++ b/utils/argspec.c
+@@ -23,7 +23,7 @@ static int check_so_cb(struct dl_phdr_info *info, size_t size, void *data)
+ 	const char *soname = data;
+ 	int so_used = 0;
+ 
+-	if (!strncmp(basename(info->dlpi_name), soname, strlen(soname)))
++	if (!strncmp(uftrace_basename(info->dlpi_name), soname, strlen(soname)))
+ 		so_used = 1;
+ 
+ 	return so_used;
+diff --git a/utils/data-file.c b/utils/data-file.c
+index cf456bec..3e16e710 100644
+--- a/utils/data-file.c
++++ b/utils/data-file.c
+@@ -710,7 +710,7 @@ TEST_CASE(data_basic)
+ 
+ 	TEST_EQ(t->tid, 10);
+ 	TEST_EQ(t->tid, t->pid);
+-	TEST_STREQ(t->comm, basename(opts.exename));
++	TEST_STREQ(t->comm, uftrace_basename(opts.exename));
+ 
+ 	close_data_file(&opts, &handle);
+ 
+diff --git a/utils/debug.c b/utils/debug.c
+index bbf526fe..d38a81f9 100644
+--- a/utils/debug.c
++++ b/utils/debug.c
+@@ -118,7 +118,7 @@ static bool check_busybox(const char *pager)
+ check:
+ 	path = realpath(pager, NULL);
+ 	if (path) {
+-		ret = !strncmp("busybox", basename(path), 7);
++		ret = !strncmp("busybox", uftrace_basename(path), 7);
+ 		free(path);
+ 	}
+ 
+diff --git a/utils/dwarf.c b/utils/dwarf.c
+index a4b2c9b9..4492cd1a 100644
+--- a/utils/dwarf.c
++++ b/utils/dwarf.c
+@@ -469,7 +469,7 @@ static char *make_enum_name(Dwarf_Die *die)
+ 
+ 	off = dwarf_cuoffset(die);
+ 
+-	xasprintf(&enum_name, "_%s_%lx", basename(cu_name), off);
++	xasprintf(&enum_name, "_%s_%lx", uftrace_basename(cu_name), off);
+ 
+ 	/* replace forbidden characters */
+ 	tmp = enum_name;
+@@ -1879,7 +1879,7 @@ static FILE *create_debug_file(const char *dirname, const char *filename, char *
+ 	FILE *fp;
+ 	char *tmp;
+ 
+-	xasprintf(&tmp, "%s/%s.dbg", dirname, basename(filename));
++	xasprintf(&tmp, "%s/%s.dbg", dirname, uftrace_basename(filename));
+ 	if (match_debug_file(tmp, filename, build_id)) {
+ 		free(tmp);
+ 		return NULL;
+@@ -2022,7 +2022,7 @@ static void save_debug_entries(struct uftrace_dbg_info *dinfo, const char *dirna
+ 			save_debug_file(fp, 'R', entry->spec, 0);
+ 	}
+ 
+-	close_debug_file(fp, dirname, basename(filename), build_id);
++	close_debug_file(fp, dirname, uftrace_basename(filename), build_id);
+ }
+ 
+ void save_debug_info(struct uftrace_sym_info *sinfo, const char *dirname)
+@@ -2049,7 +2049,7 @@ static int load_debug_file(struct uftrace_dbg_info *dinfo, struct uftrace_symtab
+ 	char *func = NULL;
+ 	uint64_t offset = 0;
+ 
+-	xasprintf(&pathname, "%s/%s.dbg", dirname, basename(filename));
++	xasprintf(&pathname, "%s/%s.dbg", dirname, uftrace_basename(filename));
+ 
+ 	if (!match_debug_file(pathname, filename, build_id)) {
+ 		char *newfile;
+diff --git a/utils/script-python.c b/utils/script-python.c
+index d301caa9..260efb6e 100644
+--- a/utils/script-python.c
++++ b/utils/script-python.c
+@@ -231,7 +231,7 @@ static int set_python_path(char *py_pathname)
+ static int import_python_module(char *py_pathname)
+ {
+ 	PyObject *pName;
+-	char *py_basename = xstrdup(basename(py_pathname));
++	char *py_basename = xstrdup(uftrace_basename(py_pathname));
+ 
+ 	remove_py_suffix(py_basename);
+ 
+diff --git a/utils/session.c b/utils/session.c
+index 2d57dcac..abfc5b44 100644
+--- a/utils/session.c
++++ b/utils/session.c
+@@ -251,7 +251,7 @@ void create_session(struct uftrace_session_link *sessions, struct uftrace_msg_se
+ 
+ 	t = find_task(sessions, s->tid);
+ 	if (t) {
+-		strncpy(t->comm, basename(exename), sizeof(t->comm));
++		strncpy(t->comm, uftrace_basename(exename), sizeof(t->comm));
+ 		t->comm[sizeof(t->comm) - 1] = '\0';
+ 	}
+ 
+@@ -555,7 +555,7 @@ void create_task(struct uftrace_session_link *sessions, struct uftrace_msg_task
+ 
+ 	if (s != NULL) {
+ 		add_session_ref(t, s, msg->time);
+-		strncpy(t->comm, basename(s->exename), sizeof(t->comm));
++		strncpy(t->comm, uftrace_basename(s->exename), sizeof(t->comm));
+ 		t->comm[sizeof(t->comm) - 1] = '\0';
+ 	}
+ 
+diff --git a/utils/symbol.c b/utils/symbol.c
+index 3705c825..34ba29e8 100644
+--- a/utils/symbol.c
++++ b/utils/symbol.c
+@@ -1064,7 +1064,7 @@ static void load_module_symbol(struct uftrace_sym_info *sinfo, struct uftrace_mo
+ 		char buf[PATH_MAX];
+ 		char build_id[BUILD_ID_STR_SIZE];
+ 
+-		xasprintf(&symfile, "%s/%s.sym", sinfo->symdir, basename(m->name));
++		xasprintf(&symfile, "%s/%s.sym", sinfo->symdir, uftrace_basename(m->name));
+ 		if (access(symfile, F_OK) == 0) {
+ 			if (check_symbol_file(symfile, buf, sizeof(buf), build_id,
+ 					      sizeof(build_id)) > 0 &&
+@@ -1172,7 +1172,7 @@ void load_module_symtabs(struct uftrace_sym_info *sinfo)
+ 	}
+ 
+ 	for_each_map(sinfo, map) {
+-		const char *libname = basename(map->libname);
++		const char *libname = uftrace_basename(map->libname);
+ 		bool skip = false;
+ 
+ 		for (k = 0; k < ARRAY_SIZE(skip_libs); k++) {
+@@ -1336,7 +1336,7 @@ void save_module_symtabs(const char *dirname)
+ 	while (n != NULL) {
+ 		mod = rb_entry(n, typeof(*mod), node);
+ 
+-		xasprintf(&symfile, "%s/%s.sym", dirname, basename(mod->name));
++		xasprintf(&symfile, "%s/%s.sym", dirname, uftrace_basename(mod->name));
+ 
+ 		read_build_id(mod->name, build_id, sizeof(build_id));
+ 		save_module_symbol_file(&mod->symtab, mod->name, build_id, symfile, 0);
+-- 
+2.34.1
+

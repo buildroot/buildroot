@@ -1,0 +1,71 @@
+From 205bfef0791abf0f7eb70474d0a55aac6a03ac11 Mon Sep 17 00:00:00 2001
+From: Namhyung Kim <namhyung@gmail.com>
+Date: Tue, 9 Apr 2024 22:47:04 -0700
+Subject: [PATCH] mcount: Move uftrace_basename() to utils.h
+
+It'll be used instead of the library version due to the confusing
+POSIX/GNU differences.  We'd like to keep the GNU behavior but
+supporting both glibc and musl can be complicated.
+
+Signed-off-by: Namhyung Kim <namhyung@gmail.com>
+Upstream: https://github.com/namhyung/uftrace/commit/1376a5fc5cf0db7c33f5422b62323c8df83365e9
+[Yegor: backport to 0.14]
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ libmcount/internal.h | 1 -
+ libmcount/wrap.c     | 7 -------
+ utils/utils.h        | 8 ++++++++
+ 3 files changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/libmcount/internal.h b/libmcount/internal.h
+index d1d6a13a..b63949d1 100644
+--- a/libmcount/internal.h
++++ b/libmcount/internal.h
+@@ -409,7 +409,6 @@ extern struct uftrace_mmap *new_map(const char *path, uint64_t start, uint64_t e
+ extern void record_proc_maps(char *dirname, const char *sess_id, struct uftrace_sym_info *sinfo);
+ extern void mcount_rstack_inject_return(struct mcount_thread_data *mtdp,
+ 					unsigned long *frame_pointer, unsigned long addr);
+-extern const char *uftrace_basename(const char *pathname);
+ 
+ #ifndef DISABLE_MCOUNT_FILTER
+ extern void save_argument(struct mcount_thread_data *mtdp, struct mcount_ret_stack *rstack,
+diff --git a/libmcount/wrap.c b/libmcount/wrap.c
+index fd05655b..fa8d2f70 100644
+--- a/libmcount/wrap.c
++++ b/libmcount/wrap.c
+@@ -23,13 +23,6 @@ struct dlopen_base_data {
+ 	uint64_t timestamp;
+ };
+ 
+-const char *uftrace_basename(const char *pathname)
+-{
+-	const char *p = strrchr(pathname, '/');
+-
+-	return p ? p + 1 : pathname;
+-}
+-
+ static void send_dlopen_msg(struct mcount_thread_data *mtdp, const char *sess_id,
+ 			    uint64_t timestamp, uint64_t base_addr, const char *libname)
+ {
+diff --git a/utils/utils.h b/utils/utils.h
+index 393def81..39c9522f 100644
+--- a/utils/utils.h
++++ b/utils/utils.h
+@@ -400,6 +400,14 @@ struct uftrace_data;
+ char *get_event_name(struct uftrace_data *handle, unsigned evt_id);
+ char *absolute_dirname(const char *path, char *resolved_path);
+ 
++/* Do not modify the input path (unlike in POSIX version) */
++static inline const char *uftrace_basename(const char *pathname)
++{
++	const char *p = strrchr(pathname, '/');
++
++	return p ? p + 1 : pathname;
++}
++
+ char *uftrace_strerror(int errnum, char *buf, size_t buflen);
+ 
+ void stacktrace(void);
+-- 
+2.34.1
+
