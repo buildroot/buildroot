@@ -6,7 +6,9 @@
 
 NDISC6_VERSION = 1.0.9
 NDISC6_SOURCE = ndisc6-$(NDISC6_VERSION).tar.bz2
-NDISC6_SITE = https://www.remlab.net/files/ndisc6
+# Older releases are removed from the top-level directory, archive/ has
+# all of them, including the current one
+NDISC6_SITE = https://www.remlab.net/files/ndisc6/archive
 NDISC6_CONF_ENV = CC="$(TARGET_CC) -std=c11" LIBS=$(TARGET_NLS_LIBS)
 NDISC6_CONF_OPTS = --disable-rpath --disable-suid-install
 NDISC6_LICENSE = GPL-2.0 or GPL-3.0
