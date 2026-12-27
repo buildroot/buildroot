@@ -29,7 +29,7 @@ config BR2_PACKAGE_FWTS
 	  For testing EFI runtime services, the Kernel config must
 	  have CONFIG_EFI_TEST=y (since Kernel v4.9).
 
-	  https://wiki.ubuntu.com/FirmwareTestSuite
+	  https://github.com/fwts/fwts
 
 comment "fwts needs a glibc toolchain w/ wchar, threads, dynamic library"
 	depends on BR2_PACKAGE_FWTS_ARCH_SUPPORTS
