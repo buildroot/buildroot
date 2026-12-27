@@ -18,6 +18,8 @@ config BR2_PACKAGE_OPENMPI
 	depends on BR2_TOOLCHAIN_HAS_THREADS_NPTL
 	depends on BR2_INSTALL_LIBSTDCPP
 	depends on !BR2_STATIC_LIBS # dlfcn.h
+	select BR2_PACKAGE_HWLOC
+	select BR2_PACKAGE_LIBEVENT
 	help
 	  A High Performance Message Passing Library.
 
