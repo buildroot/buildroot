@@ -1,0 +1,39 @@
+From 7c4f5cb8c68dd16fdfed88be4501a835e2591ba1 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Sun, 27 Dec 2026 14:08:08 +0100
+Subject: [PATCH] Set ptr_next_token() outputs on invalid escapes
+
+On an invalid escape sequence, ptr_next_token() returned NULL without
+setting *len and *esc. Callers return early in that case, but GCC 15 at
+-Og can't see this and reports them as maybe uninitialized:
+
+  yyjson.h:297:55: error: 'len' may be used uninitialized [-Werror=maybe-uninitialized]
+
+This breaks the build of projects that use -Werror=uninitialized, such
+as fastfetch, which bundles yyjson. Set both outputs to 0 on the error
+path too.
+
+[Yegor: applied to the yyjson copy bundled in fastfetch]
+Upstream: https://github.com/ibireme/yyjson/pull/359
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ src/3rdparty/yyjson/yyjson.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/3rdparty/yyjson/yyjson.c b/src/3rdparty/yyjson/yyjson.c
+index a9bc5f8..5302d76 100644
+--- a/src/3rdparty/yyjson/yyjson.c
++++ b/src/3rdparty/yyjson/yyjson.c
+@@ -10590,6 +10590,8 @@ static_inline const char *ptr_next_token(const char **ptr, const char *end,
+             if (*cur++ == '~') {
+                 if (cur == end || (*cur != '0' && *cur != '1')) {
+                     *ptr = cur - 1;
++                    *len = 0;
++                    *esc = 0;
+                     return NULL;
+                 }
+                 esc_num++;
+-- 
+2.34.1
+
