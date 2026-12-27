@@ -1,0 +1,58 @@
+From 5a6ff5b5f75e5b1f2b919b46938eb1147a7fb3d6 Mon Sep 17 00:00:00 2001
+From: Petar Jovanovic <mips32r2@gmail.com>
+Date: Thu, 24 Dec 2026 01:09:23 +0100
+Subject: [PATCH] mips: Keep the ISA from CFLAGS for n32
+
+Since commit e61d13087, configure adds no ISA option of its own for
+o32 and n64 when CFLAGS sets one, but for n32 it still puts
+-march=mips64r2 into FLAG_M64. GCC rejects conflicting ISA options, so
+a build with, for example, CFLAGS="-march=mips64 -mabi=n32" fails:
+
+  cc1: error: '-mips64r2' conflicts with the other architecture
+  options, which specify a mips64 processor
+
+For n32, leave -march=mips64r2 out of FLAG_M64 when CFLAGS sets an
+ISA, as configure already does when the compiler targets R6.
+
+Based on a patch by Yegor Yefremov in bug 527958.
+
+[Yegor: backport to 3.27.1, which has no R6 check yet, drop NEWS]
+Upstream: https://sourceware.org/git/?p=valgrind.git;a=commit;h=c963592c05df52152bf7c5d083968e670c286c91
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ configure.ac | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/configure.ac b/configure.ac
+index 54f9d31..c9bca8b 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -2661,7 +2661,11 @@ AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+ #endif
+ ]])], [
+ VGCONF_ABI=N32
+-FLAG_M64="-march=mips64r2 -mabi=n32"
++if test -n "$ARCH"; then
++  FLAG_M64="-mabi=n32"
++else
++  FLAG_M64="-march=mips64r2 -mabi=n32"
++fi
+ AC_MSG_RESULT([yes])
+ ], [
+ AC_MSG_RESULT([no])
+@@ -2708,7 +2712,11 @@ if test "$ARCH_MAX" = "mips64" -a "x$VGCONF_ABI" = "x"; then
+         return 0;
+     ]])], [
+     VGCONF_ABI=N32
+-    FLAG_M64="-march=mips64r2 -mabi=n32"
++    if test -n "$ARCH"; then
++      FLAG_M64="-mabi=n32"
++    else
++      FLAG_M64="-march=mips64r2 -mabi=n32"
++    fi
+     AC_MSG_RESULT([yes])
+     ], [
+     AC_MSG_RESULT([no])
+-- 
+2.34.1
+
