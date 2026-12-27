@@ -1,0 +1,91 @@
+From 6afa2a4a88a122e5fc9560a7179dc23f67bbc0b8 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Mon, 30 Nov 2026 13:28:54 +0100
+Subject: [PATCH] Link with libintl if gettext() is not in the C library
+
+With C libraries such as musl or uClibc-ng, gettext() may be provided
+by a separate libintl, e.g. GNU gettext, whose <libintl.h> redirects
+gettext() to libintl_gettext(). As fwupd does not link with it, the
+build fails:
+
+  ld: libfwupdplugin/libfwupdplugin.so.p/fu-bios-settings.c.o: in function `fu_bios_settings_setup':
+  fu-bios-settings.c:(.text+0x1c38): undefined reference to `libintl_gettext'
+
+Use meson's intl dependency for the libraries and programs that use
+gettext. With glibc, it is provided by the C library, so nothing changes
+there.
+
+Upstream: https://github.com/fwupd/fwupd/commit/5d8802a8ce00e49204fbb59771145fffbf1eab8f
+[Yegor: backport to 2.0.4, also add intl to engine_dep]
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ libfwupdplugin/meson.build | 1 +
+ meson.build                | 5 +++++
+ plugins/meson.build        | 1 +
+ src/meson.build            | 2 ++
+ 4 files changed, 9 insertions(+)
+
+diff --git a/libfwupdplugin/meson.build b/libfwupdplugin/meson.build
+index 89cbe4091..a8e9288e4 100644
+--- a/libfwupdplugin/meson.build
++++ b/libfwupdplugin/meson.build
+@@ -342,6 +342,7 @@ pkgg_requires = [ 'gio-2.0',
+ 
+ library_deps = [
+   introspection_deps,
++  intl,
+   gmodule,
+   libjsonglib,
+   zlib,
+diff --git a/meson.build b/meson.build
+index f5ab5b127..5f251f116 100644
+--- a/meson.build
++++ b/meson.build
+@@ -262,6 +262,11 @@ if libarchive.found()
+ endif
+ endif
+ libjcat = dependency('jcat', version: '>= 0.2.0', fallback: ['libjcat', 'libjcat_dep'])
++# gettext() is in a separate libintl with e.g. musl or uClibc-ng
++intl = dependency(
++  'intl',
++  required: false,
++)
+ libjsonglib = dependency('json-glib-1.0', version: '>= 1.6.0', fallback: ['libjsonglib', 'libjsonglib_dep'])
+ libblkid = dependency('blkid', required: get_option('blkid'))
+ if libblkid.found()
+diff --git a/plugins/meson.build b/plugins/meson.build
+index 73a6c6640..ee7d88c35 100644
+--- a/plugins/meson.build
++++ b/plugins/meson.build
+@@ -2,6 +2,7 @@
+ plugin_deps = [
+   gio,
+   giounix,
++  intl,
+   gnutls,
+   gmodule,
+   libusb,
+diff --git a/src/meson.build b/src/meson.build
+index 1f86631fc..053f13334 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -5,6 +5,7 @@ endif
+ client_src = []
+ systemd_src = []
+ engine_dep = [
++  intl,
+   libarchive,
+   libjcat,
+   libxmlb,
+@@ -23,6 +24,7 @@ if get_option('passim').allowed()
+ endif
+ 
+ client_dep = [
++  intl,
+   libcurl,
+   libjcat,
+   libjsonglib,
+-- 
+2.34.1
+
