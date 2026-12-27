@@ -270,11 +270,9 @@ comment "boost-math needs a toolchain w/ gcc >= 5.0"
 
 config BR2_PACKAGE_BOOST_MPI
 	bool "boost-mpi"
-	depends on BR2_USE_MMU # openmpi
-	depends on BR2_TOOLCHAIN_HAS_ATOMIC # openmpi
+	depends on BR2_PACKAGE_OPENMPI_ARCH_SUPPORTS # openmpi
 	depends on BR2_TOOLCHAIN_HAS_THREADS_NPTL # openmpi
 	depends on !BR2_STATIC_LIBS # openmpi
-	depends on !BR2_sparc # openmpi
 	select BR2_PACKAGE_BOOST_SERIALIZATION
 	select BR2_PACKAGE_OPENMPI
 	help
@@ -282,9 +280,7 @@ config BR2_PACKAGE_BOOST_MPI
 	  distributed-memory parallel application programming.
 
 comment "boost-mpi needs a toolchain w/ dynamic library, NPTL"
-	depends on BR2_USE_MMU
-	depends on BR2_TOOLCHAIN_HAS_ATOMIC
-	depends on !BR2_sparc
+	depends on BR2_PACKAGE_OPENMPI_ARCH_SUPPORTS
 	depends on BR2_STATIC_LIBS || !BR2_TOOLCHAIN_HAS_THREADS_NPTL
 
 config BR2_PACKAGE_BOOST_NOWIDE
