@@ -3,6 +3,9 @@ config BR2_PACKAGE_UFTRACE_ARCH_SUPPORTS
 	default y if BR2_ARM_CPU_ARMV6 || BR2_ARM_CPU_ARMV7A
 	default y if BR2_aarch64
 	default y if BR2_i386
+	# arch/riscv64 saves and restores fa0-fa7 and reads floating-point
+	# arguments from them, so it needs the lp64d ABI
+	default y if BR2_RISCV_64 && BR2_RISCV_ABI_LP64D
 	default y if BR2_x86_64
 
 config BR2_PACKAGE_UFTRACE
