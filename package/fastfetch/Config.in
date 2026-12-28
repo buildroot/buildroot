@@ -3,6 +3,7 @@ config BR2_PACKAGE_FASTFETCH
 	depends on BR2_USE_MMU
 	depends on BR2_TOOLCHAIN_HAS_THREADS
 	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_13
+	depends on !BR2_STATIC_LIBS # dlopen()
 	help
 	  Fastfetch is a neofetch-like tool for displaying system
 	  information (OS, kernel, CPU, memory, etc...). It is
@@ -10,7 +11,8 @@ config BR2_PACKAGE_FASTFETCH
 
 	  https://github.com/fastfetch-cli/fastfetch
 
-comment "fastfetch needs a toolchain w/ threads, gcc >= 13"
+comment "fastfetch needs a toolchain w/ threads, gcc >= 13, dynamic library"
 	depends on BR2_USE_MMU
 	depends on !BR2_TOOLCHAIN_HAS_THREADS || \
-		!BR2_TOOLCHAIN_GCC_AT_LEAST_13
+		!BR2_TOOLCHAIN_GCC_AT_LEAST_13 || \
+		BR2_STATIC_LIBS
