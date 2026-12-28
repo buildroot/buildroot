@@ -15,7 +15,7 @@ RASDAEMON_DEPENDENCIES = libtraceevent
 # Use the argp-standalone package to provide this.
 ifeq ($(BR2_PACKAGE_ARGP_STANDALONE),y)
 RASDAEMON_DEPENDENCIES += argp-standalone
-RASDAEMON_CONF_ENV += LIBS="-largp"
+RASDAEMON_CONF_ENV += LIBS="-largp $(TARGET_NLS_LIBS)"
 endif
 
 ifeq ($(BR2_PACKAGE_SQLITE),y)
