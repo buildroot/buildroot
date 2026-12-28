@@ -1,0 +1,37 @@
+From 7cf3db599e7682ff9c1c6f318981f4343aa99e27 Mon Sep 17 00:00:00 2001
+From: Fengwei Tan <tfx2001@outlook.com>
+Date: Mon, 28 Dec 2026 16:36:04 +0800
+Subject: [PATCH] Drop unnecessary dependency on libxml2 in meson.build
+
+Upstream: https://github.com/RidgeRun/gst-shark/pull/132
+Signed-off-by: Fengwei Tan <tfx2001@outlook.com>
+---
+ meson.build | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index d4fd83f..6efb237 100644
+--- a/meson.build
++++ b/meson.build
+@@ -43,16 +43,15 @@ configinc = include_directories('.')
+ glib_dep      = dependency('glib-2.0',           version : '>=2.44.0', required : true)
+ gst_dep       = dependency('gstreamer-1.0',      version : '>=1.8.1', required : true)
+ gst_base_dep  = dependency('gstreamer-base-1.0', version : '>=1.0.0', required : true)
+-xmllib_dep    = dependency('libxml-2.0',         version : '>=1.0.0', required : true)
+ gio_dep       = dependency('gio-2.0',            version : '>=1.0.0', required : true)
+ gst_check_dep = dependency('gstreamer-check-1.0',version : '>=1.0.5', required : false)
+ gvc_dep       = dependency('libgvc',             version : '>=2.38', required : get_option('enable-plotting'))
+ 
+ ## Dependencies
+ # Define gst shark lib main dependencies
+-gst_shark_deps = [glib_dep, xmllib_dep, gst_dep, gio_dep, gvc_dep]
++gst_shark_deps = [glib_dep, gst_dep, gio_dep, gvc_dep]
+ # Define gst shark tracer main dependencies
+-gst_shark_tracers_deps = [glib_dep, xmllib_dep, gst_dep, gvc_dep]
++gst_shark_tracers_deps = [glib_dep, gst_dep, gvc_dep]
+ # Define test main dependencies
+ test_gst_shark_deps = [gst_base_dep, gst_check_dep, gst_dep, glib_dep]
+ 
+-- 
+2.98.0
+

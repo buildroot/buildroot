@@ -12,8 +12,10 @@ GST1_SHARK_GIT_SUBMODULES = YES
 GST1_SHARK_LICENSE = LGPL-2.1+
 GST1_SHARK_LICENSE_FILES = COPYING
 
-GST1_SHARK_AUTORECONF = YES
 GST1_SHARK_DEPENDENCIES = host-pkgconf gstreamer1 gst1-plugins-base
-GST1_SHARK_CONF_OPTS = --disable-graphviz
+GST1_SHARK_CONF_OPTS = \
+	-Denable-plotting=disabled \
+	-Denable-docs=false \
+	-Denable-tests=false
 
-$(eval $(autotools-package))
+$(eval $(meson-package))
