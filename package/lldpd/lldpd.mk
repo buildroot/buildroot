@@ -5,7 +5,7 @@
 ################################################################################
 
 LLDPD_VERSION = 1.0.22
-LLDPD_SITE = https://media.luffy.cx/files/lldpd
+LLDPD_SITE = https://media.bernat.ch/files/lldpd
 LLDPD_DEPENDENCIES = \
 	$(if $(BR2_PACKAGE_CHECK),check) \
 	host-pkgconf \
