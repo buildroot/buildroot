@@ -1,0 +1,35 @@
+From 4922fc17ba3a02d9ec3296c86d084373b0dd21cf Mon Sep 17 00:00:00 2001
+From: Florian Eckert <fe@dev.tdt.de>
+Date: Fri, 21 Feb 2025 13:18:25 +0100
+Subject: [PATCH] modem-manager: fix api change for function
+ fu_chunk_array_new_from_bytes
+
+Update API to fix compilation error that was added with commit:
+88050eef680945af4cbed1379a035c7574ee2ce4
+
+Signed-off-by: Florian Eckert <fe@dev.tdt.de>
+Upstream: https://github.com/fwupd/fwupd/commit/9c20ba535f27bfbb6a7a29aebec67dd7a945fdc6
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ plugins/modem-manager/fu-dfota-updater.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/plugins/modem-manager/fu-dfota-updater.c b/plugins/modem-manager/fu-dfota-updater.c
+index 04125d540..166958daf 100644
+--- a/plugins/modem-manager/fu-dfota-updater.c
++++ b/plugins/modem-manager/fu-dfota-updater.c
+@@ -173,7 +173,10 @@ fu_dfota_updater_parse_upload_result(FuDfotaUpdater *self,
+ gboolean
+ fu_dfota_updater_upload_firmware(FuDfotaUpdater *self, GBytes *fw, GError **error)
+ {
+-	g_autoptr(FuChunkArray) chunks = fu_chunk_array_new_from_bytes(fw, 0x0, 0x800);
++	g_autoptr(FuChunkArray) chunks = fu_chunk_array_new_from_bytes(fw,
++								       FU_CHUNK_ADDR_OFFSET_NONE,
++								       FU_CHUNK_PAGESZ_NONE,
++								       0x800);
+ 	guint chunk_count = fu_chunk_array_length(chunks);
+ 	g_autofree gchar *checksum = fu_dfota_updater_compute_checksum(fw);
+ 	g_autofree gchar *checksum_parsed = NULL;
+-- 
+2.34.1
+
