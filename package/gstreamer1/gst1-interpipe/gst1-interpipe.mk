@@ -4,11 +4,8 @@
 #
 ################################################################################
 
-GST1_INTERPIPE_VERSION = v1.1.8
-GST1_INTERPIPE_SITE = https://github.com/RidgeRun/gst-interpipe
-GST1_INTERPIPE_SITE_METHOD = git
-# fetch gst-interpipe/common sub module
-GST1_INTERPIPE_GIT_SUBMODULES = YES
+GST1_INTERPIPE_VERSION = 1.1.8
+GST1_INTERPIPE_SITE = $(call github,RidgeRun,gst-interpipe,v$(GST1_INTERPIPE_VERSION))
 
 GST1_INTERPIPE_LICENSE = LGPL-2.1
 GST1_INTERPIPE_LICENSE_FILES = COPYING
