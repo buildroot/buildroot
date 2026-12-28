@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-RTL8723BU_VERSION = 05a415476b4d07cd917040df061ed71c1d346d1f
+RTL8723BU_VERSION = 59e6062777e3a2c0c5a9124f294e4ad15380b037
 RTL8723BU_SITE = $(call github,benetti-engineering,rtl8723bu,$(RTL8723BU_VERSION))
 RTL8723BU_LICENSE = GPL-2.0, proprietary (*.bin firmware blobs)
 
