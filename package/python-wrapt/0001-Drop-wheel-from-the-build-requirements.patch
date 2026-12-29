@@ -1,0 +1,32 @@
+From 4d042c4bfd1dc2fd674291b3b7e0e8d19fcd39ff Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Wed, 30 Dec 2026 00:13:05 +0100
+Subject: [PATCH] Drop wheel from the build requirements.
+
+setuptools has been able to build wheels without the separate wheel
+package since version 70.1, so listing wheel only forces an extra build
+dependency, which breaks builds in environments that don't provide it,
+such as Buildroot when not using build isolation. Require setuptools 77.0
+instead, which is already needed for the SPDX license expression in
+pyproject.toml.
+
+Upstream: https://github.com/GrahamDumpleton/wrapt/pull/385
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 62bf361..ee9d290 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools>=62.0", "wheel"]
++requires = ["setuptools>=77.0"]
+ build-backend = "setuptools.build_meta"
+ 
+ [project]
+-- 
+2.34.1
+
