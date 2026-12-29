@@ -9,3 +9,18 @@ config BR2_PACKAGE_HTTPDATE
 	  successor of htpdate.
 
 	  https://github.com/twekkel/httpdate
+
+if BR2_PACKAGE_HTTPDATE
+
+config BR2_PACKAGE_HTTPDATE_NTP_SERVER
+	bool "NTP server"
+	help
+	  Build the minimal NTP server (-S), serving the synchronized
+	  time to NTP clients.
+
+config BR2_PACKAGE_HTTPDATE_METRICS
+	bool "Prometheus metrics"
+	help
+	  Build the Prometheus textfile metrics output (-M).
+
+endif

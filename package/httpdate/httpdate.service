@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 Type=simple
-Environment=HTTPDATE_ARGS="-s https://www.google.com"
+Environment=HTTPDATE_ARGS="https://www.google.com"
 EnvironmentFile=-/etc/default/httpdate
 ExecStart=/usr/sbin/httpdate -F $HTTPDATE_ARGS
 
