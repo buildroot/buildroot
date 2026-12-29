@@ -4,13 +4,11 @@
 #
 ################################################################################
 
-SER2NET_VERSION = 4.6.8
+SER2NET_VERSION = 4.6.11
 SER2NET_SITE = https://downloads.sourceforge.net/project/ser2net/ser2net
 SER2NET_LICENSE = GPL-2.0+
 SER2NET_LICENSE_FILES = COPYING
 SER2NET_DEPENDENCIES = gensio libyaml
-# We are patching configure.ac
-SER2NET_AUTORECONF = YES
 
 ifeq ($(BR2_PACKAGE_LIBXCRYPT),y)
 SER2NET_DEPENDENCIES += libxcrypt
