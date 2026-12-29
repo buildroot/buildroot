@@ -31,11 +31,20 @@ post_process_unpack "${base_name}" "${output}"
 # Do the Cargo vendoring
 pushd "${base_name}" > /dev/null
 
+# By default, "cargo vendor" ignores source replacement
+mirror_opts=()
+if [ "${BR_CARGO_MIRROR}" ]; then
+    mirror_opts+=( --respect-source-config )
+    mirror_opts+=( --config "source.crates-io.replace-with='buildroot-mirror'" )
+    mirror_opts+=( --config "registries.buildroot-mirror.index='${BR_CARGO_MIRROR}'" )
+fi
+
 # Create the local .cargo/config.toml with vendor info
 mkdir -p .cargo/
 mkdir -p "${CARGO_HOME}"
 flock "${CARGO_HOME}"/.br-lock \
 cargo vendor \
+    "${mirror_opts[@]}" \
     --manifest-path "${manifest}" \
     --locked VENDOR \
     > .cargo/config.toml

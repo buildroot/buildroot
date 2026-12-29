@@ -346,6 +346,27 @@ config BR2_GOPROXY
 
 	  See https://go.dev/ref/mod#module-proxy
 
+config BR2_CARGO_MIRROR
+	string "Cargo crates.io mirror"
+	default ""
+	depends on BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS
+	help
+	  URL of a crates.io mirror, used instead of crates.io to
+	  vendor the dependencies of Cargo packages.
+
+	  Both index types are supported:
+	    - sparse: sparse+http://example.com/index/
+	      (the trailing slash is required)
+	    - git: http://example.com/git/crates.io-index
+
+	  Leave empty to use crates.io.
+
+	  Dependencies from git repositories are still fetched from
+	  their own URL.
+
+	  See:
+	  https://doc.rust-lang.org/cargo/reference/source-replacement.html
+
 config BR2_CPAN_MIRROR
 	string "CPAN mirror (Perl packages)"
 	default "https://cpan.metacpan.org"
