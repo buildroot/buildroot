@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+Date: Tue, 29 Dec 2026 11:49:31 +0100
+Subject: [PATCH] pyproject.toml: do not require wheel
+
+setuptools builds wheels without the wheel package since version 70.1,
+and older versions ask for it by themselves. So there is no need to
+list it here.
+
+It breaks the builds without isolation when wheel is not installed:
+
+  ERROR Unmet dependencies (checked against .../host/bin/python3):
+          wheel
+                  wanted: any
+                  found: not installed
+
+Upstream: https://github.com/nucleic/cppy/pull/59
+
+Signed-off-by: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 4fcf14c..04181c0 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -42,7 +42,7 @@ changelog = "https://github.com/nucleic/cppy/blob/main/releasenotes.rst"
+ 
+ 
+ [build-system]
+-requires = ["setuptools>=61.2", "wheel", "setuptools_scm[toml]>=3.4.3"]
++requires = ["setuptools>=61.2", "setuptools_scm[toml]>=3.4.3"]
+ build-backend = "setuptools.build_meta"
+ 
+ [tool.setuptools]
