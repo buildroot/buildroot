@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-RTL8822CS_VERSION = f4263fc6ecd11465bf60ce142aa76e2e85e2cbf3
+RTL8822CS_VERSION = 5dc6204b3b0aca9341a1a13c0050857283ca84c1
 RTL8822CS_SITE = $(call github,jethome-iot,rtl88x2cs,$(RTL8822CS_VERSION))
 RTL8822CS_LICENSE = GPL-2.0
 
