@@ -3,7 +3,7 @@
 DAEMON="httpdate"
 PIDFILE="/var/run/$DAEMON.pid"
 
-HTTPDATE_ARGS="https://www.google.com"
+HTTPDATE_ARGS="-t https://www.google.com"
 
 # shellcheck source=/dev/null
 test -r "/etc/default/$DAEMON" && . "/etc/default/$DAEMON"
