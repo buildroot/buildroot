@@ -37,16 +37,24 @@ if BR2_PACKAGE_PYTHON_MATPLOTLIB
 
 config BR2_PACKAGE_PYTHON_MATPLOTLIB_QT
 	bool "qt display"
-	depends on BR2_ENABLE_LOCALE # qt5base-fontconfig
-	depends on BR2_USE_WCHAR # qt5base-fontconfig
-	depends on BR2_PACKAGE_QT5 # python-pyqt5
-	select BR2_PACKAGE_PYTHON_PYQT5
-	select BR2_PACKAGE_QT5BASE_FONTCONFIG
-	select BR2_PACKAGE_QT5BASE_WIDGETS
-	select BR2_PACKAGE_QT5SVG
+	depends on BR2_ENABLE_LOCALE # qt?base-fontconfig
+	depends on BR2_USE_WCHAR # qt?base-fontconfig
+	depends on BR2_PACKAGE_QT5 || \
+		(BR2_PACKAGE_QT6 && BR2_PACKAGE_LLVM_ARCH_SUPPORTS) # python-pyside6
+	# Qt5
+	select BR2_PACKAGE_PYTHON_PYQT5 if BR2_PACKAGE_QT5
+	select BR2_PACKAGE_QT5BASE_FONTCONFIG if BR2_PACKAGE_QT5
+	select BR2_PACKAGE_QT5BASE_WIDGETS if BR2_PACKAGE_QT5
+	select BR2_PACKAGE_QT5SVG if BR2_PACKAGE_QT5
+	# Qt6
+	select BR2_PACKAGE_PYTHON_PYSIDE6 if BR2_PACKAGE_QT6
+	select BR2_PACKAGE_QT6BASE_FONTCONFIG if BR2_PACKAGE_QT6
+	select BR2_PACKAGE_QT6BASE_WIDGETS if BR2_PACKAGE_QT6
+	select BR2_PACKAGE_QT6SVG if BR2_PACKAGE_QT6
 
 comment "Qt support needs a toolchain w/ locale, wchar"
-	depends on BR2_PACKAGE_QT5
+	depends on BR2_PACKAGE_QT5 || \
+		(BR2_PACKAGE_QT6 && BR2_PACKAGE_LLVM_ARCH_SUPPORTS) # python-pyside6
 	depends on !BR2_ENABLE_LOCALE || !BR2_USE_WCHAR
 
 endif
