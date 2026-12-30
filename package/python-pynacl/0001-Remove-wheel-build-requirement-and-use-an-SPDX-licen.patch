@@ -1,0 +1,86 @@
+From 450c4ca6831fd45b9301ff8bc5c3db425aafa514 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Wed, 30 Dec 2026 00:26:23 +0100
+Subject: [PATCH] Remove wheel build requirement and use an SPDX license
+ expression (#996)
+
+* Remove wheel from build-system requirements
+
+The setuptools build backend does not need wheel to be listed explicitly.
+setuptools >= 70.1 ships its own bdist_wheel implementation, and older
+versions request wheel themselves via get_requires_for_build_wheel().
+
+Listing it breaks builds without build isolation in environments that do
+not provide wheel, e.g. Buildroot:
+
+  ERROR Unmet dependencies:
+          wheel
+                  wanted: any
+                  found: not installed
+
+Assisted-by: Claude:claude-opus-5-5
+
+* Use an SPDX license expression in pyproject.toml
+
+setuptools deprecated the TOML table form of project.license as well as
+the license classifiers (PEP 639), and will stop supporting the former on
+2027-02-18. Use a plain SPDX expression and drop the classifier.
+
+Move the list of license files from setup.cfg to project.license-files,
+so that all license metadata lives in one place.
+
+SPDX expressions in project.license need setuptools >= 77, so raise the
+minimum version to 77.0.3. This makes the 74.0.0 exclusion redundant.
+
+Assisted-by: Claude:claude-opus-5-5
+
+Upstream: https://github.com/pyca/pynacl/commit/29f19b432da07c8b81e78f36955a03557ed69266
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ pyproject.toml | 7 +++----
+ setup.cfg      | 6 ------
+ 2 files changed, 3 insertions(+), 10 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 97aae1b..c3c8c63 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,8 +1,7 @@
+ [build-system]
+ # Must be kept in sync with `dependencies` below
+ requires = [
+-    "setuptools>=61.0.0,!=74.0.0",
+-    "wheel",
++    "setuptools>=77.0.3",
+     "cffi>=1.4.1; platform_python_implementation != 'PyPy' and python_version < '3.9'",
+     "cffi>=2.0.0; platform_python_implementation != 'PyPy' and python_version >= '3.9'",
+ ]
+@@ -18,9 +17,9 @@ authors = [
+     {name = "The PyNaCl developers", email = "cryptography-dev@python.org"}
+ ]
+ description = "Python binding to the Networking and Cryptography (NaCl) library"
+-license = {text = "Apache-2.0"}
++license = "Apache-2.0"
++license-files = ["LICENSE", "licenses/LICENSE.libsodium.txt"]
+ classifiers = [
+-    "License :: OSI Approved :: Apache Software License",
+     "Programming Language :: Python :: Implementation :: CPython",
+     "Programming Language :: Python :: Implementation :: PyPy",
+     "Programming Language :: Python :: Free Threading :: 3 - Stable",
+diff --git a/setup.cfg b/setup.cfg
+index 92bcaa1..aeaf8e9 100644
+--- a/setup.cfg
++++ b/setup.cfg
+@@ -1,9 +1,3 @@
+-[metadata]
+-license = Apache-2.0
+-license_files = 
+-	LICENSE
+-	licenses/LICENSE.libsodium.txt
+-
+ [flake8]
+ ignore = E203,E501,W503,W504
+ select = E,W,F,I
+-- 
+2.34.1
+
