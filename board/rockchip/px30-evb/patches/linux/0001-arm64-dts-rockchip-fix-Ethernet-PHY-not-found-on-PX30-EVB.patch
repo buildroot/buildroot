@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Wed, 23 Dec 2026 09:22:53 +0100
+Subject: [PATCH] arm64: dts: rockchip: fix Ethernet PHY not found on PX30 EVB
+
+Since the px30 gmac got an mdio subnode, the MDIO bus is registered
+with of_mdiobus_register(), which only probes the PHYs described in
+the device tree instead of scanning the whole bus. The PX30 EVB does
+not describe its RTL8201F PHY, so no PHY is found and Ethernet no
+longer works:
+
+  rk_gmac-dwmac ff360000.ethernet eth0: no phy found
+
+Describe the PHY, at address 0 on the MDIO bus, and point the gmac
+to it.
+
+Fixes: ede4837a504c ("arm64: dts: rockchip: add basic mdio node to px30")
+Upstream: https://lore.kernel.org/linux-rockchip/20261226004156.160282-1-giulio.benetti@benettiengineering.com/
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ arch/arm64/boot/dts/rockchip/px30-evb.dts | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/rockchip/px30-evb.dts b/arch/arm64/boot/dts/rockchip/px30-evb.dts
+index 85d1642eb9be..5e161250aea5 100644
+--- a/arch/arm64/boot/dts/rockchip/px30-evb.dts
++++ b/arch/arm64/boot/dts/rockchip/px30-evb.dts
+@@ -169,6 +169,7 @@ &emmc {
+ 
+ &gmac {
+ 	clock_in_out = "output";
++	phy-handle = <&rtl8201f>;
+ 	phy-supply = <&vcc_rmii>;
+ 	snps,reset-gpio = <&gpio2 13 GPIO_ACTIVE_LOW>;
+ 	snps,reset-active-low;
+@@ -497,6 +498,13 @@ &isp_mmu {
+ 	status = "okay";
+ };
+ 
++&mdio {
++	rtl8201f: ethernet-phy@0 {
++		compatible = "ethernet-phy-ieee802.3-c22";
++		reg = <0>;
++	};
++};
++
+ &pinctrl {
+ 	headphone {
+ 		hp_det: hp-det {
