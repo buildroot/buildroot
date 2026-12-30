@@ -1,0 +1,33 @@
+From d04c9f49aa57fd300f749cb0ca990442e7c6f248 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Wed, 30 Dec 2026 09:50:53 +0100
+Subject: [PATCH] build: drop wheel from the build requirements
+
+setuptools builds wheels on its own since version 70.1, so listing
+wheel only adds a build dependency, which breaks builds without build
+isolation in environments that don't provide it, such as Buildroot.
+Require setuptools 77.0 instead, which is already needed for the SPDX
+license expression.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream: https://github.com/svinota/pyroute2/pull/1529
+[Yegor: drop the pyproject.minimal.toml part, not in the sdist]
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index d734da04..f26c517f 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools", "wheel"]
++requires = ["setuptools>=77.0"]
+ build-backend = "setuptools.build_meta"
+ 
+ [project]
+-- 
+2.34.1
+
