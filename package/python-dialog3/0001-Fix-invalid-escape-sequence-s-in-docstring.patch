@@ -1,0 +1,30 @@
+From 40783020d5f0c73a4a14a751c0886f552a308bd2 Mon Sep 17 00:00:00 2001
+From: Florent Rougon <f.rougon@frougon.net>
+Date: Sat, 29 Nov 2025 14:23:13 +0100
+Subject: [PATCH] Fix invalid escape sequence \s in docstring
+
+Thanks to virlos for the report.
+Closes: <https://github.com/frougon/pythondialog/issues/15>.
+
+Upstream: https://sourceforge.net/p/pythondialog/code/ci/d982d2d6563e29bd32063491242718e90d8403f5/
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ dialog.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/dialog.py b/dialog.py
+index bc340c4..7ac009e 100644
+--- a/dialog.py
++++ b/dialog.py
+@@ -3676,7 +3676,7 @@ by :program:`dialog`.
+         Display nodes organized in a tree structure. Each node has a
+         *tag*, an *item* text, a selected *status*, and a *depth* in
+         the tree. Only the *item* texts are displayed in the widget;
+-        *tag*\s are only used for the return value. Only one node can
++        *tag*\\ s are only used for the return value. Only one node can
+         be selected at a given time, as for the :meth:`radiolist`
+         widget.
+ 
+-- 
+2.34.1
+
