@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Giulio Benetti <giulio.benetti@benettiengineering.com>
+Date: Tue, 29 Dec 2026 23:30:27 +0100
+Subject: [PATCH] setup.py: do not install the tests package
+
+find_packages() also finds the tests directory, so installing tinyrpc
+creates a top-level "tests" package in site-packages. This name is not
+specific to tinyrpc: any other project doing the same installs the same
+tests/__init__.py. Depending on the installer, one package then
+overwrites the files of the other, or the installation fails:
+
+  FileExistsError: File already exists: .../site-packages/tests/__init__.py
+
+It can also hide the tests package of a user's own project.
+
+The tests were added to the packages in commit 07e17a05081f ("Include
+tests in package"), so that distributions can run them when building
+the package. Keep them in the source distribution for that, using
+MANIFEST.in, but do not install them.
+
+Upstream: https://github.com/mbr/tinyrpc/pull/122
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ MANIFEST.in | 1 +
+ setup.py    | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/MANIFEST.in b/MANIFEST.in
+index a5021c6..fe24396 100644
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -1,2 +1,3 @@
+ include README.rst
+ include LICENSE
++recursive-include tests *.py
+diff --git a/setup.py b/setup.py
+index 78323bb..c5f8e70 100644
+--- a/setup.py
++++ b/setup.py
+@@ -14,7 +14,7 @@ setup(
+                 'library that, among other things, supports JSON-RPC and zmq.',
+     long_description=read('README.rst'),
+     long_description_content_type="text/x-rst",
+-    packages=find_packages(exclude=['examples']),
++    packages=find_packages(exclude=['examples', 'tests', 'tests.*']),
+     keywords='json rpc json-rpc jsonrpc 0mq zmq zeromq',
+     author='Marc Brinkmann',
+     author_email='git@marcbrinkmann.de',
