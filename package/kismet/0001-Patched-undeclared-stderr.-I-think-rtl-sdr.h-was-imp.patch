@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: o7-machinehum <ryan.cjw@gmail.com>
+Date: Fri, 23 May 2025 10:58:25 +0200
+Subject: [PATCH] Patched undeclared stderr. I think rtl-sdr.h was importing
+ stdio before.
+
+Upstream: https://github.com/kismetwireless/kismet/commit/ad6987d5f6db8228c8c30d4a164d2e388aa06364
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ capture_sdr_rtladsb_v2/capture_sdr_rtladsb_v2.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/capture_sdr_rtladsb_v2/capture_sdr_rtladsb_v2.c b/capture_sdr_rtladsb_v2/capture_sdr_rtladsb_v2.c
+index c0cd7b5..36b7559 100644
+--- a/capture_sdr_rtladsb_v2/capture_sdr_rtladsb_v2.c
++++ b/capture_sdr_rtladsb_v2/capture_sdr_rtladsb_v2.c
+@@ -65,7 +65,7 @@
+ #include <sys/stat.h>
+ 
+ #include <stdint.h>
+-
++#include <stdio.h>
+ #include <rtl-sdr.h>
+ 
+ #include "../capture_framework.h"
+-- 
+2.47.3
+
