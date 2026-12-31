@@ -1,0 +1,69 @@
+From 6e87820d545c37b79797c41c988feeb9295715f1 Mon Sep 17 00:00:00 2001
+From: Rich Felker <dalias@aerifal.cx>
+Date: Wed, 16 Dec 2026 00:11:54 -0500
+Subject: [PATCH] netlink: guard against non-kernel-source and/or oversized
+ packets
+
+a process with CAP_NET_ADMIN can reportedly send arbitrary netlink
+packets to the netlink socket. since the netlink payload is treated as
+trusted and not validated, this may yield elevation from CAP_NET_ADMIN
+to code execution in the context of a process calling interfaces that
+use netlink (if_nameindex/getifaddrs).
+
+use recvmsg to check that the sender has nl_pid==0 (kernel source) and
+that the message has not been truncated (in which case parsing could
+go out of bounds).
+
+Upstream: https://git.musl-libc.org/cgit/musl/commit/?id=6e87820d545c37b79797c41c988feeb9295715f1
+Signed-off-by: Fiona Klute <fiona.klute@gmx.de>
+---
+ src/network/netlink.c | 15 ++++++++++++++-
+ src/network/netlink.h |  5 +++++
+ 2 files changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/src/network/netlink.c b/src/network/netlink.c
+index 94dba7f5..c8d354e2 100644
+--- a/src/network/netlink.c
++++ b/src/network/netlink.c
+@@ -28,8 +28,21 @@ static int __netlink_enumerate(int fd, unsigned int seq, int type, int af,
+ 	if (r < 0) return r;
+ 
+ 	while (1) {
+-		r = recv(fd, u.buf, sizeof(u.buf), MSG_DONTWAIT);
++		struct sockaddr_nl snl;
++		struct msghdr mh = {
++			.msg_name = &snl,
++			.msg_namelen = sizeof snl,
++			.msg_iov = &(struct iovec){
++				.iov_base = u.buf,
++				.iov_len = sizeof u.buf,
++			},
++			.msg_iovlen = 1,
++		};
++		r = recvmsg(fd, &mh, MSG_DONTWAIT);
+ 		if (r <= 0) return -1;
++		/* Ignore truncated or non-kernels-source messages that may
++		 * be unsafe to parse without further validation. */
++		if ((mh.msg_flags & MSG_TRUNC) || snl.nl_pid) continue;
+ 		for (h = &u.reply; NLMSG_OK(h, (void*)&u.buf[r]); h = NLMSG_NEXT(h)) {
+ 			if (h->nlmsg_type == NLMSG_DONE) return 0;
+ 			if (h->nlmsg_type == NLMSG_ERROR) return -1;
+diff --git a/src/network/netlink.h b/src/network/netlink.h
+index 873fabe2..3c33e2e2 100644
+--- a/src/network/netlink.h
++++ b/src/network/netlink.h
+@@ -4,6 +4,11 @@
+ 
+ #define NETLINK_ROUTE 0
+ 
++struct sockaddr_nl {
++	unsigned short nl_family, __pad;
++	unsigned nl_pid, nl_groups;
++};
++
+ struct nlmsghdr {
+ 	uint32_t	nlmsg_len;
+ 	uint16_t	nlmsg_type;
+-- 
+2.55.0
+
