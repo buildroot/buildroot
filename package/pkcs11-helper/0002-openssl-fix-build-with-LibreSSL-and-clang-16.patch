@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Steffan Karger <steffan@karger.me>
+Date: Tue, 10 Nov 2026 12:40:16 +0000
+Subject: [PATCH] openssl: fix build with LibreSSL and clang >= 16
+
+LibreSSL reports OPENSSL_VERSION_NUMBER 0x20000000L, so we use the
+OpenSSL 1.1+ prototype for __pkcs11h_openssl_ex_data_dup(). LibreSSL
+however still declares CRYPTO_EX_dup like OpenSSL < 1.1 did, with a
+non-const 'from' and 'void *from_d'. Since clang 16 treats incompatible
+function pointer types as an error, the build fails.
+
+Use the old prototype for LibreSSL too. While at it, change from_d in
+that prototype back to 'void *', which is what both OpenSSL < 1.1 and
+LibreSSL declare. Commit 6b7674a changed it to 'void **' for both
+variants, but only OpenSSL 1.1+ uses that.
+
+Upstream: https://github.com/OpenSC/pkcs11-helper/commit/360ab252eedc06b915038e105b067acaba74bd04
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ lib/pkcs11h-openssl.c | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/lib/pkcs11h-openssl.c b/lib/pkcs11h-openssl.c
+index 611740f..8614911 100644
+--- a/lib/pkcs11h-openssl.c
++++ b/lib/pkcs11h-openssl.c
+@@ -334,13 +334,17 @@ static struct {
+ #endif
+ } __openssl_methods;
+ 
+-#if OPENSSL_VERSION_NUMBER < 0x10100001L
++/*
++ * OpenSSL < 1.1 and LibreSSL (which reports 0x20000000L) declare from_d as
++ * void *, although it actually points to the ex_data pointer.
++ */
++#if OPENSSL_VERSION_NUMBER < 0x10100001L || defined(LIBRESSL_VERSION_NUMBER)
+ static
+ int
+ __pkcs11h_openssl_ex_data_dup (
+ 	CRYPTO_EX_DATA *to,
+ 	CRYPTO_EX_DATA *from,
+-	void **from_d,
++	void *from_d,
+ 	int idx,
+ 	long argl,
+ 	void *argp
+-- 
+2.47.3
+
