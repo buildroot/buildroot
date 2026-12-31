@@ -4,14 +4,12 @@
 #
 ################################################################################
 
-RSYNC_VERSION = 3.5.2
+RSYNC_VERSION = 3.5.3
 RSYNC_SITE = https://rsync.samba.org/ftp/rsync/src
 RSYNC_LICENSE = GPL-3.0+ with exceptions
 RSYNC_LICENSE_FILES = COPYING
 RSYNC_CPE_ID_VENDOR = samba
 RSYNC_SELINUX_MODULES = rsync
-# We're patching configure.ac
-RSYNC_AUTORECONF = YES
 RSYNC_DEPENDENCIES = host-pkgconf zlib popt
 # We know that our C library is modern enough for C99 vsnprintf(). Since
 # configure can't detect this, we tell configure that vsnprintf() is safe.
