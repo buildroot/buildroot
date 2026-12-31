@@ -1,6 +1,7 @@
 config BR2_PACKAGE_MENDER_UPDATE_MODULES
 	bool "mender-update-modules"
 	depends on BR2_PACKAGE_HOST_GO_HOST_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_HOST_GO_HOST_CGO_LINKING_SUPPORTS
 	depends on BR2_PACKAGE_MENDER
 	select BR2_PACKAGE_HOST_MENDER_ARTIFACT
 	help
@@ -285,4 +286,5 @@ endif
 
 comment "mender-update-modules needs mender"
 	depends on BR2_PACKAGE_HOST_GO_HOST_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_HOST_GO_HOST_CGO_LINKING_SUPPORTS
 	depends on !BR2_PACKAGE_MENDER
