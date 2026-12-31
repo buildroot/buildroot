@@ -1,0 +1,68 @@
+From e10c6555884b1df85ace36380803aee46d87aa02 Mon Sep 17 00:00:00 2001
+From: Boris Kolpackov <boris@codesynthesis.com>
+Date: Mon, 6 Jan 2025 14:44:56 +0200
+Subject: [PATCH] Preliminary adjustments for GCC 15 plugin API changes
+
+Based on the GCC 2024-12-31 snapshot as packaged by Debian.
+
+Upstream: https://git.codesynthesis.com/cgit/odb/odb/commit/?id=41c8ccaffd14f4a17f5dcb0f1f5b136d2fd76b65
+Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+---
+ odb/gcc-fwd.hxx   | 4 ++++
+ odb/gcc.hxx       | 2 +-
+ odb/processor.cxx | 9 ++++++++-
+ 3 files changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/odb/gcc-fwd.hxx b/odb/gcc-fwd.hxx
+index 618b106b..39c7e111 100644
+--- a/odb/gcc-fwd.hxx
++++ b/odb/gcc-fwd.hxx
+@@ -20,8 +20,12 @@
+ #  undef SAFE_CTYPE_H
+ #  include <coretypes.h>
+ 
++#if BUILDING_GCC_MAJOR >= 15
++#  include <line-map.h> // location_t (included anyway by above headers)
++#else
+ typedef unsigned int source_location; // <line-map.h>
+ typedef source_location location_t;   // <input.h>
++#endif
+ 
+ #else // GCC < 6
+ 
+diff --git a/odb/gcc.hxx b/odb/gcc.hxx
+index d8ad590f..40b9ec8d 100644
+--- a/odb/gcc.hxx
++++ b/odb/gcc.hxx
+@@ -177,7 +177,7 @@ INCLUDED_FROM (line_maps* set, const line_map_ordinary* map)
+   return linemap_included_from_linemap (set, map);
+ }
+ 
+-inline source_location
++inline location_t
+ LAST_SOURCE_LINE_LOCATION (const line_map_ordinary* map)
+ {
+   return (((map[1].start_location - 1
+diff --git a/odb/processor.cxx b/odb/processor.cxx
+index 8f273545..1edc8545 100644
+--- a/odb/processor.cxx
++++ b/odb/processor.cxx
+@@ -1935,7 +1935,14 @@ namespace
+       // specialization for this type.
+       //
+       tree inst (
+-        lookup_template_class (t, args, 0, 0, 0, tf_warning_or_error));
++        lookup_template_class (t,
++                               args,
++                               0,
++                               0,
++#if BUILDING_GCC_MAJOR < 15
++                               0 /* entering_scope */,
++#endif
++                               tf_warning_or_error));
+ 
+       if (inst == error_mark_node)
+       {
+-- 
+2.98.0
+

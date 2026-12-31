@@ -1,0 +1,86 @@
+From 672b576e6fd0aee6188e2f3abf92a85b117bcbb7 Mon Sep 17 00:00:00 2001
+From: Boris Kolpackov <boris@codesynthesis.com>
+Date: Wed, 24 Apr 2024 07:30:51 +0200
+Subject: [PATCH] Reimplement has_lt_operator check without full instantiation
+
+The full instantiation caused a segfault in certain cases with GCC 11.4.0
+from Ubuntu 22.04 (but not from Debian).
+
+Upstream: https://git.codesynthesis.com/cgit/odb/odb/commit/?id=430d1036e57ac7ce502079e245a01e3969c9e300
+Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+---
+ odb/odb.cxx       | 33 +++++++++++++++++++++++++++------
+ odb/validator.cxx |  5 +++++
+ 2 files changed, 32 insertions(+), 6 deletions(-)
+
+diff --git a/odb/odb.cxx b/odb/odb.cxx
+index af602996..c5d96865 100644
+--- a/odb/odb.cxx
++++ b/odb/odb.cxx
+@@ -880,13 +880,34 @@ main (int argc, char* argv[])
+ 
+             // operator< test, used in validator.
+             //
++            // Note that typeof() cannot be used in the function signature
++            // directly so we have to go though lt_operator_type. This means
++            // we get diagnostics from the compiler (followed by ours) but
++            // it's doesn't look bad plus C++98 support is on its way out.
++            //
+             os << "template <typename T>" << endl
+-               << "bool" << endl
+-               << "has_lt_operator (const T& x, const T& y)" << endl
+-               << "{"  << endl
+-               << "bool r (x < y);"  << endl
+-               << "return r;"  << endl
+-               << "}" << endl;
++               << "const T&" << endl
++               << "instance ();" << endl
++               << endl;
++
++            if (ops.std () == cxx_version::cxx98)
++            {
++              os << "template <typename T>" << endl
++                 << "struct lt_operator_type" << endl
++                 << "{" << endl
++                 << "typedef __typeof__ (instance<T> () < instance<T> ()) R;" << endl
++                 << "};" << endl
++                 << endl
++                 << "template <typename T>" << endl
++                 << "typename lt_operator_type<T>::R" << endl
++                 << "has_lt_operator ();" << endl;
++            }
++            else
++            {
++              os << "template <typename T>" << endl
++                 << "decltype (instance<T> () < instance<T> ())" << endl
++                 << "has_lt_operator ();" << endl;
++            }
+ 
+             os << "}" << endl
+                << "}" << endl;
+diff --git a/odb/validator.cxx b/odb/validator.cxx
+index f0edaaf2..a0ed9827 100644
+--- a/odb/validator.cxx
++++ b/odb/validator.cxx
+@@ -1364,6 +1364,10 @@ namespace
+ 
+           bool v (inst != error_mark_node);
+ 
++          // Old version of has_lt_operator() relied on full instantiation
++          // while the new one is based on SFINAE.
++          //
++#if 0
+           if (v &&
+               DECL_TEMPLATE_INSTANTIATION (inst) &&
+               !DECL_TEMPLATE_INSTANTIATED (inst))
+@@ -1384,6 +1388,7 @@ namespace
+             global_dc->printer->buffer->stream = s;
+             v = (ec == errorcount);
+           }
++#endif
+ 
+           if (!v)
+           {
+-- 
+2.98.0
+
