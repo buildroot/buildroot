@@ -1,0 +1,34 @@
+From e0e0f973d0cdd985557a30db8d36ae973d7a8805 Mon Sep 17 00:00:00 2001
+From: Boris Kolpackov <boris@codesynthesis.com>
+Date: Tue, 10 Feb 2026 09:25:03 +0200
+Subject: [PATCH] Preliminary adjustments for GCC 16 plugin API changes
+
+Based on the GCC 2026-02-03 snapshot as packaged by Debian.
+
+Upstream: https://git.codesynthesis.com/cgit/odb/odb/commit/?id=9a82046aeef6b9b4deee08ee7b7ee5214b9556de
+Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+---
+ odb/plugin.cxx | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/odb/plugin.cxx b/odb/plugin.cxx
+index 892f27cb..378d15e7 100644
+--- a/odb/plugin.cxx
++++ b/odb/plugin.cxx
+@@ -149,8 +149,13 @@ start_unit_callback (void*, void*)
+   //
+   cpp_buffer* b (cpp_get_buffer (parse_in));
+   _cpp_file* f (cpp_get_file (b));
++#if BUILDING_GCC_MAJOR >= 16
++  cpp_dir* d (_cpp_get_file_dir (f));
++  char const* p (_cpp_get_file_path (f));
++#else
+   cpp_dir* d (cpp_get_dir (f));
+   char const* p (cpp_get_path (f));
++#endif
+ 
+   cpp_file_prefix* fp (reinterpret_cast<cpp_file_prefix*> (f));
+ 
+-- 
+2.98.0
+

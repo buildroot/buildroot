@@ -17,7 +17,13 @@ HOST_ODB_DEPENDENCIES = host-libcutl host-libodb
 ifeq ($(BR2_PACKAGE_LIBODB_BOOST),y)
 HOST_ODB_DEPENDENCIES += host-libodb-boost
 endif
+# GCC 16 plugin headers require C++14, while older GCC versions are
+# fine with C++11.
+ifeq ($(BR2_HOST_GCC_AT_LEAST_16),y)
+HOST_ODB_CONF_ENV = CXXFLAGS="$(HOST_CXXFLAGS) -std=c++14"
+else
 HOST_ODB_CONF_ENV = CXXFLAGS="$(HOST_CXXFLAGS) -std=c++11"
+endif
 
 # Prevent odb from trying to install the gcc plugin into the hosts
 # gcc plugin directory. Instead, this will install the gcc plugin

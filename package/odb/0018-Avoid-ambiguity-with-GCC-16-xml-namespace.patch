@@ -1,0 +1,74 @@
+From 2a3e9cac963892212cbb88c5291834f286f693f3 Mon Sep 17 00:00:00 2001
+From: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+Date: Thu, 31 Dec 2026 15:16:16 +0100
+Subject: [PATCH] Avoid ambiguity with GCC 16 xml namespace
+
+GCC 16 diagnostics/context.h declares a global xml namespace, which
+conflicts with cutl::xml imported via "using namespace cutl" when
+xml:: is used unqualified.
+
+Add a namespace alias in semantics::relational and fully qualify the
+uses in generator.cxx.
+
+Upstream: N/A (upstream 2.5.0 and later switched to libstudxml)
+Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+---
+ odb/generator.cxx                     | 8 ++++----
+ odb/semantics/relational/elements.hxx | 1 +
+ 2 files changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/odb/generator.cxx b/odb/generator.cxx
+index 266b75fa..2d101059 100644
+--- a/odb/generator.cxx
++++ b/odb/generator.cxx
+@@ -251,7 +251,7 @@ generate (options const& ops,
+           istringstream is (old_changelog_xml);
+           is.exceptions (ios_base::badbit | ios_base::failbit);
+ 
+-          xml::parser p (is, in_log_path.string ());
++          cutl::xml::parser p (is, in_log_path.string ());
+           old_changelog.reset (new (shared) sema_rel::changelog (p));
+ 
+           if (old_changelog->database () != db.string ())
+@@ -276,7 +276,7 @@ generate (options const& ops,
+           cerr << in_log_path << ": read failure" << endl;
+           throw generator_failed ();
+         }
+-        catch (const xml::parsing& e)
++        catch (const cutl::xml::parsing& e)
+         {
+           cerr << e.what () << endl;
+           throw generator_failed ();
+@@ -957,7 +957,7 @@ generate (options const& ops,
+       {
+         ostringstream os;
+         os.exceptions (ifstream::badbit | ifstream::failbit);
+-        xml::serializer s (os, out_log_path.string ());
++        cutl::xml::serializer s (os, out_log_path.string ());
+         changelog->serialize (s);
+         string const& changelog_xml (os.str ());
+ 
+@@ -978,7 +978,7 @@ generate (options const& ops,
+         cerr << out_log_path << ": write failure" << endl;
+         throw generator_failed ();
+       }
+-      catch (const xml::serialization& e)
++      catch (const cutl::xml::serialization& e)
+       {
+         cerr << e.what () << endl;
+         throw generator_failed ();
+diff --git a/odb/semantics/relational/elements.hxx b/odb/semantics/relational/elements.hxx
+index b13b3720..8e99a9e2 100644
+--- a/odb/semantics/relational/elements.hxx
++++ b/odb/semantics/relational/elements.hxx
+@@ -25,6 +25,7 @@ namespace semantics
+   namespace relational
+   {
+     using namespace cutl;
++    namespace xml = cutl::xml;
+ 
+     using std::string;
+ 
+-- 
+2.98.0
+
