@@ -1,0 +1,53 @@
+From dfed9685123057188acba0cf45d213b5e3616683 Mon Sep 17 00:00:00 2001
+From: Jaipaul Cheernam <jaipaul.cheernam@est.tech>
+Date: Thu, 26 Nov 2026 10:06:40 +0000
+Subject: [PATCH] girepository: Only prepend library path for g-ir-scanner when
+ native
+
+g-ir-scanner runs on the build machine. When cross compiling, the
+libraries we just built are for the host machine, but share a soname
+with the build machine's, so the scanner's Python loads them instead
+and fails, for example:
+
+  ImportError: /lib/x86_64-linux-gnu/libmount.so.1: version `MOUNT_2_40'
+  not found (required by .../build/gio/libgio-2.0.so.0)
+
+Only set the library path for native builds.
+
+The native failure reported in the same issue is a Meson bug
+(mesonbuild/meson#16382) and is fixed there.
+
+Closes #4068
+
+Upstream: https://gitlab.gnome.org/GNOME/glib/-/merge_requests/5553
+Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+---
+ girepository/introspection/meson.build | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/girepository/introspection/meson.build b/girepository/introspection/meson.build
+index 4dc44aefa9..3c1ab055ac 100644
+--- a/girepository/introspection/meson.build
++++ b/girepository/introspection/meson.build
+@@ -22,9 +22,15 @@ gi_gen_env_variables = environment()
+ # Use currently built libraries to run g-ir-scanner and the various tools
+ # this may not happen if we don't set the library paths.
+ # FIXME: https://github.com/mesonbuild/meson/issues/16127
+-gi_gen_env_variables.prepend(glib_exec_var_library_path,
+-  fs.parent(libglib.full_path()), fs.parent(libgobject.full_path()),
+-  fs.parent(libgmodule.full_path()), fs.parent(libgio.full_path()))
++#
++# g-ir-scanner runs on the build machine, so when cross compiling the built
++# libraries are for the wrong machine and must not be loaded by it.
++# See https://gitlab.gnome.org/GNOME/glib/-/issues/4068
++if not meson.is_cross_build()
++  gi_gen_env_variables.prepend(glib_exec_var_library_path,
++    fs.parent(libglib.full_path()), fs.parent(libgobject.full_path()),
++    fs.parent(libgmodule.full_path()), fs.parent(libgio.full_path()))
++endif
+ 
+ if 'address' in glib_sanitizers
+   gi_gen_env_variables.append('ASAN_OPTIONS',
+-- 
+GitLab
+
