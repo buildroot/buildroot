@@ -1,0 +1,30 @@
+From ede68523bd328c5525004a2f4c9b923fe5993fa1 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Thu, 31 Dec 2026 07:55:45 +0100
+Subject: [PATCH] Drop wheel from the build requirements
+
+setuptools >= 70.1 builds wheels without the wheel package, and older
+versions request it themselves via get_requires_for_build_wheel(), so
+listing it in build-system.requires is not needed.
+
+Upstream: https://github.com/alexmojaki/executing/pull/126
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 8ddd71c..cf9a550 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools>=68", "wheel", "setuptools_scm[toml]>=8"]
++requires = ["setuptools>=68", "setuptools_scm[toml]>=8"]
+ build-backend = "setuptools.build_meta"
+ 
+ [project]
+-- 
+2.34.1
+
