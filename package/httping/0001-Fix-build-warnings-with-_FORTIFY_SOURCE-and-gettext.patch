@@ -1,0 +1,99 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Sat, 24 Oct 2026 20:20:51 +0200
+Subject: [PATCH] Fix build warnings with _FORTIFY_SOURCE and gettext
+
+With -O2 -D_FORTIFY_SOURCE=2, glibc marks fgets(), asprintf() and
+vasprintf() as warn_unused_result, and a (void) cast does not silence
+it. Check the return values instead:
+
+- new_version_alert(): treat a failed fgets() as an empty version so
+  the alert is shown
+- status_line(): only print the line if vasprintf() succeeded
+- format_value(): exit on asprintf() failure, its callers can't handle
+  NULL
+
+Also define _GNU_SOURCE in main.c before including config.h and
+libintl.h. libintl.h pulls in <features.h>, so with USE_GETTEXT=ON the
+later _GNU_SOURCE had no effect, strcasestr() was implicitly declared
+as returning int and its 64-bit pointer result got truncated.
+
+Fixes: https://github.com/folkertvanheusden/HTTPing/issues/74
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Upstream: https://github.com/folkertvanheusden/HTTPing/commit/6f8873f512d703d258acd9268ccd8432168c600d
+Signed-off-by: Giulio Benetti <giulio.benetti@benettiengineering.com>
+---
+ help.c  | 3 ++-
+ main.c  | 2 +-
+ nc.c    | 8 +++++---
+ utils.c | 3 ++-
+ 4 files changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/help.c b/help.c
+index 42b5237..ebfa902 100644
+--- a/help.c
++++ b/help.c
+@@ -20,7 +20,8 @@ void new_version_alert(void)
+ 	{
+ 		char buffer[4096], *dummy = 0x00;
+ 
+-		fgets(buffer, sizeof buffer, fh);
++		if (!fgets(buffer, sizeof buffer, fh))
++			buffer[0] = 0x00;
+ 
+ 		fclose(fh);
+ 
+diff --git a/main.c b/main.c
+index 8b0d079..c37f913 100644
+--- a/main.c
++++ b/main.c
+@@ -1,10 +1,10 @@
+ /* Released under AGPL v3 with exception for the OpenSSL library. See license.txt */
+ 
++#define _GNU_SOURCE
+ #include "config.h"
+ #if INTL_FOUND
+ #include <libintl.h>
+ #endif
+-#define _GNU_SOURCE
+ #ifndef __USE_XOPEN
+ #define __USE_XOPEN
+ #endif
+diff --git a/nc.c b/nc.c
+index 80f8812..be1e5a0 100644
+--- a/nc.c
++++ b/nc.c
+@@ -404,9 +404,11 @@ void status_line(char *fmt, ...)
+ 
+         va_start(ap, fmt);
+ 
+-	vasprintf(&line, fmt, ap);
+-        myprint(w_line2, line);
+-	free(line);
++	if (vasprintf(&line, fmt, ap) != -1)
++	{
++		myprint(w_line2, line);
++		free(line);
++	}
+ 
+         va_end(ap);
+ 
+diff --git a/utils.c b/utils.c
+index 01c23f8..3e56379 100644
+--- a/utils.c
++++ b/utils.c
+@@ -111,7 +111,8 @@ char * format_value(double value, int digits_sig, int digits_nsig, char abbrevia
+ 	if (mul[0])
+ 		digits_sig--;
+ 
+-	(void)asprintf(&out, "%*.*f%s", digits_sig, digits_nsig, value / div, mul);
++	if (asprintf(&out, "%*.*f%s", digits_sig, digits_nsig, value / div, mul) == -1)
++		error_exit(gettext("asprintf failed"));
+ 
+ 	return out;
+ }
+-- 
+2.47.3
+
