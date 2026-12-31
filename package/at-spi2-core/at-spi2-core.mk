@@ -13,7 +13,9 @@ AT_SPI2_CORE_LICENSE_FILES = COPYING
 AT_SPI2_CORE_INSTALL_STAGING = YES
 AT_SPI2_CORE_DEPENDENCIES = host-pkgconf dbus libglib2 libxml2 \
 	$(TARGET_NLS_DEPENDENCIES)
-AT_SPI2_CORE_CONF_OPTS = -Ddbus_daemon=/usr/bin/dbus-daemon
+AT_SPI2_CORE_CONF_OPTS = \
+	-Ddefault_bus=dbus-daemon \
+	-Ddbus_daemon=/usr/bin/dbus-daemon
 
 ifeq ($(BR2_PACKAGE_XORG7),y)
 AT_SPI2_CORE_CONF_OPTS += -Dx11=enabled
