@@ -1,0 +1,35 @@
+From f49be14801834f65ebe06c43a02c419c7439592c Mon Sep 17 00:00:00 2001
+From: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+Date: Thu, 31 Dec 2026 13:29:25 +0100
+Subject: [PATCH] CMake: only enable the C language
+
+libmad is a C-only library, but project() enables both C and CXX when
+no LANGUAGES argument is given. This causes CMake configuration to fail
+in environments where no C++ compiler is available (for example when
+CXX is set to /bin/false):
+
+  The C++ compiler "/bin/false" is not able to compile a simple test
+  program.
+
+Explicitly restrict the project to the C language.
+
+Upstream: https://codeberg.org/tenacityteam/libmad/commit/29e51a7094133ad1afddb52f0ac36e9f30f3d36a
+Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+---
+ CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 02df386..920faa0 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ cmake_minimum_required(VERSION 3.10)
+-project(mad VERSION 0.16.5)
++project(mad VERSION 0.16.5 LANGUAGES C)
+ 
+ # The library SOVERSION. This is set to 0 for backward compatibility.
+ # The general policy is that minor versions of the library (e.g., 0.16.1,
+-- 
+2.98.0
+
