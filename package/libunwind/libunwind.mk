@@ -4,12 +4,14 @@
 #
 ################################################################################
 
-LIBUNWIND_VERSION = 1.8.3
+LIBUNWIND_VERSION = 1.10.0
 LIBUNWIND_SITE = https://github.com/libunwind/libunwind/releases/download/v$(LIBUNWIND_VERSION)
 LIBUNWIND_INSTALL_STAGING = YES
 LIBUNWIND_LICENSE_FILES = COPYING
 LIBUNWIND_LICENSE = MIT
 LIBUNWIND_CPE_ID_VALID = YES
+# 0001-configure-define-_GNU_SOURCE-for-all-glibc-musl-and-.patch
+LIBUNWIND_AUTORECONF = YES
 
 LIBUNWIND_CONF_OPTS = \
 	--disable-tests \

@@ -1,0 +1,43 @@
+From 83597905847f4fe9a83f138d8b81f9976cea08f4 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Fri, 1 Jan 2027 15:33:49 +0100
+Subject: [PATCH] configure: define _GNU_SOURCE for all glibc, musl and uClibc
+ targets
+
+Since commit be0b15d6 ("Replace defining CPPFLAGS in configure.ac"),
+_GNU_SOURCE is only defined when $target_os matches *-gnu, *-gnueabi*,
+*-gnuabi* or *-musl. This misses musl on ARM (linux-musleabi,
+linux-musleabihf) and all uClibc targets (linux-uclibc,
+linux-uclibcgnueabi, ...), so pipe2(), dl_iterate_phdr() and
+process_vm_readv() are not declared and the build fails:
+
+  mi/Gaddress_validator.c:46:10: error: implicit declaration of function 'pipe2'
+  mi/Gset_iterate_phdr_function.c:18:33: error: 'dl_iterate_phdr' undeclared
+  ptrace/_UPT_access_mem.c:57:11: error: implicit declaration of function 'process_vm_readv'
+
+Match any *-gnu*, *-musl* or *-uclibc* suffix, as meson already defines
+_GNU_SOURCE for all Linux targets.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream: https://github.com/libunwind/libunwind/pull/1181
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ configure.ac | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index 647d5add..cf3a1a40 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -70,7 +70,7 @@ AC_CHECK_HEADERS(asm/ptrace_offsets.h asm/ptrace.h asm/vsyscall.h endian.h sys/e
+ 
+ dnl Set target-specific compile flags
+ AS_CASE([$target_os],
+-        [*-gnu|*-gnueabi*|*-gnuabi*|*-musl], [UNW_TARGET_CPPFLAGS="-D_GNU_SOURCE"],
++        [*-gnu*|*-musl*|*-uclibc*], [UNW_TARGET_CPPFLAGS="-D_GNU_SOURCE"],
+         [solaris*],         [UNW_TARGET_CPPFLAGS="-D__EXTENSIONS__"]
+ )
+ AC_SUBST([UNW_TARGET_CPPFLAGS])
+-- 
+2.34.1
+
