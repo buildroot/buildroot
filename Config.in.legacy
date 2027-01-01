@@ -146,6 +146,14 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_HOST_MFGTOOLS
+	bool "host mfgtools has been removed"
+	select BR2_LEGACY
+	help
+	  The old Linux port of the NXP manufacturing tool is no
+	  longer maintained upstream and has been removed. Use its
+	  successor, host-uuu (BR2_PACKAGE_HOST_UUU), instead.
+
 config BR2_PACKAGE_FLUTTER_ADAPTIVE_SCAFFOLD_EXAMPLE
 	bool "flutter adaptive scaffold example has been removed"
 	select BR2_LEGACY
