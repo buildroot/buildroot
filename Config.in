@@ -338,7 +338,7 @@ config BR2_LUAROCKS_MIRROR
 config BR2_GOPROXY
 	string "Go module proxy"
 	default "https://proxy.golang.org,direct"
-	depends on BR2_PACKAGE_HOST_GO_TARGET_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_HOST_GO_HOST_ARCH_SUPPORTS
 	help
 	  The Go module proxy URL used to download Go modules. By
 	  default, it uses the official Go module mirror, falling back
