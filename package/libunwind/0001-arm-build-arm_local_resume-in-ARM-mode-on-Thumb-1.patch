@@ -1,0 +1,43 @@
+From 26790089be81b7845b14f4fec861b45ff4f2af89 Mon Sep 17 00:00:00 2001
+From: Yegor Yefremov <yegorslists@googlemail.com>
+Date: Sat, 31 Oct 2026 08:55:20 +0100
+Subject: [PATCH] arm: build arm_local_resume() in ARM mode on Thumb-1
+
+When libunwind is built for Thumb-1 (e.g. -march=armv5te -mthumb),
+assembling arm_local_resume() fails:
+
+  Error: lo register required -- `ldmia r3,{r4-r12,lr}'
+
+Thumb-1 ldmia can only load r0-r7, so the register restore sequence
+cannot be encoded. Every Thumb-1 capable core also supports the ARM
+instruction set, so compile this function in ARM mode with
+__attribute__((target("arm"))). It is only reached through the
+resume function pointer, so interworking is handled by the
+indirect call. Thumb-2 builds are not affected.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream: https://github.com/libunwind/libunwind/commit/85f77b47d4c95b3bf53396753828ac4de2100cf1
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ src/arm/Gresume.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/arm/Gresume.c b/src/arm/Gresume.c
+index ed284e72..d3b38757 100644
+--- a/src/arm/Gresume.c
++++ b/src/arm/Gresume.c
+@@ -29,6 +29,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.  */
+ 
+ #ifndef UNW_REMOTE_ONLY
+ 
++/* Thumb-1 ldmia can only load the low registers, so build the resume
++   code in ARM mode.  */
++#if defined(__thumb__) && !defined(__thumb2__)
++__attribute__((target("arm")))
++#endif
+ HIDDEN inline int
+ arm_local_resume (unw_addr_space_t as, unw_cursor_t *cursor, void *arg)
+ {
+-- 
+2.34.1
+
