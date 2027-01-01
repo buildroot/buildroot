@@ -42,8 +42,17 @@ define UBOOT_TOOLS_CONFIGURE_CMDS
 	touch $(@D)/include/asm/linkage.h
 endef
 
+UBOOT_TOOLS_CFLAGS = $(TARGET_CFLAGS)
+
+# At -O0, GCC emits unused static functions referencing symbols only
+# linked when FIT/crypto/SM3 support is enabled. Force -O1 so they are
+# eliminated.
+ifeq ($(BR2_OPTIMIZE_0),y)
+UBOOT_TOOLS_CFLAGS += -O1
+endif
+
 UBOOT_TOOLS_MAKE_OPTS = CROSS_COMPILE="$(TARGET_CROSS)" \
-	CFLAGS="$(TARGET_CFLAGS)" \
+	CFLAGS="$(UBOOT_TOOLS_CFLAGS)" \
 	LDFLAGS="$(TARGET_LDFLAGS)" \
 	HOSTCFLAGS="$(HOST_CFLAGS)" \
 	STRIP=$(TARGET_STRIP)
