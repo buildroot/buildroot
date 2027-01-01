@@ -53,12 +53,15 @@ HOST_NODEJS_SRC_MAKE_OPTS = \
 	PATH=$(@D)/bin:$(BR_PATH) \
 	JOBS=$(PARALLEL_JOBS)
 
-NODEJS_SRC_MAKE_OPTS = \
+NODEJS_SRC_CONF_ENV = \
 	$(TARGET_CONFIGURE_OPTS) \
-	NO_LOAD=cctest.target.mk \
 	PATH=$(@D)/bin:$(BR_PATH) \
 	LDFLAGS="$(NODEJS_SRC_LDFLAGS)" \
-	LD="$(TARGET_CXX)" \
+	LD="$(TARGET_CXX)"
+
+NODEJS_SRC_MAKE_OPTS = \
+	$(NODEJS_SRC_CONF_ENV) \
+	NO_LOAD=cctest.target.mk \
 	JOBS=$(PARALLEL_JOBS)
 
 # nodejs's build system uses python which can be a symlink to an unsupported
@@ -206,10 +209,7 @@ HOST_NODEJS_SRC_PRE_CONFIGURE_HOOKS += HOST_NODEJS_SRC_WRAPPER_FIXUP
 
 define NODEJS_SRC_CONFIGURE_CMDS
 	(cd $(@D); \
-		$(TARGET_CONFIGURE_OPTS) \
-		PATH=$(@D)/bin:$(BR_PATH) \
-		LDFLAGS="$(NODEJS_SRC_LDFLAGS)" \
-		LD="$(TARGET_CXX)" \
+		$(NODEJS_SRC_CONF_ENV) \
 		PYTHON=$(HOST_DIR)/bin/python3 \
 		$(HOST_DIR)/bin/python3 configure.py \
 		--prefix=/usr \
