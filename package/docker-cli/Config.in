@@ -2,7 +2,6 @@ config BR2_PACKAGE_DOCKER_CLI
 	bool "docker-cli"
 	depends on BR2_PACKAGE_HOST_GO_TARGET_ARCH_SUPPORTS
 	depends on BR2_PACKAGE_HOST_GO_TARGET_CGO_LINKING_SUPPORTS
-	depends on BR2_TOOLCHAIN_HAS_THREADS_NPTL
 	select BR2_PACKAGE_HOST_GO
 	help
 	  Docker is a platform to build, ship,
@@ -19,8 +18,3 @@ config BR2_PACKAGE_DOCKER_CLI_STATIC
 	  Build a static docker client.
 
 endif
-
-comment "docker-cli needs a toolchain w/ NPTL"
-	depends on BR2_PACKAGE_HOST_GO_TARGET_ARCH_SUPPORTS
-	depends on BR2_PACKAGE_HOST_GO_TARGET_CGO_LINKING_SUPPORTS
-	depends on !BR2_TOOLCHAIN_HAS_THREADS_NPTL
