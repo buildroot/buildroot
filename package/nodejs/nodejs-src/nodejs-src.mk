@@ -53,8 +53,19 @@ HOST_NODEJS_SRC_MAKE_OPTS = \
 	PATH=$(@D)/bin:$(BR_PATH) \
 	JOBS=$(PARALLEL_JOBS)
 
+# V8 and its bundled dependencies use always_inline functions, which
+# GCC refuses to inline when building with -O0, -O1 or -Og.
+NODEJS_SRC_CFLAGS = $(TARGET_CFLAGS)
+NODEJS_SRC_CXXFLAGS = $(TARGET_CXXFLAGS)
+ifeq ($(BR2_OPTIMIZE_0)$(BR2_OPTIMIZE_1)$(BR2_OPTIMIZE_G),y)
+NODEJS_SRC_CFLAGS += -O2
+NODEJS_SRC_CXXFLAGS += -O2
+endif
+
 NODEJS_SRC_CONF_ENV = \
 	$(TARGET_CONFIGURE_OPTS) \
+	CFLAGS="$(NODEJS_SRC_CFLAGS)" \
+	CXXFLAGS="$(NODEJS_SRC_CXXFLAGS)" \
 	PATH=$(@D)/bin:$(BR_PATH) \
 	LDFLAGS="$(NODEJS_SRC_LDFLAGS)" \
 	LD="$(TARGET_CXX)"
