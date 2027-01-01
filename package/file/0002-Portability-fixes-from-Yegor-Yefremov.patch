@@ -1,0 +1,45 @@
+From e4fb5517aa34074b0f106cf2cc3673043a9e49b0 Mon Sep 17 00:00:00 2001
+From: Christos Zoulas <christos@zoulas.com>
+Date: Tue, 3 Nov 2026 12:55:04 +0000
+Subject: [PATCH] Portability fixes from Yegor Yefremov
+
+Upstream: https://github.com/file/file/commit/f5e28671ed1419067306673f0502c62e97d5c2a1
+[Yegor: drop the FILE_RCSID change to apply to 5.48]
+Signed-off-by: Yegor Yefremov <yegorslists@googlemail.com>
+---
+ src/seccomp.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/src/seccomp.c b/src/seccomp.c
+index f867abcf..ab702240 100644
+--- a/src/seccomp.c
++++ b/src/seccomp.c
+@@ -43,6 +43,9 @@ FILE_RCSID("@(#)$File: seccomp.c,v 1.37 2026/05/11 16:06:03 christos Exp $")
+ #include <errno.h>
+ #include <unistd.h>
+ 
++/* with _LARGEFILE64_SOURCE musl's unistd.h does #define pread64 pread so: */
++#undef pread64
++
+ #define DENY_RULE(call) \
+     do \
+ 	if (seccomp_rule_add (ctx, SCMP_ACT_KILL, SCMP_SYS(call), 0) == -1) \
+@@ -213,9 +216,15 @@ enable_sandbox(int flags, int action)
+ 	ALLOW_RULE(writev);
+ 
+ 	/* Newer variants we don't use. ENOSYS lets glibc fall back. */
++#ifdef __NR_openat2
+ 	ERRNO_RULE(openat2);
++#endif
++#ifdef __NR_faccessat2
+ 	ERRNO_RULE(faccessat2);
++#endif
++#ifdef __NR_close_range
+ 	ERRNO_RULE(close_range);
++#endif
+ 
+ 
+ #if 0
+-- 
+2.34.1
+
