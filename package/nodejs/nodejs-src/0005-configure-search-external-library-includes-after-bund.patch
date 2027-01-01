@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+Date: Fri, 1 Jan 2027 12:00:00 +0100
+Subject: [PATCH] configure: search external library includes after bundled
+ headers
+
+When building Node.js with shared external libraries, configure.py adds
+their include directories to the global include_dirs list. This causes
+these directories to be searched before the bundled copies of libraries
+such as abseil-cpp. If the external include prefix also contains a
+different version of abseil-cpp (for example, when passing
+--shared-openssl-includes=/usr/local/include and /usr/local/include
+contains abseil-cpp headers), the compilation fails with redefinition or
+mismatched declaration errors between the bundled abseil-cpp sources and
+the external headers.
+
+Use -idirafter for external include directories so they are searched
+after the regular include directories, including those of bundled
+third-party libraries. Keep using include_dirs on Windows, where
+-idirafter is not supported.
+
+Upstream: https://github.com/nodejs/node/pull/68762
+Signed-off-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+---
+ configure.py | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/configure.py b/configure.py
+--- a/configure.py
++++ b/configure.py
+@@ -1680,10 +1680,19 @@ def configure_library(lib, output, pkgname=None):
+     (pkg_libs, pkg_cflags, pkg_libpath, _) = pkg_config(pkgname or lib)
+ 
+     if options.__dict__[shared_lib + '_includes']:
+-      output['include_dirs'] += [options.__dict__[shared_lib + '_includes']]
++      if flavor == 'win':
++        output['include_dirs'] += [options.__dict__[shared_lib + '_includes']]
++      else:
++        output['cflags'] += [
++            '-idirafter', options.__dict__[shared_lib + '_includes']]
+     elif pkg_cflags:
+       stripped_flags = [flag.strip() for flag in pkg_cflags.split('-I')]
+-      output['include_dirs'] += [flag for flag in stripped_flags if flag]
++      if flavor == 'win':
++        output['include_dirs'] += [flag for flag in stripped_flags if flag]
++      else:
++        for flag in stripped_flags:
++          if flag:
++            output['cflags'] += ['-idirafter', flag]
+ 
+     # libpath needs to be provided ahead libraries
+     if options.__dict__[shared_lib + '_libpath']:
+-- 
+2.43.0
