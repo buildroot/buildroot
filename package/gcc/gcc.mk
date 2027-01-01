@@ -114,6 +114,14 @@ ifeq ($(BR2_ENABLE_DEBUG),y)
 GCC_COMMON_TARGET_CFLAGS += -Wno-error
 endif
 
+# On ARM Thumb2 with uClinux, libgcc's __clear_cache uses register r7 in
+# inline asm, but r7 is the frame pointer, which is kept at -O0. Force -O1
+# for target libraries so that the frame pointer can be omitted.
+ifeq ($(BR2_ARM_INSTRUCTIONS_THUMB2):$(BR2_BINFMT_FLAT):$(BR2_OPTIMIZE_0),y:y:y)
+GCC_COMMON_TARGET_CFLAGS += -O1
+GCC_COMMON_TARGET_CXXFLAGS += -O1
+endif
+
 # Propagate options used for target software building to GCC target libs
 HOST_GCC_COMMON_CONF_ENV += CFLAGS_FOR_TARGET="$(GCC_COMMON_TARGET_CFLAGS)"
 HOST_GCC_COMMON_CONF_ENV += CXXFLAGS_FOR_TARGET="$(GCC_COMMON_TARGET_CXXFLAGS)"
