@@ -36,8 +36,9 @@ config BR2_PACKAGE_HOST_GO_TARGET_CGO_LINKING_SUPPORTS
 	depends on !BR2_riscv || BR2_RISCV_ABI_LP64D
 	# go uses dlfcn.h + cgo for its plugin module
 	depends on !BR2_STATIC_LIBS
-	# cgo supports uses threads
-	depends on BR2_TOOLCHAIN_HAS_THREADS
+	# cgo supports uses threads, and needs pthread_getattr_np(),
+	# which is not available with uClibc linuxthreads
+	depends on BR2_TOOLCHAIN_HAS_THREADS_NPTL
 
 # CGO linking for the host. Since we use the same compiler for target
 # and host, if the target can't do CGO linking, then the host can't.
