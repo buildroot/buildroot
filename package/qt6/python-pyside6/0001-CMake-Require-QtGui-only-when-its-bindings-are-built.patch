@@ -1,0 +1,60 @@
+From 55cb3e22be9ea54ad2ff55b4291d7b6a794f5229 Mon Sep 17 00:00:00 2001
+From: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+Date: Tue, 29 Dec 2026 22:29:35 +0100
+Subject: [PATCH] CMake: Require QtGui only when its bindings are built
+
+Building only QtCore failed when Qt was configured without QtGui:
+
+  cmake -DMODULES=Core ...
+  Failed to find required Qt component "Gui".
+
+QtCore does not need QtGui. PySideSetup.cmake looked for Gui and
+GuiPrivate in every build, but only the bindings that use the private
+headers of QtGui need them.
+
+Look for GuiPrivate where its include directories are read, when the
+Gui module is collected. Gui itself is already found together with the
+other modules.
+
+Amends e5b3dcfe685bf250d25f48111db289c175b112cc.
+
+Pick-to: 6.12
+Change-Id: I6dda91f2ac5a42b5c684c52ba968d5a2ca9098b1
+
+Upstream: https://codereview.qt-project.org/c/pyside/pyside-setup/+/803450
+
+Signed-off-by: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+---
+ sources/pyside6/cmake/PySideHelpers.cmake | 1 +
+ sources/pyside6/cmake/PySideSetup.cmake   | 3 +--
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/sources/pyside6/cmake/PySideHelpers.cmake b/sources/pyside6/cmake/PySideHelpers.cmake
+index f5b11195a..eca4212ab 100644
+--- a/sources/pyside6/cmake/PySideHelpers.cmake
++++ b/sources/pyside6/cmake/PySideHelpers.cmake
+@@ -259,6 +259,7 @@ macro(collect_module_if_found shortname)
+                             INTERFACE_INCLUDE_DIRECTORIES)
+         # Find QtGui private headers for exposing some QPA classes
+         if("${shortname}" STREQUAL "Gui")
++            find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+             get_target_property(Qt6${shortname}_PRIVATE_INCLUDE_DIRS
+                                 Qt6::${shortname}Private
+                                 INTERFACE_INCLUDE_DIRECTORIES)
+diff --git a/sources/pyside6/cmake/PySideSetup.cmake b/sources/pyside6/cmake/PySideSetup.cmake
+index 00707f883..7bde2d6be 100644
+--- a/sources/pyside6/cmake/PySideSetup.cmake
++++ b/sources/pyside6/cmake/PySideSetup.cmake
+@@ -109,8 +109,7 @@ if(QFP_QT_HOST_PATH)
+         endif()
+     endif()
+ endif()
+-# Find QtGui private headers for exposing some QPA classes
+-find_package(Qt6 REQUIRED COMPONENTS Core CorePrivate Gui GuiPrivate)
++find_package(Qt6 REQUIRED COMPONENTS Core CorePrivate)
+ 
+ add_definitions(${Qt${QT_MAJOR_VERSION}Core_DEFINITIONS})
+ 
+-- 
+2.53.0
+

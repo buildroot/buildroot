@@ -35,7 +35,7 @@ PYTHON_PYSIDE6_DEPENDENCIES = \
 # sources/pyside6/cmake/PySideHelpers.cmake.
 PYTHON_PYSIDE6_MODULES = \
 	Core \
-	Gui \
+	$(if $(BR2_PACKAGE_QT6BASE_GUI),Gui) \
 	$(if $(BR2_PACKAGE_QT6BASE_WIDGETS),Widgets) \
 	$(if $(BR2_PACKAGE_QT6BASE_PRINTSUPPORT),PrintSupport) \
 	$(if $(BR2_PACKAGE_QT6BASE_SQL),Sql) \
