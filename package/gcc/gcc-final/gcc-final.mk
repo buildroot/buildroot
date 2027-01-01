@@ -101,6 +101,12 @@ else
 HOST_GCC_FINAL_CONF_OPTS += --disable-libgomp
 endif
 
+# libbacktrace in GCC 14 does not support FDPIC; fixed upstream in
+# GCC 15 by c6803cdaba7 ("libbacktrace: support FDPIC").
+ifeq ($(BR2_BINFMT_FDPIC):$(BR2_TOOLCHAIN_GCC_AT_LEAST_15),y:)
+HOST_GCC_FINAL_CONF_OPTS += --disable-libstdcxx-backtrace
+endif
+
 # End with user-provided options, so that they can override previously
 # defined options.
 HOST_GCC_FINAL_CONF_OPTS += \
